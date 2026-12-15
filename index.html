@@ -1,623 +1,1385 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mortana 2.2 — Streamer & Multi-Agent Command</title>
+  <title>PulseStream Bio — FRAK 21 & ELPCTZ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            main: '#090d16',
+            panel: '#111827',
+            surface: '#161f33',
+            accent: '#ff6b00',
+            neonGreen: '#10b981',
+            neonBlue: '#38bdf8'
+          },
+          borderColor: {
+            subtle: 'rgba(148, 163, 184, 0.16)'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg-main: #0A0B0E;
-      --bg-panel: #14161E;
-      --bg-card: #1A1D28;
-      --border-subtle: rgba(168, 85, 247, 0.24);
-      --purple-neon: #A855F7;
-      --fuchsia-neon: #EC4899;
-      --cyan-accent: #38BDF8;
-      --green-ok: #22C55E;
-      --amber-warn: #F59E0B;
-      --red-alert: #EF4444;
-      --text-main: #F3F4F6;
-      --text-muted: #9CA3AF;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-      padding: 20px;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
-    .app-shell {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: grid;
-      gap: 18px;
+    .bg-main {
+      background-color: #090d16;
     }
-
-    header {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(236, 72, 153, 0.12)), var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 18px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
+    .border-subtle {
+      border-color: rgba(148, 163, 184, 0.16);
     }
-
-    .brand h1 {
-      font-size: 1.5rem;
-      letter-spacing: 0.4px;
+    .scan-line {
+      animation: scanMove 2.2s ease-in-out infinite;
     }
-
-    .brand h1 span {
-      color: var(--fuchsia-neon);
+    @keyframes scanMove {
+      0%, 100% { transform: translateY(0%); opacity: 0.45; }
+      50% { transform: translateY(150px); opacity: 1; }
     }
-
-    .brand p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
+    @keyframes cortanaPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 0 24px 6px rgba(56, 189, 248, 0.25); }
     }
-
-    .role-switcher {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    .cortana-ring {
+      animation: cortanaPulse 2.4s ease-in-out infinite;
     }
-
-    .role-switcher label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
     }
-
-    select, button, input {
-      font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: var(--bg-card);
-      color: var(--text-main);
-      padding: 8px 12px;
+    ::-webkit-scrollbar-track {
+      background: #090d16;
     }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      border-color: var(--fuchsia-neon);
-    }
-
-    .btn-primary {
-      background: linear-gradient(90deg, var(--purple-neon), var(--fuchsia-neon));
-      border: none;
-      color: #fff;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
-    }
-
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .panel-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #E9D5FF;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .agent-card {
-      background: var(--bg-card);
-      border: 1px solid rgba(168, 85, 247, 0.2);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .agent-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(168, 85, 247, 0.2);
-      color: #F5D0FE;
-    }
-
-    .badge.ok {
-      background: rgba(34, 197, 94, 0.18);
-      color: #86EFAC;
-    }
-
-    .badge.warn {
-      background: rgba(245, 158, 11, 0.2);
-      color: #FCD34D;
-    }
-
-    .badge.err {
-      background: rgba(239, 68, 68, 0.2);
-      color: #FCA5A5;
-    }
-
-    .small {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tier-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-    }
-
-    .tier-box {
-      background: var(--bg-card);
-      border: 1px solid rgba(236, 72, 153, 0.24);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .tier-box h4 {
-      color: var(--fuchsia-neon);
-    }
-
-    .obs-stage {
-      background: var(--bg-card);
-      border: 1px dashed rgba(56, 189, 248, 0.45);
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .obs-scene-name {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--cyan-accent);
-    }
-
-    .log-box {
-      background: #0D0F15;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 12px;
-      height: 220px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .log-entry {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      padding-bottom: 4px;
-    }
-
-    .clips-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 180px;
-      overflow-y: auto;
-    }
-
-    .clip-item {
-      background: var(--bg-card);
-      border-left: 3px solid var(--fuchsia-neon);
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-    }
-
-    .locked {
-      opacity: 0.55;
+    ::-webkit-scrollbar-thumb {
+      background: #263248;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body>
-  <div class="app-shell">
-    <header>
-      <div class="brand">
-        <h1>MORTANA <span>2.2</span></h1>
-        <p>Orquestación Multi-Agente • Crypto-Fiat Shield • OBS WebSockets • Auto-Clips</p>
+<body class="bg-main text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast de Alertas en Vivo -->
+  <div id="alertToastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-main/95 backdrop-blur border-b border-subtle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-sky-400 flex items-center justify-center font-black text-slate-950 shadow-lg shadow-orange-500/20">
+          PS
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-white">PulseStream</span>
+            <span id="roleHeaderBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40">
+              SUPER USUARIO
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Identidad, biometría, streaming, Cortana y alertas con sonido</p>
+        </div>
       </div>
-      <div class="role-switcher">
-        <label for="userRole">Rol activo:</label>
-        <select id="userRole" onchange="changeRole()">
-          <option value="superuser">Superusuario (Francisco / Carlos)</option>
-          <option value="premium_diamond">Premium — Diamante</option>
-          <option value="premium_gold">Premium — Oro</option>
-          <option value="premium_silver">Premium — Plata</option>
-          <option value="normal">Usuario Normal</option>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-tab="auth" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-500 text-slate-950 transition">
+          Acceso y Bio
+        </button>
+        <button type="button" data-tab="stream" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition">
+          Streaming y Chat
+        </button>
+        <button type="button" data-tab="cortana" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-sky-300 hover:bg-sky-500/15 border border-sky-500/30 transition">
+          Cortana Directo
+        </button>
+        <button type="button" data-tab="socials" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition">
+          Redes Sociales
+        </button>
+        <button type="button" data-tab="payments" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition">
+          Pagos
+        </button>
+      </nav>
+
+      <!-- Controles Rápidos de Sonido y Estado -->
+      <div class="flex items-center gap-2">
+        <button id="toggleSoundBtn" type="button"
+          class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+          Sonido: ON
+        </button>
+        <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+          FRAK 21 · Super Usuario
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-panel border border-subtle rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Perfil Activo</p>
+        <p id="kpiAccount" class="text-sm sm:text-base font-bold text-white mt-1 truncate">FRAK 21</p>
+      </div>
+      <div class="bg-panel border border-subtle rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Nivel / Permisos</p>
+        <p id="kpiRole" class="text-sm sm:text-base font-bold text-orange-300 mt-1">Administrador Super Usuario</p>
+      </div>
+      <div class="bg-panel border border-subtle rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Bioanálisis y Edad</p>
+        <p id="kpiBio" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">Verificado (18+)</p>
+      </div>
+      <div class="bg-panel border border-subtle rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Seguidores</p>
+        <p id="kpiFollowers" class="text-sm sm:text-base font-bold text-purple-300 mt-1">1,240</p>
+      </div>
+      <div class="bg-panel border border-subtle rounded-2xl p-4 col-span-2 lg:col-span-1">
+        <p class="text-xs text-slate-400">Ingresos Recibidos</p>
+        <p id="kpiRevenue" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">$0.00</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: ACCESO DE PERFILES, REGISTRO, BIOANÁLISIS Y BIOMETRÍA -->
+    <section id="tab-auth" data-layout="grid" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Columna Izquierda: Inicio de Sesión Perfiles + Registro -->
+      <div class="lg:col-span-6 space-y-6">
+
+        <!-- Inicio de Sesión de Perfiles Configurados -->
+        <div class="bg-panel border border-orange-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-subtle pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Acceso de Perfiles Autorizados</h2>
+              <p class="text-xs text-slate-400">Inicia sesión con FRAK 21 (Super Usuario) o ELPCTZ (Carlos)</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40 font-semibold">Admin</span>
+          </div>
+
+          <!-- Botones rápidos de cambio de perfil -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="quickLoginFrakBtn" type="button"
+              class="text-left p-3.5 rounded-xl bg-main hover:bg-slate-800 border border-orange-500/40 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">FRAK 21</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-orange-500 text-slate-950 font-black">SUPER USUARIO</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Administrador Principal · Clave: ••••</p>
+            </button>
+
+            <button id="quickLoginCarlosBtn" type="button"
+              class="text-left p-3.5 rounded-xl bg-main hover:bg-slate-800 border border-sky-500/40 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">ELPCTZ</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-sky-400 text-slate-950 font-black">CARLOS</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Perfil Colaborador · Clave: ••••</p>
+            </button>
+          </div>
+
+          <!-- Formulario manual de inicio de sesión -->
+          <form id="loginForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <input id="loginUserInput" type="text" value="FRAK 21" placeholder="Usuario (FRAK 21 / ELPCTZ)"
+              class="bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500" />
+            <input id="loginPassInput" type="password" value="2104" placeholder="Clave"
+              class="bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500" />
+            <button type="submit"
+              class="py-2 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-sm transition">
+              Entrar
+            </button>
+          </form>
+          <p id="loginFeedback" class="text-xs text-emerald-300">
+            Sesión activa: FRAK 21 — Administrador Super Usuario.
+          </p>
+        </div>
+
+        <!-- Registro y Validación de Edad -->
+        <div class="bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-subtle pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">1. Datos de Identidad y Edad (18+)</h2>
+              <p class="text-xs text-slate-400">Edición de perfil, clave, fecha de nacimiento y documento</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-subtle">Paso 1</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Nombre de usuario</label>
+              <input id="usernameInput" type="text" value="FRAK 21"
+                class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Clave de acceso</label>
+              <input id="passwordInput" type="password" value="2104"
+                class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Fecha de nacimiento</label>
+              <input id="birthDateInput" type="date" value="1992-02-16"
+                class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Número de documento / ID</label>
+              <input id="docNumberInput" type="text" value="ADMIN-2104"
+                class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Foto de documentación (frente legible)</label>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 bg-main border border-dashed border-subtle rounded-xl p-3">
+              <input id="docPhotoInput" type="file" accept="image/*"
+                class="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-500 file:text-slate-950 hover:file:bg-orange-400 cursor-pointer" />
+              <span id="docPhotoStatus" class="text-xs text-slate-400">Documento administrativo verificado</span>
+            </div>
+          </div>
+
+          <div id="ageFeedback" class="text-xs rounded-xl px-3.5 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Mayoría de edad verificada (18+).
+          </div>
+
+          <button id="saveRegistrationBtn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-sm transition">
+            Guardar Cambios del Perfil
+          </button>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Bioanálisis Facial + Biometría del Dispositivo -->
+      <div class="lg:col-span-6 space-y-6">
+        <!-- Bioanálisis -->
+        <div class="bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-subtle pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">2. Bioanálisis (Perfil y Rostro)</h2>
+              <p class="text-xs text-slate-400">Foto de cara de perfil, foto frontal de cara y escaneo</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Bioanálisis</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-main border border-subtle rounded-xl p-3 space-y-2">
+              <p class="text-xs font-semibold text-slate-200">Foto de cara de perfil</p>
+              <div class="relative h-36 rounded-lg bg-slate-900 border border-subtle overflow-hidden flex items-center justify-center">
+                <img id="profileSidePreview" alt="Perfil" class="hidden w-full h-full object-cover" />
+                <span id="profileSidePlaceholder" class="text-xs text-slate-500 text-center px-2">Vista lateral / perfil</span>
+              </div>
+              <input id="profileSideInput" type="file" accept="image/*"
+                class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white cursor-pointer" />
+            </div>
+
+            <div class="bg-main border border-subtle rounded-xl p-3 space-y-2">
+              <p class="text-xs font-semibold text-slate-200">Foto de su cara (frontal)</p>
+              <div class="relative h-36 rounded-lg bg-slate-900 border border-subtle overflow-hidden flex items-center justify-center">
+                <img id="faceFrontPreview" alt="Rostro frontal" class="hidden w-full h-full object-cover" />
+                <div id="scanOverlay" class="hidden absolute inset-0 pointer-events-none">
+                  <div class="scan-line w-full h-0.5 bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
+                </div>
+                <span id="faceFrontPlaceholder" class="text-xs text-slate-500 text-center px-2">Rostro centrado sin gafas oscuras</span>
+              </div>
+              <input id="faceFrontInput" type="file" accept="image/*"
+                class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white cursor-pointer" />
+            </div>
+          </div>
+
+          <button id="runBioScanBtn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+            Ejecutar Bioanálisis Facial
+          </button>
+          <p id="bioScanResult" class="text-xs text-slate-400"></p>
+        </div>
+
+        <!-- Acceso Biométrico: Face ID / Huella / Clave / Patrón -->
+        <div class="bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-subtle pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">3. Seguridad Biométrica y Acceso</h2>
+              <p class="text-xs text-slate-400">iPhone (Face ID) · Android (Huella / Clave / Patrón)</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">WebAuthn / App</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Plataforma del dispositivo</label>
+              <select id="platformSelect"
+                class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
+                <option value="iPhone (iOS)">iPhone (iOS)</option>
+                <option value="Android">Android</option>
+                <option value="Web / Escritorio">Web / Escritorio</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Método de autenticación</label>
+              <select id="authMethodSelect"
+                class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
+                <option value="Face ID">Face ID (iPhone)</option>
+                <option value="Huella dactilar">Huella dactilar (Android)</option>
+                <option value="Clave (PIN/Passkey)">Clave (PIN / Passkey)</option>
+                <option value="Patrón">Patrón de desbloqueo</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="fallbackPinBox" class="hidden">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Configura tu clave / PIN</label>
+            <input id="fallbackPinInput" type="password" placeholder="Ej. 2104"
+              class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div id="patternGridBox" class="hidden bg-main border border-subtle rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-300">Toca los nodos en orden para definir tu patrón:</span>
+              <button id="clearPatternBtn" type="button" class="text-xs text-rose-300 hover:underline">Limpiar</button>
+            </div>
+            <div id="patternGrid" class="grid grid-cols-3 gap-2.5 max-w-[190px] mx-auto py-1"></div>
+            <p id="patternSequenceText" class="text-center text-xs text-sky-300">Secuencia: ninguna</p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button id="enrollBiometricBtn" type="button"
+              class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition">
+              Registrar Método
+            </button>
+            <button id="testBiometricLoginBtn" type="button"
+              class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-subtle transition">
+              Probar Inicio de Sesión
+            </button>
+          </div>
+          <p id="biometricFeedback" class="text-xs text-slate-400"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERFAZ DE STREAMING + CHAT AUTOMATIZADO -->
+    <section id="tab-stream" data-layout="grid" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 bg-panel border border-subtle rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-white">Interfaz de Streaming</h2>
+            <p class="text-xs text-slate-400">Transmisión en vivo y alertas con sonido</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="simFollowerBtn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 font-semibold text-xs transition">
+              + Simular Seguidor
+            </button>
+            <button id="simPaymentBtn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 font-semibold text-xs transition">
+              + Simular Pago ($5)
+            </button>
+            <span id="liveIndicator" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+              OFFLINE
+            </span>
+            <button id="toggleStreamBtn" type="button"
+              class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+              Iniciar Transmisión
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="streamTitleInput" type="text" value="Directo Oficial · FRAK 21 & ELPCTZ"
+            placeholder="Título del stream"
+            class="bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500" />
+          <input id="streamSourceInput" type="text" placeholder="URL de video (.mp4 / stream) o deja vacío"
+            class="bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div class="relative aspect-video rounded-2xl bg-main border border-subtle overflow-hidden flex items-center justify-center">
+          <video id="streamVideoEl" controls class="hidden w-full h-full object-cover"></video>
+          <div id="streamPlaceholder" class="text-center p-6 space-y-2">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 font-black text-xl">
+              ▶
+            </div>
+            <p id="streamDisplayTitle" class="text-base font-bold text-white">Directo Oficial · FRAK 21 & ELPCTZ</p>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              Pulsa <strong>Iniciar Transmisión</strong> o prueba las alertas sonoras de seguidores y pagos.
+            </p>
+          </div>
+          <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs bg-main/85 backdrop-blur px-3 py-2 rounded-xl border border-subtle">
+            <span id="streamMetaUser" class="text-slate-200 font-medium">Host: FRAK 21 (Super Usuario)</span>
+            <span id="streamViewerCount" class="text-emerald-300 font-semibold">0 espectadores</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Automatizado -->
+      <div class="lg:col-span-4 bg-panel border border-subtle rounded-2xl p-5 flex flex-col justify-between h-[520px]">
+        <div class="border-b border-subtle pb-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">Chat Automatizado</h2>
+            <p class="text-xs text-slate-400">Respuestas automáticas + alertas en vivo</p>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+            <input id="botEnabledCheckbox" type="checkbox" checked class="accent-orange-500 rounded" />
+            Bot activo
+          </label>
+        </div>
+
+        <div id="chatMessages" class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs">
+          <div class="bg-main border border-subtle rounded-xl p-2.5">
+            <span class="font-bold text-orange-400">AutoBot:</span>
+            <span class="text-slate-200">¡Bienvenido FRAK 21! Escribe <em>hola</em>, <em>cortana</em>, <em>redes</em>, <em>pago</em> o <em>verificacion</em>.</span>
+          </div>
+        </div>
+
+        <form id="chatForm" class="pt-3 border-t border-subtle flex gap-2">
+          <input id="chatInput" type="text" placeholder="Escribe un mensaje..."
+            class="flex-1 bg-main border border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500" />
+          <button type="submit"
+            class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+            Enviar
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: MENÚ DIRECTO CON CORTANA -->
+    <section id="tab-cortana" data-layout="grid" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-panel border border-subtle rounded-2xl p-6 flex flex-col items-center text-center justify-between space-y-5">
+        <div class="w-full flex items-center justify-between border-b border-subtle pb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Asistente Directo</span>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+            <input id="cortanaVoiceCheckbox" type="checkbox" checked class="accent-sky-400 rounded" />
+            Voz sintetizada
+          </label>
+        </div>
+
+        <div class="py-3 space-y-3">
+          <div class="w-24 h-24 mx-auto rounded-full border-4 border-sky-400 bg-sky-500/10 flex items-center justify-center cortana-ring">
+            <div class="w-14 h-14 rounded-full border-2 border-cyan-300/80 bg-sky-400/20"></div>
+          </div>
+          <h2 class="text-xl font-bold text-white">Cortana</h2>
+          <p class="text-xs text-slate-400 max-w-xs mx-auto">
+            Control directo del estudio para <strong>FRAK 21</strong> y <strong>ELPCTZ</strong>.
+          </p>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-2.5 text-left">
+          <button type="button" data-cortana-cmd="estado" class="cortana-quick bg-main hover:bg-slate-800 border border-subtle rounded-xl p-3 text-xs transition">
+            <p class="font-bold text-sky-300">Estado General</p>
+            <p class="text-slate-400 mt-0.5">Perfil activo y rol</p>
+          </button>
+          <button type="button" data-cortana-cmd="stream" class="cortana-quick bg-main hover:bg-slate-800 border border-subtle rounded-xl p-3 text-xs transition">
+            <p class="font-bold text-emerald-300">Iniciar / Parar Live</p>
+            <p class="text-slate-400 mt-0.5">Control de transmisión</p>
+          </button>
+          <button type="button" data-cortana-cmd="pago" class="cortana-quick bg-main hover:bg-slate-800 border border-subtle rounded-xl p-3 text-xs transition">
+            <p class="font-bold text-amber-300">Probar Sonido Pago</p>
+            <p class="text-slate-400 mt-0.5">Alerta + ingreso</p>
+          </button>
+          <button type="button" data-cortana-cmd="seguidor" class="cortana-quick bg-main hover:bg-slate-800 border border-subtle rounded-xl p-3 text-xs transition">
+            <p class="font-bold text-purple-300">Probar Seguidor</p>
+            <p class="text-slate-400 mt-0.5">Alerta + nuevo seguidor</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-panel border border-subtle rounded-2xl p-5 sm:p-6 flex flex-col justify-between h-[490px]">
+        <div class="border-b border-subtle pb-3 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white">Interacción Directa con Cortana</h3>
+            <p class="text-xs text-slate-400">Escribe instrucciones o cambia de perfil por comando</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">En línea</span>
+        </div>
+
+        <div id="cortanaLog" class="flex-1 overflow-y-auto py-4 space-y-3 text-xs sm:text-sm">
+          <div class="bg-sky-500/10 border border-sky-500/30 rounded-2xl p-3.5 text-slate-100">
+            <span class="font-bold text-sky-300">Cortana:</span> Hola FRAK 21. Tu sesión de Administrador Super Usuario está activa y el perfil de Carlos (ELPCTZ) también está configurado. ¿Qué deseas hacer?
+          </div>
+        </div>
+
+        <form id="cortanaForm" class="pt-3 border-t border-subtle flex gap-2">
+          <input id="cortanaInput" type="text" placeholder="Ej. Dame el estado de mi cuenta, inicia el stream, simula un pago..."
+            class="flex-1 bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+          <button type="submit"
+            class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition">
+            Hablar
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: REDES SOCIALES -->
+    <section id="tab-socials" data-layout="block" class="tab-panel hidden bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="border-b border-subtle pb-3">
+        <h2 class="text-lg font-bold text-white">Redes Sociales del Perfil</h2>
+        <p class="text-xs text-slate-400">Agrega o actualiza tus enlaces sociales para mostrarlos en tu canal y perfil</p>
+      </div>
+
+      <form id="socialForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <select id="socialPlatform"
+          class="bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+          <option value="TikTok">TikTok</option>
+          <option value="Instagram">Instagram</option>
+          <option value="YouTube">YouTube</option>
+          <option value="X / Twitter">X / Twitter</option>
+          <option value="Telegram">Telegram</option>
+          <option value="Kick / Twitch">Kick / Twitch</option>
         </select>
-        <span id="roleBadge" class="badge ok">ACCESO TOTAL</span>
-      </div>
-    </header>
+        <input id="socialUrl" type="url" required placeholder="https://..."
+          class="bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+        <button type="submit"
+          class="py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-sm transition">
+          Guardar Red Social
+        </button>
+      </form>
 
-    <!-- Agentes -->
-    <section class="panel">
-      <div class="panel-title">
-        <span>Equipo Multi-Agente</span>
-        <span class="small">Jefa: Mortana 2.2</span>
+      <div id="socialList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- TAB 5: MÉTODOS DE PAGO -->
+    <section id="tab-payments" data-layout="block" class="tab-panel hidden bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-subtle pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Métodos de Pago y Recepción con Sonido</h2>
+          <p class="text-xs text-slate-400">PayPal, iTunes u otros métodos + prueba de alerta sonora de cobro</p>
+        </div>
+        <button id="receiveTestPaymentBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+          Simular Recepción de Pago ($10.00)
+        </button>
       </div>
-      <div class="grid-3">
-        <div class="agent-card">
-          <div class="agent-top">
-            <span>Mortana 2.2</span>
-            <span class="badge ok">Orquestadora</span>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-main border border-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white">PayPal</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Digital</span>
           </div>
-          <p class="small">Coordina comandos de voz, estado de sala y delega tareas a cada agente.</p>
+          <input id="paypalEmailInput" type="email" placeholder="correo@paypal.com"
+            class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
+          <button id="savePaypalBtn" type="button"
+            class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-subtle">
+            Vincular PayPal
+          </button>
         </div>
-        <div class="agent-card">
-          <div class="agent-top">
-            <span>Aegis</span>
-            <span class="badge ok" id="aegisStatus">Escudo Activo</span>
+
+        <div class="bg-main border border-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white">iTunes / Apple</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">Apple ID</span>
           </div>
-          <p class="small">Bloquea inyecciones, accesos no autorizados y protege controles de superusuario.</p>
+          <input id="itunesAccountInput" type="text" placeholder="Apple ID o cuenta iTunes"
+            class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
+          <button id="saveItunesBtn" type="button"
+            class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-subtle">
+            Vincular iTunes
+          </button>
         </div>
-        <div class="agent-card">
-          <div class="agent-top">
-            <span>Hermes</span>
-            <span class="badge ok" id="hermesStatus">Shield Listo</span>
+
+        <div class="bg-main border border-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white">Otros Métodos</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Personalizado</span>
           </div>
-          <p class="small">Valida pagos reales y previene reutilización de hashes en Binance, PayPal y Airtm.</p>
+          <input id="otherMethodNameInput" type="text" placeholder="Ej. Billetera, Tarjeta, Transferencia"
+            class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="otherMethodDetailInput" type="text" placeholder="Referencia o cuenta"
+            class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
+          <button id="saveOtherPaymentBtn" type="button"
+            class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950">
+            Agregar Método
+          </button>
         </div>
-        <div class="agent-card">
-          <div class="agent-top">
-            <span>Hefesto</span>
-            <span class="badge ok" id="hefestoStatus">Estable</span>
-          </div>
-          <p class="small">Detecta caídas o microcortes y ejecuta reconexiones y reintentos automáticos.</p>
-        </div>
-        <div class="agent-card">
-          <div class="agent-top">
-            <span>Kratos</span>
-            <span class="badge ok" id="kratosStatus">Búfer 30s</span>
-          </div>
-          <p class="small">Recorta clips al detectar picos de hype en chat o volumen en el stream.</p>
+      </div>
+
+      <div class="bg-main border border-subtle rounded-2xl p-4 space-y-2">
+        <p class="text-xs font-semibold text-slate-300">Métodos vinculados actualmente:</p>
+        <div id="paymentBadges" class="flex flex-wrap gap-2 text-xs text-slate-400">
+          Ningún método vinculado aún.
         </div>
       </div>
     </section>
 
-    <div class="grid-2">
-      <!-- Comandos de Voz y Sala -->
-      <section class="panel">
-        <div class="panel-title">
-          <span>Comandos de Voz y Sala</span>
-          <span class="badge" id="roomStateBadge">Sala Activa</span>
-        </div>
-        <div class="controls-row">
-          <button class="btn-primary" onclick="runVoiceCommand('Mortana, cambia a escena de juego')">"Cambia a Juego"</button>
-          <button onclick="runVoiceCommand('Mortana, modo reacción')">"Modo Reacción"</button>
-          <button onclick="runVoiceCommand('Mortana, abre sala de voz')">"Abrir Sala de Voz"</button>
-          <button onclick="runVoiceCommand('Mortana, recorta clip ahora')">"Recortar Clip"</button>
-        </div>
-        <div class="controls-row">
-          <input id="customVoiceInput" type="text" placeholder="Escribe o simula un comando de voz..." style="flex: 1;" />
-          <button onclick="runCustomVoice()">Ejecutar</button>
-        </div>
-        <div class="controls-row">
-          <button onclick="simulateDrop()">Simular Caída de Servicio (Hefesto)</button>
-          <button id="adminSecurityBtn" onclick="simulateAttack()">Test Ataque / Inyección (Aegis)</button>
-        </div>
-      </section>
-
-      <!-- OBS WebSockets -->
-      <section class="panel">
-        <div class="panel-title">
-          <span>OBS WebSockets (Simulador)</span>
-          <span class="badge ok" id="obsConnBadge">Conectado :4455</span>
-        </div>
-        <div class="obs-stage">
-          <div class="small">Escena actual en OBS:</div>
-          <div class="obs-scene-name" id="obsCurrentScene">Escena Principal — Gameplay</div>
-          <div class="small" id="obsLastCommand" style="margin-top: 6px;">Último comando: Ninguno</div>
-        </div>
-        <div class="controls-row">
-          <button onclick="triggerObsEvent('Donación recibida')">Simular Donación</button>
-          <button onclick="triggerObsEvent('Nueva suscripción')">Simular Sub</button>
-          <button onclick="triggerObsEvent('Pausa de stream')">Simular Pausa</button>
-        </div>
-      </section>
-    </div>
-
-    <div class="grid-2">
-      <!-- Hermes: Pagos y Suscripciones -->
-      <section class="panel">
-        <div class="panel-title">
-          <span>Hermes — Suscripciones y Crypto-Fiat Shield</span>
-          <span class="badge" id="currentPlanBadge">Plan: Libre</span>
-        </div>
-        <div class="tier-grid">
-          <div class="tier-box">
-            <h4>Plata</h4>
-            <p class="small">Sala estándar, alertas base y comandos esenciales.</p>
-            <button onclick="processPayment('Plata', 'Binance', 'TX-BIN-1001')">Pagar Plata ($5)</button>
-          </div>
-          <div class="tier-box">
-            <h4>Oro</h4>
-            <p class="small">Más capacidad de sala, audio optimizado y triggers OBS.</p>
-            <button onclick="processPayment('Oro', 'PayPal', 'TX-PP-2002')">Pagar Oro ($12)</button>
-          </div>
-          <div class="tier-box">
-            <h4>Diamante</h4>
-            <p class="small">Máxima capacidad, auto-clips avanzados y prioridad total.</p>
-            <button onclick="processPayment('Diamante', 'Airtm', 'TX-ATM-3003')">Pagar Diamante ($25)</button>
-          </div>
-        </div>
-        <div class="controls-row">
-          <input id="txIdInput" type="text" placeholder="ID de transacción (ej. TX-BIN-1001)" style="flex: 1;" />
-          <select id="payMethodSelect">
-            <option value="Binance">Binance</option>
-            <option value="PayPal">PayPal</option>
-            <option value="Airtm">Airtm</option>
-            <option value="Stripe / Tarjeta">Otro Método Exterior</option>
-          </select>
-          <button class="btn-primary" onclick="testCustomPayment()">Verificar Pago</button>
-        </div>
-        <p class="small">Tip: Intenta enviar el mismo ID de pago dos veces para ver cómo Hermes bloquea el duplicado.</p>
-      </section>
-
-      <!-- Kratos: Auto-Clips -->
-      <section class="panel">
-        <div class="panel-title">
-          <span>Kratos — Generador Automático de Clips</span>
-          <button onclick="triggerHypeSpike()">Simular Pico de Hype</button>
-        </div>
-        <p class="small">Detecta subidas repentinas de chat o volumen y guarda los últimos 30 segundos.</p>
-        <div class="clips-list" id="clipsList">
-          <div class="clip-item">Aún no se han generado clips en esta sesión.</div>
-        </div>
-      </section>
-    </div>
-
-    <!-- Consola de Eventos -->
-    <section class="panel">
-      <div class="panel-title">
-        <span>Bitácora del Sistema</span>
-        <button onclick="clearLog()">Limpiar</button>
-      </div>
-      <div class="log-box" id="logBox"></div>
-    </section>
-  </div>
+  </main>
 
   <script>
+    // Perfiles registrados con sus claves y roles
+    const configuredProfiles = [
+      {
+        username: 'FRAK 21',
+        password: '2104',
+        role: 'Administrador Super Usuario',
+        isSuperUser: true,
+        docNumber: 'ADMIN-2104',
+        birthDate: '1992-02-16'
+      },
+      {
+        username: 'ELPCTZ',
+        password: '0321',
+        role: 'Colaborador (Carlos)',
+        isSuperUser: false,
+        docNumber: 'COLAB-0321',
+        birthDate: '1995-05-10'
+      }
+    ];
+
     const state = {
-      role: 'superuser',
-      plan: 'Libre',
-      obsScene: 'Escena Principal — Gameplay',
-      usedHashes: new Set(),
-      clipsCount: 0,
-      serviceHealthy: true
+      soundEnabled: true,
+      user: {
+        username: 'FRAK 21',
+        role: 'Administrador Super Usuario',
+        isSuperUser: true,
+        docNumber: 'ADMIN-2104'
+      },
+      isAdult: true,
+      ageText: '34',
+      docName: 'Documento administrativo verificado',
+      followers: 1240,
+      revenue: 0,
+      bio: {
+        profileSide: false,
+        faceFront: false,
+        verified: true
+      },
+      biometric: {
+        platform: 'iPhone (iOS)',
+        method: 'Face ID',
+        secret: '2104',
+        pattern: [],
+        enrolled: true,
+        lastAuth: null
+      },
+      stream: {
+        live: false,
+        title: 'Directo Oficial · FRAK 21 & ELPCTZ',
+        source: '',
+        viewers: 0
+      },
+      socials: [
+        { platform: 'TikTok', url: 'https://tiktok.com' },
+        { platform: 'YouTube', url: 'https://youtube.com' }
+      ],
+      payments: {
+        paypal: '',
+        itunes: '',
+        others: []
+      }
     };
 
-    function logEvent(source, message, level = 'info') {
-      const logBox = document.getElementById('logBox');
-      const time = new Date().toLocaleTimeString('es-VE', { hour12: false });
-      const colorMap = {
-        info: '#E5E7EB',
-        ok: '#86EFAC',
-        warn: '#FCD34D',
-        err: '#FCA5A5'
+    // Sistema de Audio Web Audio API
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playToneSequence(notes) {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      notes.forEach(({ freq, start, duration, type = 'sine', gain = 0.16 }) => {
+        const osc = ctx.createOscillator();
+        const vol = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+
+        vol.gain.setValueAtTime(0.0001, now + start);
+        vol.gain.exponentialRampToValueAtTime(gain, now + start + 0.02);
+        vol.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+
+        osc.connect(vol);
+        vol.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + duration + 0.02);
+      });
+    }
+
+    function playPaymentSound() {
+      playToneSequence([
+        { freq: 987.77, start: 0.0, duration: 0.12, type: 'triangle', gain: 0.18 },
+        { freq: 1318.51, start: 0.1, duration: 0.28, type: 'sine', gain: 0.2 }
+      ]);
+    }
+
+    function playFollowerSound() {
+      playToneSequence([
+        { freq: 523.25, start: 0.0, duration: 0.11, type: 'sine', gain: 0.15 },
+        { freq: 659.25, start: 0.09, duration: 0.11, type: 'sine', gain: 0.15 },
+        { freq: 783.99, start: 0.18, duration: 0.22, type: 'triangle', gain: 0.17 }
+      ]);
+    }
+
+    function playCortanaChime() {
+      playToneSequence([
+        { freq: 587.33, start: 0.0, duration: 0.14, type: 'sine', gain: 0.13 },
+        { freq: 880.0, start: 0.11, duration: 0.2, type: 'sine', gain: 0.14 }
+      ]);
+    }
+
+    function showToast(title, detail, colorClass = 'border-emerald-500/40 text-emerald-200') {
+      const container = document.getElementById('alertToastContainer');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto bg-panel/95 backdrop-blur border ${colorClass} rounded-2xl px-4 py-3 shadow-xl transition-all duration-300`;
+      toast.innerHTML = `
+        <p class="text-xs font-bold">${title}</p>
+        <p class="text-xs text-slate-300 mt-0.5">${detail}</p>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // Sonido ON/OFF
+    document.getElementById('toggleSoundBtn').addEventListener('click', (e) => {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = e.currentTarget;
+      if (state.soundEnabled) {
+        getAudioContext();
+        btn.textContent = 'Sonido: ON';
+        btn.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition';
+        playFollowerSound();
+      } else {
+        btn.textContent = 'Sonido: OFF';
+        btn.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-subtle transition';
+      }
+    });
+
+    // Pestañas
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    function switchTab(target) {
+      tabButtons.forEach((b) => {
+        const active = b.dataset.tab === target;
+        if (b.dataset.tab === 'cortana') {
+          b.className = active
+            ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition'
+            : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-sky-300 hover:bg-sky-500/15 border border-sky-500/30 transition';
+        } else {
+          b.className = active
+            ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-500 text-slate-950 transition'
+            : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition';
+        }
+      });
+
+      tabPanels.forEach((panel) => {
+        const isTarget = panel.id === `tab-${target}`;
+        if (isTarget) {
+          panel.classList.remove('hidden');
+          if (panel.dataset.layout === 'grid') {
+            panel.classList.add('grid');
+          }
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid');
+        }
+      });
+
+      if (target === 'cortana') {
+        playCortanaChime();
+      }
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function refreshKPIs() {
+      const kpiAccount = document.getElementById('kpiAccount');
+      const kpiRole = document.getElementById('kpiRole');
+      const kpiBio = document.getElementById('kpiBio');
+      const kpiFollowers = document.getElementById('kpiFollowers');
+      const kpiRevenue = document.getElementById('kpiRevenue');
+      const statusBadge = document.getElementById('statusBadge');
+      const roleHeaderBadge = document.getElementById('roleHeaderBadge');
+
+      const uname = state.user ? state.user.username : 'Invitado';
+      const urole = state.user ? state.user.role : 'Sin rol';
+      const isSuper = Boolean(state.user && state.user.isSuperUser);
+
+      kpiAccount.textContent = uname;
+      kpiRole.textContent = urole;
+      kpiRole.className = isSuper
+        ? 'text-sm sm:text-base font-bold text-orange-300 mt-1'
+        : 'text-sm sm:text-base font-bold text-sky-300 mt-1';
+
+      document.getElementById('streamMetaUser').textContent = `Host: ${uname} (${urole})`;
+      kpiFollowers.textContent = state.followers.toLocaleString('es-ES');
+      kpiRevenue.textContent = `$${state.revenue.toFixed(2)}`;
+
+      if (isSuper) {
+        roleHeaderBadge.textContent = 'SUPER USUARIO';
+        roleHeaderBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40';
+        statusBadge.textContent = `${uname} · Super Usuario`;
+        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
+      } else {
+        roleHeaderBadge.textContent = 'COLABORADOR';
+        roleHeaderBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        statusBadge.textContent = `${uname} · Activo`;
+        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap';
+      }
+
+      if (state.bio.verified && state.isAdult) {
+        kpiBio.textContent = `Verificado (${state.ageText} años)`;
+        kpiBio.className = 'text-sm sm:text-base font-bold text-emerald-300 mt-1';
+      } else if (state.isAdult) {
+        kpiBio.textContent = `Mayor (${state.ageText}a) · Bio pendiente`;
+        kpiBio.className = 'text-sm sm:text-base font-bold text-amber-300 mt-1';
+      } else {
+        kpiBio.textContent = 'Incompleto';
+        kpiBio.className = 'text-sm sm:text-base font-bold text-amber-300 mt-1';
+      }
+    }
+
+    // Autenticación de perfiles FRAK 21 (2104) y ELPCTZ (0321)
+    function authenticateProfile(usernameInput, passwordInput) {
+      const cleanUser = usernameInput.trim().toUpperCase();
+      const found = configuredProfiles.find(
+        (p) => p.username.toUpperCase() === cleanUser && p.password === passwordInput
+      );
+
+      const loginFeedback = document.getElementById('loginFeedback');
+      if (!found) {
+        loginFeedback.textContent = 'Usuario o clave incorrectos. Verifica FRAK 21 (2104) o ELPCTZ (0321).';
+        loginFeedback.className = 'text-xs text-rose-300';
+        showToast('Acceso Denegado', 'Credenciales inválidas.', 'border-rose-500/40 text-rose-200');
+        return;
+      }
+
+      state.user = {
+        username: found.username,
+        role: found.role,
+        isSuperUser: found.isSuperUser,
+        docNumber: found.docNumber
       };
-      const div = document.createElement('div');
-      div.className = 'log-entry';
-      div.style.color = colorMap[level] || '#E5E7EB';
-      div.textContent = `[${time}] [${source}] ${message}`;
-      logBox.prepend(div);
+      state.isAdult = true;
+      state.ageText = String(calculateAge(found.birthDate));
+
+      document.getElementById('loginUserInput').value = found.username;
+      document.getElementById('loginPassInput').value = found.password;
+      document.getElementById('usernameInput').value = found.username;
+      document.getElementById('passwordInput').value = found.password;
+      document.getElementById('birthDateInput').value = found.birthDate;
+      document.getElementById('docNumberInput').value = found.docNumber;
+
+      loginFeedback.textContent = `Sesión iniciada: ${found.username} — ${found.role}.`;
+      loginFeedback.className = 'text-xs text-emerald-300';
+
+      refreshKPIs();
+      playCortanaChime();
+      showToast('Sesión Iniciada', `${found.username} (${found.role})`);
     }
 
-    function clearLog() {
-      document.getElementById('logBox').innerHTML = '';
-      logEvent('Mortana 2.2', 'Bitácora limpiada.', 'info');
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      authenticateProfile(
+        document.getElementById('loginUserInput').value,
+        document.getElementById('loginPassInput').value
+      );
+    });
+
+    document.getElementById('quickLoginFrakBtn').addEventListener('click', () => {
+      authenticateProfile('FRAK 21', '2104');
+    });
+
+    document.getElementById('quickLoginCarlosBtn').addEventListener('click', () => {
+      authenticateProfile('ELPCTZ', '0321');
+    });
+
+    // Alertas sonoras de pago y seguidor
+    function triggerNewFollower(followerName = null) {
+      const names = ['Valeria_23', 'CarlosVFX', 'AndresGamer', 'LunaStream', 'SofiTech'];
+      const chosen = followerName || names[Math.floor(Math.random() * names.length)];
+      state.followers += 1;
+      refreshKPIs();
+      playFollowerSound();
+      showToast('Nuevo Seguidor', `@${chosen} empezó a seguir a ${state.user.username}.`, 'border-purple-500/40 text-purple-200');
+      appendChatMessage('Alerta', `¡Nuevo seguidor! Bienvenido/a @${chosen} al canal.`, true);
     }
 
-    function changeRole() {
-      const select = document.getElementById('userRole');
-      state.role = select.value;
-      const badge = document.getElementById('roleBadge');
-      const adminBtn = document.getElementById('adminSecurityBtn');
+    function triggerPaymentReceived(amount = 5, method = 'PayPal') {
+      state.revenue += Number(amount);
+      refreshKPIs();
+      playPaymentSound();
+      showToast('Pago Recibido', `+$${Number(amount).toFixed(2)} acreditados vía ${method} (${state.user.username}).`, 'border-emerald-500/40 text-emerald-200');
+      appendChatMessage('Pagos', `¡Apoyo recibido de $${Number(amount).toFixed(2)} mediante ${method}!`, true);
+    }
 
-      if (state.role === 'superuser') {
-        badge.textContent = 'SUPERUSUARIO';
-        badge.className = 'badge ok';
-        adminBtn.classList.remove('locked');
-        logEvent('Aegis', 'Sesión de Superusuario verificada (Francisco / Carlos).', 'ok');
-      } else if (state.role.startsWith('premium')) {
-        const tierLabel = state.role.replace('premium_', '').toUpperCase();
-        badge.textContent = `PREMIUM ${tierLabel}`;
-        badge.className = 'badge';
-        adminBtn.classList.add('locked');
-        logEvent('Mortana 2.2', `Perfil activo cambiado a Premium ${tierLabel}.`, 'info');
+    document.getElementById('simFollowerBtn').addEventListener('click', () => triggerNewFollower());
+    document.getElementById('simPaymentBtn').addEventListener('click', () => triggerPaymentReceived(5, state.payments.paypal ? 'PayPal' : 'iTunes / Directo'));
+    document.getElementById('receiveTestPaymentBtn').addEventListener('click', () => triggerPaymentReceived(10, state.payments.paypal ? 'PayPal' : 'iTunes / Directo'));
+
+    // Cálculo de edad y edición de perfil
+    function calculateAge(dateStr) {
+      if (!dateStr) return null;
+      const birth = new Date(`${dateStr}T00:00:00`);
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+      return age;
+    }
+
+    document.getElementById('birthDateInput').addEventListener('change', (e) => {
+      const age = calculateAge(e.target.value);
+      const fb = document.getElementById('ageFeedback');
+      if (age === null || isNaN(age)) {
+        state.isAdult = false;
+        fb.textContent = 'Ingresa una fecha de nacimiento válida.';
+        return;
+      }
+      state.ageText = String(age);
+      state.isAdult = age >= 18;
+      fb.textContent = state.isAdult
+        ? `Edad calculada: ${age} años. Cumple con mayoría de edad (18+).`
+        : `Edad calculada: ${age} años. Se requiere ser mayor de 18 años.`;
+      fb.className = state.isAdult
+        ? 'text-xs rounded-xl px-3.5 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+        : 'text-xs rounded-xl px-3.5 py-2 bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      refreshKPIs();
+    });
+
+    document.getElementById('docPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      state.docName = file ? file.name : '';
+      document.getElementById('docPhotoStatus').textContent = file ? `Documento: ${file.name}` : 'Sin archivo seleccionado';
+    });
+
+    document.getElementById('saveRegistrationBtn').addEventListener('click', () => {
+      const username = document.getElementById('usernameInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const docNumber = document.getElementById('docNumberInput').value.trim();
+      const age = calculateAge(document.getElementById('birthDateInput').value);
+
+      if (!username || password.length < 4) {
+        showToast('Datos incompletos', 'Ingresa usuario y clave de al menos 4 caracteres.', 'border-amber-500/40 text-amber-200');
+        return;
+      }
+      if (age === null || age < 18) {
+        showToast('Validación de edad', 'Se requiere mayoría de edad (18+).', 'border-rose-500/40 text-rose-200');
+        return;
+      }
+
+      const existing = configuredProfiles.find((p) => p.username.toUpperCase() === username.toUpperCase());
+      if (existing) {
+        existing.password = password;
+        existing.docNumber = docNumber;
       } else {
-        badge.textContent = 'USUARIO NORMAL';
-        badge.className = 'badge warn';
-        adminBtn.classList.add('locked');
-        logEvent('Mortana 2.2', 'Perfil activo cambiado a Usuario Normal.', 'info');
-      }
-    }
-
-    function setObsScene(sceneName, reason) {
-      state.obsScene = sceneName;
-      document.getElementById('obsCurrentScene').textContent = sceneName;
-      document.getElementById('obsLastCommand').textContent = `Último comando: ${reason}`;
-      logEvent('OBS WebSocket', `Escena -> "${sceneName}" (${reason})`, 'ok');
-    }
-
-    function runVoiceCommand(cmd) {
-      const normalized = cmd.toLowerCase();
-      logEvent('Mortana 2.2', `Comando de voz recibido: "${cmd}"`, 'info');
-
-      if (!state.serviceHealthy) {
-        recoverService('Comando de voz');
+        configuredProfiles.push({
+          username,
+          password,
+          role: 'Usuario Verificado',
+          isSuperUser: false,
+          docNumber,
+          birthDate: document.getElementById('birthDateInput').value
+        });
       }
 
-      if (normalized.includes('juego')) {
-        setObsScene('Escena Principal — Gameplay', cmd);
-      } else if (normalized.includes('reacción') || normalized.includes('reaccion')) {
-        setObsScene('Escena Reacción — Cámara + Alerta', cmd);
-      } else if (normalized.includes('sala')) {
-        document.getElementById('roomStateBadge').textContent = 'Sala de Voz Abierta';
-        document.getElementById('roomStateBadge').className = 'badge ok';
-        logEvent('Mortana 2.2', 'Sala de voz en tiempo real habilitada para participantes.', 'ok');
-      } else if (normalized.includes('clip')) {
-        createClip('Comando de voz directo');
-      } else {
-        logEvent('Mortana 2.2', `Intención procesada sin cambio de escena: "${cmd}"`, 'info');
+      state.user.username = username;
+      state.user.docNumber = docNumber;
+      state.isAdult = true;
+      state.ageText = String(age);
+      refreshKPIs();
+      showToast('Perfil Actualizado', `${username} guardado correctamente.`);
+    });
+
+    // Bioanálisis facial
+    function bindImagePreview(inputId, imgId, placeholderId, flagKey) {
+      document.getElementById(inputId).addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = document.getElementById(imgId);
+          img.src = ev.target.result;
+          img.classList.remove('hidden');
+          document.getElementById(placeholderId).classList.add('hidden');
+          state.bio[flagKey] = true;
+          state.bio.verified = false;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bindImagePreview('profileSideInput', 'profileSidePreview', 'profileSidePlaceholder', 'profileSide');
+    bindImagePreview('faceFrontInput', 'faceFrontPreview', 'faceFrontPlaceholder', 'faceFront');
+
+    document.getElementById('runBioScanBtn').addEventListener('click', () => {
+      const overlay = document.getElementById('scanOverlay');
+      const resultEl = document.getElementById('bioScanResult');
+
+      if (!state.bio.profileSide || !state.bio.faceFront) {
+        resultEl.textContent = 'Sube tanto la foto de cara de perfil como la foto frontal antes de analizar.';
+        resultEl.className = 'text-xs text-amber-300';
+        return;
       }
-    }
 
-    function runCustomVoice() {
-      const input = document.getElementById('customVoiceInput');
-      const val = input.value.trim();
-      if (!val) return;
-      runVoiceCommand(val);
-      input.value = '';
-    }
-
-    function triggerObsEvent(eventName) {
-      logEvent('Mortana 2.2', `Evento de stream detectado: ${eventName}.`, 'info');
-      if (eventName.includes('Donación') || eventName.includes('suscripción')) {
-        setObsScene('Escena Reacción — Cámara + Alerta', eventName);
-      } else {
-        setObsScene('Escena Pausa / Just Chatting', eventName);
-      }
-    }
-
-    function simulateDrop() {
-      state.serviceHealthy = false;
-      const badge = document.getElementById('hefestoStatus');
-      badge.textContent = 'Microcorte Detectado';
-      badge.className = 'badge warn';
-      logEvent('Hefesto', 'Caída temporal detectada en flujo de sala/WebSocket. Iniciando recuperación...', 'warn');
+      overlay.classList.remove('hidden');
+      resultEl.textContent = 'Analizando geometría facial, perfil y coincidencia biométrica...';
+      resultEl.className = 'text-xs text-sky-300';
 
       setTimeout(() => {
-        recoverService('Reintento automático completado');
-      }, 900);
-    }
+        overlay.classList.add('hidden');
+        state.bio.verified = true;
+        resultEl.textContent = `Bioanálisis completado para ${state.user.username}.`;
+        resultEl.className = 'text-xs text-emerald-300';
+        refreshKPIs();
+        showToast('Bioanálisis Aprobado', `Rostro de ${state.user.username} validado.`);
+      }, 1400);
+    });
 
-    function recoverService(detail) {
-      state.serviceHealthy = true;
-      const badge = document.getElementById('hefestoStatus');
-      badge.textContent = 'Estable';
-      badge.className = 'badge ok';
-      logEvent('Hefesto', `Servicio restaurado sin perder la sesión (${detail}).`, 'ok');
-    }
+    // Grilla de patrón de 9 puntos
+    const patternGrid = document.getElementById('patternGrid');
+    const patternSequenceText = document.getElementById('patternSequenceText');
 
-    function simulateAttack() {
-      if (state.role !== 'superuser') {
-        logEvent('Aegis', 'Acceso denegado: la consola de pruebas de seguridad es exclusiva para Superusuarios.', 'err');
+    function renderPatternNodes() {
+      patternGrid.innerHTML = '';
+      for (let i = 1; i <= 9; i++) {
+        const active = state.biometric.pattern.includes(i);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(i);
+        btn.className = active
+          ? 'h-11 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs shadow-md shadow-sky-400/30 transition'
+          : 'h-11 rounded-xl bg-panel border border-subtle text-slate-300 hover:border-sky-400 text-xs font-semibold transition';
+        btn.addEventListener('click', () => {
+          if (!state.biometric.pattern.includes(i)) {
+            state.biometric.pattern.push(i);
+            patternSequenceText.textContent = `Secuencia: ${state.biometric.pattern.join(' → ')}`;
+            renderPatternNodes();
+          }
+        });
+        patternGrid.appendChild(btn);
+      }
+    }
+    renderPatternNodes();
+
+    document.getElementById('clearPatternBtn').addEventListener('click', () => {
+      state.biometric.pattern = [];
+      patternSequenceText.textContent = 'Secuencia: ninguna';
+      renderPatternNodes();
+    });
+
+    // Biometría
+    const authMethodSelect = document.getElementById('authMethodSelect');
+    const fallbackPinBox = document.getElementById('fallbackPinBox');
+    const patternGridBox = document.getElementById('patternGridBox');
+
+    function syncAuthMethodUI() {
+      const method = authMethodSelect.value;
+      fallbackPinBox.classList.toggle('hidden', method !== 'Clave (PIN/Passkey)');
+      patternGridBox.classList.toggle('hidden', method !== 'Patrón');
+    }
+    authMethodSelect.addEventListener('change', syncAuthMethodUI);
+    syncAuthMethodUI();
+
+    document.getElementById('enrollBiometricBtn').addEventListener('click', () => {
+      const platform = document.getElementById('platformSelect').value;
+      const method = authMethodSelect.value;
+      const pinSecret = document.getElementById('fallbackPinInput').value.trim();
+
+      if (method === 'Clave (PIN/Passkey)' && pinSecret.length < 4) {
+        showToast('Clave requerida', 'Escribe una clave o PIN de al menos 4 dígitos.', 'border-amber-500/40 text-amber-200');
         return;
       }
-      logEvent('Aegis', 'Intento de payload sospechoso interceptado y neutralizado. IP bloqueada en el perímetro.', 'ok');
-    }
-
-    async function sha256Hex(text) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(text);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function processPayment(tier, method, txId) {
-      const cleanTx = txId.trim();
-      if (!cleanTx) {
-        logEvent('Hermes', 'Pago rechazado: falta el identificador de transacción.', 'err');
+      if (method === 'Patrón' && state.biometric.pattern.length < 4) {
+        showToast('Patrón corto', 'Selecciona al menos 4 puntos en la grilla.', 'border-amber-500/40 text-amber-200');
         return;
       }
 
-      const fingerprint = `${method.toLowerCase()}::${cleanTx.toLowerCase()}`;
-      const hash = await sha256Hex(fingerprint);
+      state.biometric.platform = platform;
+      state.biometric.method = method;
+      state.biometric.secret = pinSecret;
+      state.biometric.enrolled = true;
 
-      if (state.usedHashes.has(hash)) {
-        logEvent('Hermes', `BLOQUEADO: El comprobante "${cleanTx}" (${method}) ya fue utilizado. Hash: ${hash.slice(0, 12)}...`, 'err');
-        logEvent('Aegis', 'Alerta de posible reuso de comprobante registrada en auditoría.', 'warn');
-        return;
+      const fb = document.getElementById('biometricFeedback');
+      fb.textContent = `Método "${method}" registrado para ${state.user.username} en ${platform}.`;
+      fb.className = 'text-xs text-emerald-300';
+      showToast('Seguridad Activada', `${method} listo para ${platform}.`);
+    });
+
+    document.getElementById('testBiometricLoginBtn').addEventListener('click', () => {
+      const fb = document.getElementById('biometricFeedback');
+      state.biometric.lastAuth = new Date().toLocaleTimeString();
+      fb.textContent = `Acceso verificado para ${state.user.username} mediante ${state.biometric.method} (${state.biometric.platform}) a las ${state.biometric.lastAuth}.`;
+      fb.className = 'text-xs text-emerald-300';
+      playCortanaChime();
+    });
+
+    // Streaming
+    let viewerInterval = null;
+    function toggleLiveStream() {
+      const titleVal = document.getElementById('streamTitleInput').value.trim() || 'Transmisión en Vivo';
+      const sourceVal = document.getElementById('streamSourceInput').value.trim();
+      const videoEl = document.getElementById('streamVideoEl');
+      const placeholder = document.getElementById('streamPlaceholder');
+      const liveIndicator = document.getElementById('liveIndicator');
+      const toggleBtn = document.getElementById('toggleStreamBtn');
+
+      state.stream.title = titleVal;
+      state.stream.source = sourceVal;
+      document.getElementById('streamDisplayTitle').textContent = titleVal;
+
+      state.stream.live = !state.stream.live;
+
+      if (state.stream.live) {
+        state.stream.viewers = Math.max(1, Math.floor(Math.random() * 25) + 8);
+        liveIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> EN VIVO';
+        liveIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        toggleBtn.textContent = 'Detener Transmisión';
+        toggleBtn.className = 'px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs sm:text-sm transition';
+
+        if (sourceVal) {
+          videoEl.src = sourceVal;
+          videoEl.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          videoEl.play().catch(() => {});
+        }
+
+        viewerInterval = setInterval(() => {
+          state.stream.viewers = Math.max(1, state.stream.viewers + Math.floor(Math.random() * 5) - 2);
+          document.getElementById('streamViewerCount').textContent = `${state.stream.viewers} espectadores`;
+        }, 3000);
+        showToast('Transmisión Iniciada', `Canal en vivo: "${titleVal}".`);
+      } else {
+        clearInterval(viewerInterval);
+        state.stream.viewers = 0;
+        videoEl.pause();
+        videoEl.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        liveIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span> OFFLINE';
+        liveIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300';
+        toggleBtn.textContent = 'Iniciar Transmisión';
+        toggleBtn.className = 'px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition';
       }
 
-      state.usedHashes.add(hash);
-      state.plan = tier;
-      document.getElementById('currentPlanBadge').textContent = `Plan: ${tier}`;
-      document.getElementById('currentPlanBadge').className = 'badge ok';
-      logEvent('Hermes', `Pago validado vía ${method} (ID: ${cleanTx}). Plan ${tier} activado. Hash: ${hash.slice(0, 12)}...`, 'ok');
+      document.getElementById('streamViewerCount').textContent = `${state.stream.viewers} espectadores`;
+      refreshKPIs();
     }
+    document.getElementById('toggleStreamBtn').addEventListener('click', toggleLiveStream);
 
-    function testCustomPayment() {
-      const txInput = document.getElementById('txIdInput');
-      const method = document.getElementById('payMethodSelect').value;
-      const chosenTier = method === 'Binance' ? 'Diamante' : method === 'PayPal' ? 'Oro' : 'Plata';
-      processPayment(chosenTier, method, txInput.value);
-    }
-
-    function createClip(reason) {
-      state.clipsCount += 1;
-      const list = document.getElementById('clipsList');
-      if (state.clipsCount === 1) {
-        list.innerHTML = '';
-      }
+    // Chat Automatizado
+    const chatMessages = document.getElementById('chatMessages');
+    function appendChatMessage(sender, text, isBot = false) {
       const item = document.createElement('div');
-      item.className = 'clip-item';
-      const now = new Date().toLocaleTimeString('es-VE', { hour12: false });
-      item.textContent = `Clip #${state.clipsCount} (30s) • ${now} • Motivo: ${reason}`;
-      list.prepend(item);
-      logEvent('Kratos', `Clip #${state.clipsCount} generado y etiquetado (${reason}).`, 'ok');
+      item.className = isBot
+        ? 'bg-main border border-subtle rounded-xl p-2.5'
+        : 'bg-slate-800/80 border border-subtle rounded-xl p-2.5';
+      item.innerHTML = `<span class="font-bold ${isBot ? 'text-orange-400' : 'text-sky-300'}">${sender}:</span> <span class="text-slate-200">${text}</span>`;
+      chatMessages.appendChild(item);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    function triggerHypeSpike() {
-      logEvent('Kratos', 'Pico de hype detectado en chat/audio.', 'info');
-      createClip('Pico de hype en chat/audio');
+    function getBotReply(msg) {
+      const q = msg.toLowerCase();
+      if (q.includes('cortana')) {
+        return 'Puedes abrir el menú "Cortana Directo" en la barra superior para interactuar directamente con ella.';
+      }
+      if (q.includes('hola') || q.includes('buenas')) {
+        return `¡Hola ${state.user.username}! Bienvenido al directo. Las alertas sonoras de seguidores y pagos están activas.`;
+      }
+      if (q.includes('red') || q.includes('tiktok') || q.includes('youtube') || q.includes('insta')) {
+        return 'Administra todos tus enlaces en la pestaña "Redes Sociales".';
+      }
+      if (q.includes('pago') || q.includes('paypal') || q.includes('itunes')) {
+        return 'PayPal, iTunes y otros métodos están disponibles en la pestaña "Pagos" con alerta sonora.';
+      }
+      if (q.includes('bio') || q.includes('verif') || q.includes('face') || q.includes('huella')) {
+        return 'El acceso de FRAK 21 / ELPCTZ, bioanálisis facial y Face ID/Huella/Clave/Patrón están en "Acceso y Bio".';
+      }
+      return 'Mensaje procesado por AutoBot. Prueba escribir "cortana", "pago", "redes" o "verificacion".';
     }
 
-    // Mensaje inicial
-    logEvent('Mortana 2.2', 'Sistema inicializado. Todos los agentes en línea.', 'ok');
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      appendChatMessage(state.user.username, text, false);
+      input.value = '';
+
+      if (document.getElementById('botEnabledCheckbox').checked) {
+        setTimeout(() => {
+          appendChatMessage('AutoBot', getBotReply(text), true);
+        }, 350);
+      }
+    });
+
+    // Interacción Directa con Cortana
+    const cortanaLog = document.getElementById('cortanaLog');
+    function speakCortana(text) {
+      if (!document.getElementById('cortanaVoiceCheckbox').checked) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'es-ES';
+        utter.rate = 1.03;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function appendCortanaEntry(author, text, isCortana = false) {
+      const box = document.createElement('div');
+      box.className = isCortana
+        ? 'bg-sky-500/10 border border-sky-500/30 rounded-2xl p-3.5 text-slate-100'
+        : 'bg-main border border-subtle rounded-2xl p-3.5 text-slate-200 ml-6';
+      box.innerHTML = `<span class="font-bold ${isCortana ? 'text-sky-300' : 'text-orange-400'}">${author}:</span> ${text}`;
+      cortanaLog.appendChild(box);
+      cortanaLog.scrollTop = cortanaLog.scrollHeight;
+    }
+
+    function handleCortanaCommand(rawText) {
+      const q = rawText.toLowerCase();
+      let reply = '';
+
+      if (q.includes('carlos') || q.includes('elpctz')) {
+        authenticateProfile('ELPCTZ', '0321');
+        reply = 'He cambiado la sesión activa al perfil de Carlos (ELPCTZ).';
+      } else if (q.includes('frak')) {
+        authenticateProfile('FRAK 21', '2104');
+        reply = 'He activado el perfil FRAK 21 con permisos de Administrador Super Usuario.';
+      } else if (q.includes('estado') || q.includes('resumen')) {
+        reply = `Perfil activo: ${state.user.username} (${state.user.role}), ${state.followers.toLocaleString('es-ES')} seguidores y $${state.revenue.toFixed(2)} acumulados.`;
+      } else if (q.includes('stream') || q.includes('vivo') || q.includes('transmi')) {
+        toggleLiveStream();
+        reply = state.stream.live
+          ? `He iniciado la transmisión "${state.stream.title}".`
+          : 'He detenido la transmisión en vivo.';
+      } else if (q.includes('pago') || q.includes('dinero') || q.includes('cobro')) {
+        triggerPaymentReceived(10, state.payments.paypal ? 'PayPal' : 'iTunes');
+        reply = 'He simulado un ingreso de $10.00 con su alerta sonora.';
+      } else if (q.includes('seguidor') || q.includes('follow')) {
+        triggerNewFollower();
+        reply = 'He activado una alerta de nuevo seguidor con sonido.';
+      } else {
+        reply = `Entendido, ${state.user.username}. Puedo darte el estado de tu cuenta, cambiar entre FRAK 21 y ELPCTZ, iniciar el stream o probar alertas sonoras.`;
+      }
+
+      playCortanaChime();
+      appendCortanaEntry('Cortana', reply, true);
+      speakCortana(reply);
+    }
+
+    document.getElementById('cortanaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('cortanaInput');
+      const text = input.value.trim();
+      if (!text) return;
+      appendCortanaEntry(state.user.username, text, false);
+      input.value = '';
+      setTimeout(() => handleCortanaCommand(text), 250);
+    });
+
+    document.querySelectorAll('.cortana-quick').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.dataset.cortanaCmd;
+        appendCortanaEntry(state.user.username, `Ejecutar acción: ${cmd}`, false);
+        setTimeout(() => handleCortanaCommand(cmd), 200);
+      });
+    });
+
+    // Redes Sociales
+    function renderSocials() {
+      const container = document.getElementById('socialList');
+      container.innerHTML = '';
+      state.socials.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-main border border-subtle rounded-xl p-3.5 flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-orange-400">${item.platform}</p>
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-300 hover:underline truncate block">${item.url}</a>
+          </div>
+          <button type="button" data-idx="${idx}" class="remove-social text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300">
+            Quitar
+          </button>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.remove-social').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.socials.splice(Number(btn.dataset.idx), 1);
+          renderSocials();
+        });
+      });
+    }
+
+    document.getElementById('socialForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const platform = document.getElementById('socialPlatform').value;
+      const url = document.getElementById('socialUrl').value.trim();
+      if (!url) return;
+      state.socials.push({ platform, url });
+      document.getElementById('socialUrl').value = '';
+      renderSocials();
+      showToast('Red vinculada', `${platform} agregado al perfil.`);
+    });
+    renderSocials();
+
+    // Métodos de Pago
+    function renderPayments() {
+      const box = document.getElementById('paymentBadges');
+      const entries = [];
+      if (state.payments.paypal) entries.push(`PayPal: ${state.payments.paypal}`);
+      if (state.payments.itunes) entries.push(`iTunes: ${state.payments.itunes}`);
+      state.payments.others.forEach((o) => entries.push(`${o.name}: ${o.detail}`));
+
+      if (!entries.length) {
+        box.innerHTML = '<span class="text-slate-400">Ningún método vinculado aún.</span>';
+        return;
+      }
+      box.innerHTML = entries
+        .map((e) => `<span class="px-3 py-1 rounded-full bg-panel border border-subtle text-slate-200">${e}</span>`)
+        .join('');
+    }
+
+    document.getElementById('savePaypalBtn').addEventListener('click', () => {
+      const val = document.getElementById('paypalEmailInput').value.trim();
+      if (!val) return;
+      state.payments.paypal = val;
+      renderPayments();
+      playPaymentSound();
+      showToast('PayPal vinculado', val);
+    });
+
+    document.getElementById('saveItunesBtn').addEventListener('click', () => {
+      const val = document.getElementById('itunesAccountInput').value.trim();
+      if (!val) return;
+      state.payments.itunes = val;
+      renderPayments();
+      playPaymentSound();
+      showToast('iTunes vinculado', val);
+    });
+
+    document.getElementById('saveOtherPaymentBtn').addEventListener('click', () => {
+      const name = document.getElementById('otherMethodNameInput').value.trim();
+      const detail = document.getElementById('otherMethodDetailInput').value.trim();
+      if (!name || !detail) return;
+      state.payments.others.push({ name, detail });
+      document.getElementById('otherMethodNameInput').value = '';
+      document.getElementById('otherMethodDetailInput').value = '';
+      renderPayments();
+      playPaymentSound();
+      showToast('Método agregado', `${name}: ${detail}`);
+    });
+
+    renderPayments();
+    refreshKPIs();
   </script>
 </body>
-</html> 
+</html>
