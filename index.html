@@ -43,12 +43,12 @@
 </head>
 <body class="bg-main text-slate-100 min-h-screen flex flex-col neon-grid">
 
-  <!-- PANTALLA 1: LOGIN JR STREAM CON SEGURIDAD FUERTE Y VALIDACIÓN IA -->
+  <!-- PANTALLA 1: LOGIN JR STREAM (LIMPIO, SIN WIDGETS ADICIONALES) -->
   <section id="loginPortalScreen" class="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden">
     <div class="absolute -top-32 -left-32 w-96 h-96 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-neonCyan/20 rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-md w-full bg-panel/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl space-y-5 shadow-glow-purple">
+    <div class="relative z-10 max-w-md w-full bg-panel/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl space-y-6 shadow-glow-purple">
       <div class="flex items-center justify-center gap-4">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 shadow-glow-cyan">
           <div class="w-full h-full bg-main rounded-2xl flex items-center justify-center font-black text-neonCyan text-sm">JR</div>
@@ -60,15 +60,15 @@
 
       <div class="text-center space-y-1">
         <h1 class="text-3xl font-black tracking-tight text-white uppercase">JR <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-neonCyan to-neonPurple">STREAM</span></h1>
-        <p class="text-xs font-medium text-slate-400">Actividad Stream · Seguridad Fuerte · IA Montana 2.0</p>
+        <p class="text-xs font-medium text-slate-400">Actividad Stream · Broadcast Suite</p>
       </div>
 
       <!-- FORMULARIO DE INICIO DE SESIÓN -->
-      <form id="portalLoginForm" novalidate class="space-y-3.5">
+      <form id="portalLoginForm" novalidate class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nombre de Usuario (Ejemplo)</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nombre de Usuario</label>
           <div class="relative">
-            <input id="portalUsername" type="text" autocomplete="username" placeholder="Ej. NOVA_21" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
+            <input id="portalUsername" type="text" autocomplete="username" placeholder="Ej. Usurio_21" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
             <div class="absolute right-3.5 top-3 w-6 h-6 rounded-lg bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center">
               <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
             </div>
@@ -77,66 +77,47 @@
 
         <div id="loginPasswordWrap">
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Contraseña (Seguridad Fuerte)</label>
-            <span id="loginPassStrength" class="text-[10px] font-bold text-slate-400">Fuerte requerida</span>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Contraseña</label>
+            <span id="loginPassStrength" class="text-[10px] font-bold text-slate-400">Estándar</span>
           </div>
           <div class="relative">
-            <input id="portalPassword" type="password" autocomplete="current-password" placeholder="Ej. Stream#2026!" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 pr-14 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
+            <input id="portalPassword" type="password" autocomplete="current-password" placeholder="Ej. 1234567" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 pr-14 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
             <button type="button" id="togglePassVisibility" class="absolute right-3.5 top-3 text-xs text-slate-400 hover:text-neonCyan font-bold">VER</button>
           </div>
-          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
-            <div id="loginPassBar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1">Mín. 8 caracteres, mayúscula, minúscula, número y símbolo (ej. @, #, !, $).</p>
+          <p class="text-[10px] text-slate-400 mt-2">Ejemplo: <strong class="text-slate-300">Usurio_21</strong> / <strong class="text-slate-300">1234567</strong>. Súper Usuario: <strong class="text-emerald-400">ADMIN</strong> / <strong class="text-emerald-400">admin2026</strong></p>
         </div>
 
         <!-- MODO ANÓNIMO SENCILLO -->
         <label class="flex items-center justify-between p-3 rounded-2xl bg-main/70 border border-white/5 cursor-pointer">
           <div>
             <p class="text-xs font-bold text-white">Acceso Anónimo Sencillo</p>
-            <p class="text-[11px] text-slate-400">Entra rápido sin exponer perfil ni exigir contraseña</p>
+            <p class="text-[11px] text-slate-400">Entra rápido como espectador</p>
           </div>
           <input id="anonAccessCheckbox" type="checkbox" class="w-4 h-4 accent-neonCyan cursor-pointer" />
         </label>
 
-        <!-- PANEL DE VALIDACIÓN IA EN LOGIN -->
-        <div id="aiAuthBox" class="p-3.5 rounded-2xl bg-main/80 border border-neonPurple/30 space-y-2 relative overflow-hidden">
-          <div id="aiScannerLine" class="scanner-bar hidden"></div>
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-neonPurple flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-neonPurple animate-pulse"></span> IA Montana 2.0
-            </span>
-            <span id="aiAuthBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">Bloqueado</span>
-          </div>
-          <p id="aiAuthStatus" class="text-xs text-slate-300">Ingresa tu usuario y contraseña fuerte, o activa el acceso anónimo.</p>
-        </div>
-
         <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent via-amber-500 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg shadow-orange-500/20 transition transform hover:-translate-y-0.5 active:translate-y-0">
-          Verificar con IA e Ingresar
+          Ingresar a la Consola
         </button>
       </form>
 
       <!-- FORMULARIO DE REGISTRO DE CREADOR -->
       <form id="portalRegisterForm" novalidate class="hidden space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nuevo Usuario (Ejemplo)</label>
-          <input id="regUsername" type="text" placeholder="Ej. NOVA_21" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nuevo Usuario</label>
+          <input id="regUsername" type="text" placeholder="Ej. CREATOR_99" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Crear Contraseña Fuerte</label>
-            <span id="regPassStrength" class="text-[10px] font-bold text-slate-400">Mín. 8 + símbolo</span>
-          </div>
-          <input id="regPassword" type="password" placeholder="Ej. Stream#2026!" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Crear Contraseña Fuerte</label>
+          <input id="regPassword" type="password" placeholder="••••••••" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
         </div>
         <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-purple transition">
-          Registrar Credencial en IA
+          Registrar Credencial
         </button>
       </form>
 
       <div class="border-t border-white/10 pt-3 flex items-center justify-between text-xs">
         <button id="toggleAuthModeBtn" type="button" class="font-semibold text-slate-400 hover:text-neonCyan transition">¿No tienes cuenta? Crear usuario</button>
-        <span class="text-[11px] text-slate-500">Ejemplo: <strong class="text-slate-300">NOVA_21</strong> / <strong class="text-slate-300">Stream#2026!</strong></span>
       </div>
     </div>
   </section>
@@ -151,14 +132,14 @@
             JR STREAM · Actividad Stream
             <span id="activeUserTagBadge" class="text-xs font-extrabold text-accent"></span>
           </h2>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">MONTANA 2.0 · ESCUDO ACTIVO</span>
+          <span id="headerModeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">MONTANA 2.0 · ACTIVA</span>
         </div>
       </div>
 
       <nav class="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-panel/80 border border-white/10">
         <button data-tab="auth" class="tab-btn px-3.5 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Verificación</button>
         <button data-tab="stream" class="tab-btn px-3.5 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Actividad Stream</button>
-        <button data-tab="trophies" class="tab-btn px-3.5 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Jugadas y Trofeos</button>
+        <button data-tab="community" class="tab-btn px-3.5 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Comunidad JR</button>
         <button data-tab="socials" class="tab-btn px-3.5 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Redes</button>
         <button data-tab="payments" class="tab-btn px-3.5 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Soportes</button>
       </nav>
@@ -175,7 +156,7 @@
         <div class="flex items-center gap-3">
           <span class="text-xl">🚨</span>
           <div>
-            <p class="text-xs font-black uppercase tracking-wider text-white">Alerta Autónoma Montana 2.0 — Usuario Reportado y Bloqueado</p>
+            <p class="text-xs font-black uppercase tracking-wider text-white">Alerta Autónoma Montana 2.0 — Usuario Bloqueado</p>
             <p id="moderationAlertText" class="text-xs text-rose-300 mt-0.5"></p>
           </div>
         </div>
@@ -188,7 +169,7 @@
           <div class="flex justify-between items-center border-b border-white/5 pb-4">
             <div>
               <h3 class="font-bold text-lg text-white">Verificación Sencilla (Cámara en Espejo)</h3>
-              <p class="text-xs text-slate-400">Vista previa corregida en modo espejo sin trámites pesados</p>
+              <p class="text-xs text-slate-400">Vista previa corregida en modo espejo</p>
             </div>
             <span id="biosecurityBadge" class="text-xs px-2.5 py-1 rounded bg-neonCyan/10 text-neonCyan border border-neonCyan/20">Espejo Activo</span>
           </div>
@@ -201,7 +182,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs text-slate-400 mb-1.5">Alias / Identificador Rápido</label>
-              <input id="quickAliasInput" type="text" placeholder="Ej. NOVA_21" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
+              <input id="quickAliasInput" type="text" placeholder="Ej. Usurio_21" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1.5">Plataforma Principal</label>
@@ -213,7 +194,7 @@
             </div>
           </div>
 
-          <button id="verifyCedulaAndFaceBtn" type="button" class="w-full py-4 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm uppercase tracking-wider shadow-glow-cyan hover:brightness-110 transition">Confirmar Verificación Sencilla</button>
+          <button id="verifyCedulaAndFaceBtn" type="button" class="w-full py-4 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm uppercase tracking-wider shadow-glow-cyan hover:brightness-110 transition">Confirmar Verificación</button>
           <p id="cedulaResultMsg" class="text-xs text-center font-semibold text-emerald-400 hidden"></p>
         </div>
 
@@ -223,18 +204,17 @@
               <span>🛡️</span>
               <div>
                 <h3 class="font-bold text-lg text-white">Seguridad Autónoma Montana 2.0</h3>
-                <p class="text-xs text-slate-400">Filtro anti-pedofilia, anti-groserías y anti-odio</p>
+                <p class="text-xs text-slate-400">Filtro de moderación activa</p>
               </div>
             </div>
             <div class="p-4 rounded-xl bg-main/50 border border-white/10 space-y-2.5 text-xs text-slate-300">
               <p class="font-bold text-neonCyan">Reglas activas en toda la comunidad:</p>
-              <p>• Bloqueo y reporte inmediato ante cualquier riesgo infantil o pedofilia.</p>
-              <p>• Eliminación automática de mensajes groseros, acoso o incitación al odio.</p>
-              <p>• Permite usuarios anónimos sin comprometer la seguridad del chat ni del muro.</p>
+              <p>• Bloqueo automático ante contenido de riesgo infantil o pedofilia.</p>
+              <p>• Eliminación de mensajes groseros, acoso o incitación al odio.</p>
             </div>
           </div>
-          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 font-semibold">
-            ✓ Monitoreo activo en Chat en Vivo, Jugadas/Trofeos y Asistente Montana 2.0.
+          <div id="superUserStatusCard" class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 font-semibold">
+            ✓ Monitoreo activo en Chat y Comunidad JR.
           </div>
         </div>
       </section>
@@ -245,7 +225,7 @@
           <div class="flex flex-wrap justify-between items-center gap-4">
             <div>
               <h3 class="font-bold text-lg text-white">Actividad Stream · Escenas, Audio/Podcast y Cámaras</h3>
-              <p class="text-xs text-slate-400">Mezclador multicanal, escenas ampliadas y cámaras (PC / Teléfono)</p>
+              <p class="text-xs text-slate-400">Control de OBS, audio multicanal y cámaras (PC / Teléfono)</p>
             </div>
             <button id="toggleStreamBtn" type="button" class="px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition">Iniciar Stream</button>
           </div>
@@ -320,49 +300,49 @@
           </div>
         </div>
 
-        <!-- CHAT EN VIVO CON MODERACIÓN IA -->
+        <!-- CHAT EN VIVO CON MODERACIÓN Y RESPUESTA IA AUTÓNOMA -->
         <div class="lg:col-span-4 bg-panel border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
           <div class="flex justify-between items-center mb-4 border-b border-white/5 pb-3">
             <h3 class="font-bold text-lg text-white">Chat en Vivo</h3>
-            <span class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">LIVE CHAT · IA</span>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">LIVE CHAT · IA ACTIVA</span>
           </div>
           <div id="chatMessages" class="flex-1 space-y-3 overflow-y-auto max-h-96 pr-2 text-xs">
-            <div class="p-3 rounded-xl bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Chat protegido en JR STREAM.</div>
+            <div class="p-3 rounded-xl bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Chat activo en JR STREAM.</div>
           </div>
           <form id="chatForm" class="mt-4 flex gap-2">
-            <input id="chatInput" type="text" placeholder="Enviar mensaje..." class="flex-1 bg-main border border-white/10 rounded-xl px-4 py-3 text-xs text-white" />
+            <input id="chatInput" type="text" placeholder="Escribe algo..." class="flex-1 bg-main border border-white/10 rounded-xl px-4 py-3 text-xs text-white" />
             <button type="submit" class="px-4 py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-xs">-></button>
           </form>
         </div>
       </section>
 
-      <!-- APARTADO ESTILO RED SOCIAL: JUGADAS, LOGROS Y TROFEOS -->
-      <section id="tab-trophies" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+      <!-- APARTADO COMUNIDAD JR: RED SOCIAL DE JUGADAS Y TROFEOS -->
+      <section id="tab-community" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/5 pb-4">
           <div>
-            <h3 class="font-bold text-lg text-white">Muro Social · Jugadas, Logros y Trofeos</h3>
-            <p class="text-xs text-slate-400">Comparte tus logros de PlayStation, Xbox o PC con la comunidad</p>
+            <h3 class="font-bold text-lg text-white">Comunidad JR · Muro de Jugadas y Trofeos</h3>
+            <p class="text-xs text-slate-400">Comparte tus logros de PlayStation, Xbox o PC y tus juegos favoritos</p>
           </div>
           <div class="flex gap-2">
-            <button type="button" onclick="renderTrophies('ALL')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold">Todos</button>
-            <button type="button" onclick="renderTrophies('PlayStation')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">PlayStation</button>
-            <button type="button" onclick="renderTrophies('Xbox')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">Xbox</button>
-            <button type="button" onclick="renderTrophies('PC')" class="px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold">PC</button>
+            <button type="button" onclick="renderCommunityPosts('ALL')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold">Todos</button>
+            <button type="button" onclick="renderCommunityPosts('PlayStation')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">PlayStation</button>
+            <button type="button" onclick="renderCommunityPosts('Xbox')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">Xbox</button>
+            <button type="button" onclick="renderCommunityPosts('PC')" class="px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold">PC</button>
           </div>
         </div>
 
-        <form id="trophyPostForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <select id="trophyPlatform" class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white">
+        <form id="communityPostForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <select id="communityPlatform" class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white">
             <option value="PlayStation">PlayStation</option>
             <option value="Xbox">Xbox</option>
             <option value="PC">PC</option>
           </select>
-          <input id="trophyTitle" type="text" placeholder="Logro, Trofeo o Jugada..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
-          <input id="trophyDesc" type="text" placeholder="Detalle o clip de tu jugada..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
-          <button type="submit" class="py-3 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-bold text-xs uppercase">Publicar</button>
+          <input id="communityTitle" type="text" placeholder="Logro o recomendación de juego..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
+          <input id="communityDesc" type="text" placeholder="Detalle de tu jugada o por qué jugarlo..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
+          <button type="submit" class="py-3 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-bold text-xs uppercase">Publicar en Comunidad</button>
         </form>
 
-        <div id="trophyFeedList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="communityFeedList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
       <!-- APARTADO REDES -->
@@ -396,7 +376,7 @@
     </main>
   </div>
 
-  <!-- MONTANA 2.0 (FLOTANTE) -->
+  <!-- MONTANA 2.0 (FLOTANTE: TRABAJA EN SEGUNDO PLANO Y RESPONDE PREGUNTAS EN CHAT) -->
   <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
     <div id="cortanaChatWindow" class="hidden w-80 bg-panel border border-neonPurple/50 rounded-3xl p-5 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b border-white/5 pb-3">
@@ -406,7 +386,7 @@
           <button type="button" id="closeCortanaBtn" class="text-slate-400 hover:text-white">✕</button>
         </div>
       </div>
-      <div id="cortanaLog" class="h-48 overflow-y-auto text-xs space-y-2 pr-2"><p class="text-neonCyan">¡Hola! Estoy lista en JR STREAM para asistir tu actividad y moderar la seguridad.</p></div>
+      <div id="cortanaLog" class="h-48 overflow-y-auto text-xs space-y-2 pr-2"><p class="text-neonCyan">¡Hola! Estoy activa en segundo plano asistiendo el chat de JR STREAM.</p></div>
       <form id="cortanaForm" class="flex gap-2"><input id="cortanaInput" type="text" class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white" placeholder="Pregunta..." /><button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3 rounded-xl text-slate-950 font-bold text-xs">></button></form>
     </div>
     <button type="button" id="cortanaBubbleToggleBtn" class="w-14 h-14 rounded-full bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 floating-anim cursor-pointer shadow-glow-purple">
@@ -479,7 +459,13 @@
       if (SoundFX.enabled) SoundFX.click();
     });
 
-    // 2. CONTRASEÑA FUERTE Y ESTADO GLOBAL
+    // 2. CREDENCIALES, SÚPER USUARIO Y ESTADO GLOBAL
+    const SUPERUSERS = ['ADMIN'];
+    const DEMO_USER = 'USURIO_21';
+    const DEMO_PASS = '1234567';
+    const isSuperUser = (user) => Boolean(user) && SUPERUSERS.includes(String(user).toUpperCase());
+    const isDemoUser = (user) => Boolean(user) && String(user).toUpperCase() === DEMO_USER;
+
     function checkStrongPassword(pwd) {
       let score = 0;
       if (pwd.length >= 8) score++;
@@ -490,20 +476,37 @@
       return score;
     }
 
+    function isPasswordValidForUser(user, pwd) {
+      const u = String(user || '').toUpperCase();
+      if (isSuperUser(u)) return Boolean(pwd);
+      if (isDemoUser(u) && pwd === DEMO_PASS) return true;
+      return checkStrongPassword(pwd) === 5;
+    }
+
+    const portalUsernameEl = document.getElementById('portalUsername');
     const portalPasswordEl = document.getElementById('portalPassword');
-    const loginPassBar = document.getElementById('loginPassBar');
     const loginPassStrength = document.getElementById('loginPassStrength');
 
-    portalPasswordEl.addEventListener('input', () => {
-      const score = checkStrongPassword(portalPasswordEl.value);
-      const widths = ['0%', '20%', '40%', '65%', '85%', '100%'];
-      const colors = ['bg-rose-500', 'bg-rose-500', 'bg-amber-500', 'bg-yellow-400', 'bg-cyan-400', 'bg-emerald-400'];
-      const labels = ['Fuerte requerida', 'Débil', 'Débil', 'Media', 'Buena', 'Fuerte ✓'];
-      loginPassBar.style.width = widths[score];
-      loginPassBar.className = `h-full transition-all duration-300 ${colors[score]}`;
-      loginPassStrength.textContent = labels[score];
-      loginPassStrength.className = score === 5 ? 'text-[10px] font-bold text-emerald-400' : 'text-[10px] font-bold text-amber-400';
-    });
+    function updatePasswordMeter() {
+      const userVal = portalUsernameEl.value.trim().toUpperCase();
+      const pwdVal = portalPasswordEl.value;
+      if (isSuperUser(userVal)) {
+        loginPassStrength.textContent = 'SÚPER USUARIO';
+        loginPassStrength.className = 'text-[10px] font-bold text-emerald-400';
+        return;
+      }
+      if (isDemoUser(userVal) && pwdVal === DEMO_PASS) {
+        loginPassStrength.textContent = 'EJEMPLO OK ✓';
+        loginPassStrength.className = 'text-[10px] font-bold text-cyan-400';
+        return;
+      }
+      const score = checkStrongPassword(pwdVal);
+      loginPassStrength.textContent = score === 5 ? 'Fuerte ✓' : 'Fuerte requerida';
+      loginPassStrength.className = score === 5 ? 'text-[10px] font-bold text-emerald-400' : 'text-[10px] font-bold text-slate-400';
+    }
+
+    portalPasswordEl.addEventListener('input', updatePasswordMeter);
+    portalUsernameEl.addEventListener('input', updatePasswordMeter);
 
     const state = {
       revenue: 0,
@@ -513,20 +516,17 @@
       cameraStream: null,
       studioStream: null,
       live: false,
-      users: JSON.parse(localStorage.getItem('jrstream_users')) || {
-        'NOVA_21': 'Stream#2026!'
+      users: {
+        [DEMO_USER]: DEMO_PASS,
+        'ADMIN': 'admin2026'
       },
-      trophies: [
-        { id: 1, author: 'NOVA_21', platform: 'PlayStation', title: 'Trofeo Platino Desbloqueado', desc: 'Completado al 100% sin recibir daño en el jefe final.', likes: 12 },
-        { id: 2, author: 'XBOX_ACE', platform: 'Xbox', title: 'Logro Racha Imparable', desc: '15 eliminaciones seguidas en partida ranked.', likes: 8 }
+      communityPosts: [
+        { id: 1, author: 'Usurio_21', platform: 'PlayStation', title: 'Trofeo Platino Desbloqueado', desc: 'Completado al 100% sin recibir daño en el jefe final.', likes: 12 },
+        { id: 2, author: 'XBOX_ACE', platform: 'Xbox', title: 'Recomendación: Cyberpunk 2077', desc: 'La nueva actualización lo hace obligatorio para todo gamer.', likes: 8 }
       ]
     };
 
-    function saveUsers() {
-      localStorage.setItem('jrstream_users', JSON.stringify(state.users));
-    }
-
-    // 3. MODERACIÓN IA MONTANA 2.0 (PEDOFILIA / RIESGO INFANTIL, GROSERÍAS, ODIO)
+    // 3.IA AUTÓNOMA MONTANA 2.0 (MODERACIÓN Y CHAT ASISTENTE)
     const SAFETY_RULES = [
       /\b(pedofil[oa]|pederast[oa]|cp|menor(es)?\s+desnud|niñ[oa]s?\s+sex)\b/i,
       /\b(matate|suicidate|te\s+voy\s+a\s+matar|maldit[oa]|imbecil|idiota|estupid[oa]|perra|put[oa]|maric[oa]n)\b/i,
@@ -534,17 +534,18 @@
     ];
 
     function moderateText(actor, text) {
+      if (isSuperUser(actor)) return true;
       for (const rule of SAFETY_RULES) {
         if (rule.test(text)) {
           const userTag = actor || 'Usuario';
           state.blockedUsers.add(userTag);
           SoundFX.error();
           const box = document.getElementById('moderationAlertBox');
-          document.getElementById('moderationAlertText').textContent = `Usuario "${userTag}" reportado y bloqueado automáticamente por contenido prohibido (riesgo infantil, groserías o incitación al odio).`;
+          document.getElementById('moderationAlertText').textContent = `Usuario "${userTag}" bloqueado automáticamente por infringir normas de seguridad.`;
           box.classList.remove('hidden');
 
           const cLog = document.getElementById('cortanaLog');
-          cLog.innerHTML += `<p class="text-rose-400"><strong>Alerta Montana 2.0:</strong> Usuario <b>${userTag}</b> bloqueado y reportado.</p>`;
+          cLog.innerHTML += `<p class="text-rose-400"><strong>Alerta Montana 2.0:</strong> Usuario <b>${userTag}</b> bloqueado.</p>`;
           cLog.scrollTop = cLog.scrollHeight;
           return false;
         }
@@ -589,21 +590,21 @@
 
     registerForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const newTag = document.getElementById('regUsername').value.trim().toUpperCase();
+      const rawNewTag = document.getElementById('regUsername').value.trim();
+      const upperNewTag = rawNewTag.toUpperCase();
       const newPass = document.getElementById('regPassword').value.trim();
 
-      if (newTag.length < 3) {
+      if (rawNewTag.length < 3) {
         SoundFX.error();
         alert('El usuario debe tener al menos 3 caracteres.');
         return;
       }
-      if (checkStrongPassword(newPass) < 5) {
+      if (!isSuperUser(upperNewTag) && !isDemoUser(upperNewTag) && checkStrongPassword(newPass) < 5) {
         SoundFX.error();
         alert('La contraseña debe tener mínimo 8 caracteres, mayúscula, minúscula, número y símbolo.');
         return;
       }
-      state.users[newTag] = newPass;
-      saveUsers();
+      state.users[upperNewTag] = newPass;
       SoundFX.success();
 
       registerForm.classList.add('hidden');
@@ -611,78 +612,68 @@
       isRegisterMode = false;
       toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear usuario';
 
-      document.getElementById('portalUsername').value = newTag;
+      portalUsernameEl.value = rawNewTag;
       portalPasswordEl.value = '';
-      document.getElementById('aiAuthBadge').textContent = 'Registrado';
-      document.getElementById('aiAuthBadge').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
-      document.getElementById('aiAuthStatus').textContent = `IA Montana 2.0: Usuario ${newTag} registrado con contraseña fuerte.`;
+      updatePasswordMeter();
     });
 
-    // 5. INICIO DE SESIÓN CON IA MONTANA 2.0
+    // 5. INICIO DE SESIÓN
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const anon = document.getElementById('anonAccessCheckbox').checked;
-      const rawUser = document.getElementById('portalUsername').value.trim().toUpperCase();
+      const rawUser = portalUsernameEl.value.trim();
+      const upperUser = rawUser.toUpperCase();
       const rawPass = portalPasswordEl.value.trim();
-      const badge = document.getElementById('aiAuthBadge');
-      const status = document.getElementById('aiAuthStatus');
-      const scanner = document.getElementById('aiScannerLine');
       const submitBtn = document.getElementById('loginSubmitBtn');
 
       if (!anon) {
         if (!rawUser || !rawPass) {
           SoundFX.error();
-          badge.textContent = 'Incompleto';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
-          status.textContent = 'IA Montana 2.0: Ingresa usuario y contraseña fuerte o activa Acceso Anónimo.';
+          alert('Ingresa usuario y contraseña, o activa el acceso anónimo.');
           return;
         }
-        if (checkStrongPassword(rawPass) < 5) {
+        if (!isPasswordValidForUser(upperUser, rawPass)) {
           SoundFX.error();
-          badge.textContent = 'Clave Débil';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
-          status.textContent = 'IA Montana 2.0: La contraseña debe tener 8+ caracteres, mayúscula, minúscula, número y símbolo.';
+          alert('Credenciales inválidas. Verifica tu usuario y contraseña.');
           return;
         }
       }
 
       SoundFX.scan();
       submitBtn.disabled = true;
-      scanner.classList.remove('hidden');
-      badge.textContent = 'Verificando...';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-neonCyan/20 text-neonCyan';
 
       setTimeout(() => {
-        scanner.classList.add('hidden');
         submitBtn.disabled = false;
-
         if (anon) {
           state.isAnonymous = true;
           state.currentUser = `ANON_${Math.floor(100 + Math.random() * 900)}`;
         } else {
-          if (!state.users[rawUser]) {
-            state.users[rawUser] = rawPass;
-            saveUsers();
-          } else if (state.users[rawUser] !== rawPass) {
+          if (state.users[upperUser] && state.users[upperUser] !== rawPass) {
             SoundFX.error();
-            badge.textContent = 'Denegado';
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
-            status.textContent = `IA Montana 2.0: Contraseña incorrecta para ${rawUser}.`;
             return;
           }
+          state.users[upperUser] = rawPass;
           state.isAnonymous = false;
           state.currentUser = rawUser;
         }
 
+        const superMode = isSuperUser(state.currentUser);
+        document.getElementById('headerModeBadge').textContent = superMode ? 'SÚPER USUARIO · TODO DISPONIBLE' : 'MONTANA 2.0 · ACTIVA';
+        document.getElementById('headerModeBadge').className = superMode
+          ? 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30';
+
         SoundFX.success();
-        document.getElementById('activeUserTagBadge').textContent = state.isAnonymous ? `· ${state.currentUser} [ANÓNIMO]` : `· ${state.currentUser}`;
+        document.getElementById('activeUserTagBadge').textContent = superMode
+          ? `· ${state.currentUser} [SÚPER USUARIO]`
+          : (state.isAnonymous ? `· ${state.currentUser} [ANÓNIMO]` : `· ${state.currentUser}`);
         document.getElementById('loginPortalScreen').classList.add('hidden');
         document.getElementById('mainAppWorkspace').classList.remove('hidden');
         document.getElementById('mainAppWorkspace').classList.add('flex');
         document.getElementById('producerWidget').classList.remove('hidden');
-        renderTrophies('ALL');
+        renderCommunityPosts('ALL');
         startMirrorCamera();
-      }, 750);
+      }, 500);
     });
 
     // 6. CERRAR SESIÓN
@@ -691,14 +682,8 @@
       state.currentUser = null;
       state.live = false;
 
-      if (state.cameraStream) {
-        state.cameraStream.getTracks().forEach(t => t.stop());
-        state.cameraStream = null;
-      }
-      if (state.studioStream) {
-        state.studioStream.getTracks().forEach(t => t.stop());
-        state.studioStream = null;
-      }
+      if (state.cameraStream) state.cameraStream.getTracks().forEach(t => t.stop());
+      if (state.studioStream) state.studioStream.getTracks().forEach(t => t.stop());
 
       document.getElementById('mainAppWorkspace').classList.add('hidden');
       document.getElementById('mainAppWorkspace').classList.remove('flex');
@@ -723,17 +708,16 @@
       });
     });
 
-    // 8. VERIFICACIÓN SENCILLA CON CÁMARA EN ESPEJO
+    // 8. CÁMARA EN ESPEJO
     async function startMirrorCamera() {
       const banner = document.getElementById('instructionBanner');
-      banner.textContent = 'Cámara lista en modo espejo...';
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
         state.cameraStream = stream;
         document.getElementById('faceIdVideo').srcObject = stream;
         banner.textContent = 'Modo Espejo Activo ✓';
       } catch {
-        banner.textContent = 'Modo Espejo Listo (sin cámara física detectada)';
+        banner.textContent = 'Modo Espejo Listo (sin cámara física)':
       }
     }
 
@@ -743,7 +727,7 @@
       const msg = document.getElementById('cedulaResultMsg');
       msg.classList.remove('hidden');
       SoundFX.success();
-      msg.textContent = `✓ Verificación sencilla completada para ${alias} (${plat}) con cámara en espejo.`;
+      msg.textContent = `✓ Verificación confirmada para ${alias} (${plat}).`;
     });
 
     // 9. ACTIVIDAD STREAM: ESCENAS, CÁMARAS Y CONSOLA AUDIO/PODCAST
@@ -780,7 +764,7 @@
       document.getElementById('phoneCamCodeInfo').classList.toggle('hidden', e.target.value !== 'phone');
     });
 
-    document.getElementById('toggleStudioCamBtn').addEventListener('click', async (e) => {
+    document.getElementById('toggleStudioCamBtn').addEventListener('click', async () => {
       const vid = document.getElementById('studioCamVideo');
       if (state.studioStream) {
         state.studioStream.getTracks().forEach(t => t.stop());
@@ -822,7 +806,7 @@
       }
     });
 
-    // 10. CHAT EN VIVO CON MODERACIÓN IA MONTANA 2.0
+    // 10. CHAT EN VIVO CON MODERACIÓN Y RESPUESTA IA AUTÓNOMA
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
@@ -830,9 +814,9 @@
       if (!text) return;
 
       const sender = state.currentUser || 'Usuario';
-      if (state.blockedUsers.has(sender)) {
+      if (!isSuperUser(sender) && state.blockedUsers.has(sender)) {
         SoundFX.error();
-        alert('Este usuario está bloqueado por las normas de seguridad de Montana 2.0.');
+        alert('Usuario bloqueado.');
         input.value = '';
         return;
       }
@@ -847,13 +831,19 @@
       box.innerHTML += `<div class="p-3 rounded-xl bg-slate-900 border border-white/5"><span class="text-neonCyan font-bold">${sender}:</span> ${text}</div>`;
       box.scrollTop = box.scrollHeight;
       input.value = '';
+
+      // Respuesta automática de Montana 2.0 en chat
+      setTimeout(() => {
+        box.innerHTML += `<div class="p-3 rounded-xl bg-neonPurple/10 border border-neonPurple/20"><span class="text-neonPurple font-bold">Montana 2.0:</span> Gracias por el mensaje en JR STREAM. ¡Vamos activo!</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 1200);
     });
 
-    // 11. MURO SOCIAL DE JUGADAS, LOGROS Y TROFEOS
-    function renderTrophies(filter = 'ALL') {
-      const list = document.getElementById('trophyFeedList');
+    // 11. COMUNIDAD JR (MURO DE JUGADAS Y TROFEOS)
+    function renderCommunityPosts(filter = 'ALL') {
+      const list = document.getElementById('communityFeedList');
       list.innerHTML = '';
-      state.trophies
+      state.communityPosts
         .filter(t => filter === 'ALL' || t.platform === filter)
         .forEach(item => {
           list.innerHTML += `
@@ -864,29 +854,29 @@
               </div>
               <p class="text-sm font-bold text-white">${item.title}</p>
               <p class="text-xs text-slate-400">${item.desc}</p>
-              <button type="button" onclick="likeTrophy(${item.id})" class="text-xs text-neonCyan font-semibold hover:underline">🏆 Me gusta (${item.likes})</button>
+              <button type="button" onclick="likePost(${item.id})" class="text-xs text-neonCyan font-semibold hover:underline">🏆 Me gusta (${item.likes})</button>
             </div>
           `;
         });
     }
 
-    function likeTrophy(id) {
-      const found = state.trophies.find(t => t.id === id);
+    function likePost(id) {
+      const found = state.communityPosts.find(t => t.id === id);
       if (found) {
         found.likes++;
         SoundFX.click();
-        renderTrophies('ALL');
+        renderCommunityPosts('ALL');
       }
     }
 
-    document.getElementById('trophyPostForm').addEventListener('submit', (e) => {
+    document.getElementById('communityPostForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const sender = state.currentUser || 'Usuario';
-      if (state.blockedUsers.has(sender)) return;
+      if (!isSuperUser(sender) && state.blockedUsers.has(sender)) return;
 
-      const platform = document.getElementById('trophyPlatform').value;
-      const title = document.getElementById('trophyTitle').value.trim();
-      const desc = document.getElementById('trophyDesc').value.trim();
+      const platform = document.getElementById('communityPlatform').value;
+      const title = document.getElementById('communityTitle').value.trim();
+      const desc = document.getElementById('communityDesc').value.trim();
       if (!title || !desc) return;
 
       if (!moderateText(sender, `${title} ${desc}`)) {
@@ -895,12 +885,12 @@
       }
 
       SoundFX.success();
-      state.trophies.unshift({ id: Date.now(), author: sender, platform, title, desc, likes: 1 });
+      state.communityPosts.unshift({ id: Date.now(), author: sender, platform, title, desc, likes: 1 });
       e.target.reset();
-      renderTrophies('ALL');
+      renderCommunityPosts('ALL');
     });
 
-    // 12. ASISTENTE MONTANA 2.0 (GEMINI API)
+    // 12. IA AUTÓNOMA MONTANA 2.0 (GEMINI API)
     const GEMINI_STORAGE_KEY = 'jrstream_gemini_key';
     const DEFAULT_KEY_PARTS = ['AQ.Ab8RN6Lb3anYO9rj1Onpcj', 'vYBi2lJE-CMPcYbEGxREUx4UikHw'];
 
@@ -947,7 +937,6 @@
 
       const tempId = 'ai-thinking-' + Date.now();
       log.innerHTML += `<p id="${tempId}" class="text-neonPurple italic">Montana 2.0 está pensando...</p>`;
-      log.scrollTop = log.scrollHeight;
 
       try {
         const apiKey = getAutonomousApiKey();
@@ -964,18 +953,16 @@
         document.getElementById(tempId)?.remove();
 
         if (!response.ok || data.error) {
-          const apiMsg = data?.error?.message || `Error HTTP ${response.status}`;
           SoundFX.error();
-          log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0:</strong> ${apiMsg}. Usa 🔑 para colocar tu API Key.</p>`;
+          log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0:</strong> Error API.</p>`;
         } else {
           const aiReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sin respuesta generada.';
           SoundFX.success();
           log.innerHTML += `<p class="text-neonCyan"><strong>Montana 2.0:</strong> ${aiReply}</p>`;
         }
-      } catch (error) {
+      } catch {
         document.getElementById(tempId)?.remove();
         SoundFX.error();
-        log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0:</strong> Error de conexión (${error.message}).</p>`;
       }
       log.scrollTop = log.scrollHeight;
     });
@@ -998,9 +985,9 @@
         document.getElementById('totalRevenueDisplay').textContent = `$${state.revenue} USD`;
         const history = document.getElementById('paymentHistory');
         if (history.textContent.includes('Esperando')) history.innerHTML = '';
-        history.innerHTML = `<p class='text-emerald-400 font-bold'>✓ Nueva Donación recibida: +$${amount} USD (Total: $${state.revenue} USD)</p>` + history.innerHTML;
+        history.innerHTML = `<p class='text-emerald-400 font-bold'>✓ Nueva Donación recibida: +$${amount} USD</p>` + history.innerHTML;
       });
     });
   </script>
 </body>
-</html> 
+</html>
