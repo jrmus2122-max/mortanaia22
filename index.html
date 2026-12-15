@@ -6,24 +6,48 @@
   <title>PulseStream Pro — Gaming & Broadcast Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { main: '#050814', panel: '#0f1423', accent: '#ff6b00', neonCyan: '#38bdf8', neonPurple: '#a855f7', neonPink: '#ec4899', neonGreen: '#10b981' }, boxShadow: { 'glow-cyan': '0 0 25px -5px rgba(56, 189, 248, 0.4)', 'glow-purple': '0 0 25px -5px rgba(168, 85, 247, 0.4)', 'glow-orange': '0 0 25px -5px rgba(255, 107, 0, 0.3)' } } } };
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            main: '#050814',
+            panel: '#0f1423',
+            accent: '#ff6b00',
+            neonCyan: '#38bdf8',
+            neonPurple: '#a855f7',
+            neonPink: '#ec4899',
+            neonGreen: '#10b981'
+          },
+          boxShadow: {
+            'glow-cyan': '0 0 25px -5px rgba(56, 189, 248, 0.4)',
+            'glow-purple': '0 0 25px -5px rgba(168, 85, 247, 0.4)',
+            'glow-orange': '0 0 25px -5px rgba(255, 107, 0, 0.3)'
+          }
+        }
+      }
+    };
   </script>
   <style>
     body { background-color: #050814; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
     .neon-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); }
     .floating-anim { animation: float 4s ease-in-out infinite; }
     @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
-    ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: #050814; } ::-webkit-scrollbar-thumb { background: #1f2942; border-radius: 4px; }
+    @keyframes scanline { 0% { top: 0%; } 50% { top: 95%; } 100% { top: 0%; } }
+    .scanner-bar { position: absolute; left: 0; right: 0; height: 3px; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation: scanline 1.6s linear infinite; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050814; }
+    ::-webkit-scrollbar-thumb { background: #1f2942; border-radius: 4px; }
   </style>
 </head>
 <body class="bg-main text-slate-100 min-h-screen flex flex-col neon-grid">
 
-  <!-- PANTALLA 1: LOGIN GAMER -->
+  <!-- PANTALLA 1: LOGIN GAMER ESTRICTO CON VALIDACIÓN IA -->
   <section id="loginPortalScreen" class="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden">
     <div class="absolute -top-32 -left-32 w-96 h-96 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-neonCyan/20 rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-md w-full bg-panel/85 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl space-y-7 shadow-glow-purple">
+    <div class="relative z-10 max-w-md w-full bg-panel/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl space-y-6 shadow-glow-purple">
       <div class="flex items-center justify-center gap-4">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 shadow-glow-cyan">
           <div class="w-full h-full bg-main rounded-2xl flex items-center justify-center">
@@ -37,49 +61,95 @@
         </div>
       </div>
 
-      <div class="text-center space-y-2">
+      <div class="text-center space-y-1.5">
         <h1 class="text-3xl font-black tracking-tight text-white uppercase">Pulse<span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-neonCyan to-neonPurple">Stream</span></h1>
-        <p class="text-xs font-medium text-slate-400">Acceso Gamer · Producción & Bioseguridad</p>
+        <p class="text-xs font-medium text-slate-400">Doble Factor · IA Montana 2.0 Gatekeeper</p>
       </div>
 
-      <form id="portalLoginForm" class="space-y-5">
+      <!-- FORMULARIO DE INICIO DE SESIÓN -->
+      <form id="portalLoginForm" novalidate class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tag de Usuario</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Tag de Usuario Autorizado</label>
           <div class="relative">
-            <input id="portalUsername" type="text" required placeholder="Ej. FRAK_21" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
-            <div class="absolute right-3.5 top-3.5 w-6 h-6 rounded-lg bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center">
+            <input id="portalUsername" type="text" autocomplete="username" placeholder="Ej. FRAK_21" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
+            <div class="absolute right-3.5 top-3 w-6 h-6 rounded-lg bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center">
               <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
             </div>
           </div>
         </div>
-        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-accent via-amber-500 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg shadow-orange-500/20 transition transform hover:-translate-y-0.5 active:translate-y-0">
-          Iniciar Sesión
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Clave de Seguridad Obligatoria</label>
+          <div class="relative">
+            <input id="portalPassword" type="password" autocomplete="current-password" placeholder="Ingresa tu clave..." class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 pr-12 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
+            <button type="button" id="togglePassVisibility" class="absolute right-3.5 top-3 text-xs text-slate-400 hover:text-neonCyan font-bold">VER</button>
+          </div>
+        </div>
+
+        <!-- PANEL DE VALIDACIÓN IA EN LOGIN -->
+        <div id="aiAuthBox" class="p-3.5 rounded-2xl bg-main/80 border border-neonPurple/30 space-y-2 relative overflow-hidden">
+          <div id="aiScannerLine" class="scanner-bar hidden"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-neonPurple flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-neonPurple animate-pulse"></span> IA Montana 2.0
+            </span>
+            <span id="aiAuthBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">Bloqueado</span>
+          </div>
+          <p id="aiAuthStatus" class="text-xs text-slate-300">Se requiere Tag registrado y Clave válida para desbloquear la consola.</p>
+        </div>
+
+        <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent via-amber-500 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg shadow-orange-500/20 transition transform hover:-translate-y-0.5 active:translate-y-0">
+          Verificar con IA e Ingresar
         </button>
       </form>
 
-      <div class="border-t border-white/10 pt-4 text-center">
-        <button type="button" class="text-xs font-semibold text-slate-400 hover:text-neonCyan transition">¿No tienes Tag? Crear cuenta de Creador</button>
+      <!-- FORMULARIO DE REGISTRO DE CREADOR -->
+      <form id="portalRegisterForm" novalidate class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nuevo Tag de Creador</label>
+          <input id="regUsername" type="text" placeholder="Ej. PRO_GAMER" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Crear Clave (mín. 4 caracteres)</label>
+          <input id="regPassword" type="password" placeholder="••••••••" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-purple transition">
+          Registrar Credencial en IA
+        </button>
+      </form>
+
+      <div class="border-t border-white/10 pt-3 flex items-center justify-between text-xs">
+        <button id="toggleAuthModeBtn" type="button" class="font-semibold text-slate-400 hover:text-neonCyan transition">¿No tienes Tag? Crear cuenta</button>
+        <span class="text-[11px] text-slate-500">Demo: <strong class="text-slate-300">FRAK_21</strong> / <strong class="text-slate-300">1234</strong></span>
       </div>
     </div>
   </section>
 
   <!-- PANTALLA 2: WORKSPACE DE PRODUCCIÓN -->
   <div id="mainAppWorkspace" class="hidden flex-1 flex-col">
-    <header class="sticky top-0 z-30 bg-main/80 backdrop-blur-xl border border-white/10 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+    <header class="sticky top-0 z-30 bg-main/85 backdrop-blur-xl border-b border-white/10 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center font-black text-slate-950 shadow-glow-purple">PS</div>
         <div>
-          <h2 class="font-bold text-white tracking-wide">Centro de Transmisión</h2>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">GOD MODE · GOD PRODUCER</span>
+          <h2 class="font-bold text-white tracking-wide flex items-center gap-2">
+            Centro de Transmisión
+            <span id="activeUserTagBadge" class="text-xs font-extrabold text-accent"></span>
+          </h2>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">GOD MODE · IA VERIFIED</span>
         </div>
       </div>
+
       <nav class="flex gap-1.5 p-1 rounded-2xl bg-panel/80 border border-white/10">
         <button data-tab="auth" class="tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Bioseguridad</button>
         <button data-tab="stream" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">OBS & Studio</button>
         <button data-tab="socials" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Redes</button>
         <button data-tab="payments" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Soportes</button>
       </nav>
-      <button id="logoutBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold hover:bg-rose-500 hover:text-white transition">Cerrar Sesión</button>
+
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn" type="button" title="Activar/Silenciar Sonidos" class="px-3 py-1.5 rounded-xl bg-neonCyan/10 border border-neonCyan/30 text-neonCyan text-xs font-bold hover:bg-neonCyan/20 transition">🔊 Audio ON</button>
+        <button id="logoutBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500 hover:text-white transition cursor-pointer">Cerrar Sesión</button>
+      </div>
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-8 pb-32">
@@ -91,29 +161,31 @@
             <span class="text-xs px-2.5 py-1 rounded bg-neonCyan/10 text-neonCyan border border-neonCyan/20">AI Active</span>
           </div>
           <div class="flex flex-col items-center justify-center border border-neonCyan/30 rounded-2xl p-6 bg-main/50 relative overflow-hidden">
-            <video id="faceIdVideo" autoplay playsinline muted class="w-64 h-64 rounded-full object-cover border-2 border-neonCyan shadow-glow-cyan"></video>
-            <div id="instructionBanner" class="mt-5 px-5 py-2.5 rounded-xl bg-neonCyan/15 border border-neonCyan/40 text-neonCyan text-xs font-extrabold uppercase tracking-widest text-center shadow">Iniciando Escaneo...</div>
+            <video id="faceIdVideo" autoplay playsinline muted class="w-56 h-56 rounded-full object-cover border-2 border-neonCyan shadow-glow-cyan bg-slate-900"></video>
+            <div id="instructionBanner" class="mt-5 px-5 py-2.5 rounded-xl bg-neonCyan/15 border border-neonCyan/40 text-neonCyan text-xs font-extrabold uppercase tracking-widest text-center shadow">Cámara en espera...</div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-xs text-slate-400 mb-1.5">Nº de Cédula</label><input id="cedulaNumberInput" type="text" placeholder="V-XXXXXXX" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" /></div>
-            <div><label class="block text-xs text-slate-400 mb-1.5">Fecha de Nacimiento</label><input id="cedulaBirthInput" type="date" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" /></div>
+            <div><label class="block text-xs text-slate-400 mb-1.5">Nº de Cédula</label><input id="cedulaNumberInput" type="text" placeholder="V-XXXXXXX" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" /></div>
+            <div><label class="block text-xs text-slate-400 mb-1.5">Fecha de Nacimiento</label><input id="cedulaBirthInput" type="date" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" /></div>
           </div>
-          <button id="verifyCedulaAndFaceBtn" class="w-full py-4 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm uppercase tracking-wider shadow-glow-cyan hover:brightness-110">Validar Identidad Pro</button>
+          <button id="verifyCedulaAndFaceBtn" type="button" class="w-full py-4 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm uppercase tracking-wider shadow-glow-cyan hover:brightness-110 transition">Validar Identidad Pro</button>
+          <p id="cedulaResultMsg" class="text-xs text-center font-semibold text-emerald-400 hidden"></p>
         </div>
 
         <div class="lg:col-span-5 bg-panel border border-white/10 rounded-2xl p-6 space-y-5 flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center gap-2"><span>🛡️</span><div><h3 class="font-bold text-lg text-white">Control Parental</h3><p class="text-xs text-slate-400">Protección para audiencias juveniles</p></div></div>
             <div class="p-4 rounded-xl bg-main/40 border border-white/5 space-y-3">
-              <input id="parentNameInput" type="text" placeholder="Nombre completo del Padre/Tutor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" />
-              <input id="minorAgeInput" type="number" placeholder="Edad del Menor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" />
+              <input id="parentNameInput" type="text" placeholder="Nombre completo del Padre/Tutor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
+              <input id="minorAgeInput" type="number" placeholder="Edad del Menor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
             </div>
             <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
               <input id="parentConsentCheckbox" type="checkbox" class="mt-0.5 accent-accent" />
               <span>Confirmo supervisión y autorización parental para plataformas juveniles (ej. Roblox).</span>
             </label>
+            <p id="parentalStatusMsg" class="text-xs font-semibold text-amber-400 hidden"></p>
           </div>
-          <button id="saveParentalAccountBtn" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent to-amber-500 text-slate-950 font-black text-sm uppercase shadow-lg hover:brightness-110">Vincular Cuenta Protegida</button>
+          <button id="saveParentalAccountBtn" type="button" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent to-amber-500 text-slate-950 font-black text-sm uppercase shadow-lg hover:brightness-110 transition">Vincular Cuenta Protegida</button>
         </div>
       </section>
 
@@ -122,18 +194,18 @@
         <div class="lg:col-span-8 bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
           <div class="flex flex-wrap justify-between items-center gap-4">
             <div><h3 class="font-bold text-lg text-white">Consola OBS & Transmisión</h3><p class="text-xs text-slate-400">Control de capas, fuentes y escenas</p></div>
-            <button id="toggleStreamBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 font-bold text-xs uppercase shadow-lg">Iniciar Stream</button>
+            <button id="toggleStreamBtn" type="button" class="px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition">Iniciar Stream</button>
           </div>
           <div class="bg-main/60 border border-white/10 rounded-xl p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Cámara Principal</span><button data-source="cam" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Captura PC</span><button data-source="screen" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Micrófono</span><button data-source="mic" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Alertas</span><button data-source="alerts" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Cámara Principal</span><button type="button" data-source="cam" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Captura PC</span><button type="button" data-source="screen" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Micrófono</span><button type="button" data-source="mic" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Alertas</span><button type="button" data-source="alerts" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
           </div>
           <div class="grid grid-cols-3 gap-3">
-            <button class="scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs" data-scene="main">Escena 1: Principal</button>
-            <button class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="pause">Escena 2: Pausa</button>
-            <button class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="end">Escena 3: Final</button>
+            <button type="button" class="scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs" data-scene="main">Escena 1: Principal</button>
+            <button type="button" class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="pause">Escena 2: Pausa</button>
+            <button type="button" class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="end">Escena 3: Final</button>
           </div>
           <div class="w-full aspect-video bg-black/80 rounded-xl border border-white/10 flex items-center justify-center relative overflow-hidden">
             <div id="obsPreview" class="text-center space-y-2 z-10"><span class="text-[10px] text-neonCyan font-extrabold uppercase tracking-widest block bg-neonCyan/10 px-3 py-1 rounded-full border border-neonCyan/30">Salida OBS</span><p class="text-sm font-bold text-white">Escena Principal Activa</p></div>
@@ -143,7 +215,7 @@
         <div class="lg:col-span-4 bg-panel border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
           <div class="flex justify-between items-center mb-4 border-b border-white/5 pb-3"><h3 class="font-bold text-lg text-white">Chat en Vivo</h3><span class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">LIVE CHAT</span></div>
           <div id="chatMessages" class="flex-1 space-y-3 overflow-y-auto max-h-96 pr-2 text-xs"><div class="p-3 rounded-xl bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Sistema listo.</div></div>
-          <form id="chatForm" class="mt-4 flex gap-2"><input id="chatInput" type="text" placeholder="Enviar mensaje..." class="flex-1 bg-main border border-white/10 rounded-xl px-4 py-3 text-xs"/><button type="submit" class="p-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-white font-bold text-xs">-></button></form>
+          <form id="chatForm" class="mt-4 flex gap-2"><input id="chatInput" type="text" placeholder="Enviar mensaje..." class="flex-1 bg-main border border-white/10 rounded-xl px-4 py-3 text-xs text-white"/><button type="submit" class="px-4 py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-xs">-></button></form>
         </div>
       </section>
 
@@ -151,10 +223,10 @@
       <section id="tab-socials" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
         <div><h3 class="font-bold text-lg text-white">Enlace Gamer de Redes Múltiples</h3><p class="text-xs text-slate-400">Vincula tus plataformas</p></div>
         <form id="socialForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <select id="socialPlatform" class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm">
+          <select id="socialPlatform" class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white">
             <option value="Twitch">Twitch</option><option value="Kick">Kick</option><option value="YouTube">YouTube</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="X">X (Twitter)</option>
           </select>
-          <input id="socialUrl" type="url" placeholder="https://..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm"/>
+          <input id="socialUrl" type="url" placeholder="https://..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white"/>
           <button type="submit" class="py-3 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-bold text-sm uppercase">Vincular Red</button>
         </form>
         <div id="socialList" class="grid grid-cols-1 md:grid-cols-4 gap-4"></div>
@@ -163,14 +235,17 @@
       <!-- APARTADO PATROCINIOS -->
       <section id="tab-payments" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
         <div class="flex flex-wrap justify-between items-center gap-4 border-b border-white/5 pb-4">
-          <div><h3 class="font-bold text-lg text-white">Monetización y Niveles Pro</h3><p class="text-xs text-slate-400">Tier de Apoyo: Bronce ($20), Plata ($25), Oro ($35)</p></div>
-          <div class="flex gap-2">
-            <button class="receive-pay-btn px-4 py-2.5 rounded-xl bg-amber-700/30 border border-amber-500/40 text-amber-300 font-bold text-xs" data-amount="20">+ Bronce ($20)</button>
-            <button class="receive-pay-btn px-4 py-2.5 rounded-xl bg-slate-700/30 border border-slate-500/40 text-slate-300 font-bold text-xs" data-amount="25">+ Plata ($25)</button>
-            <button class="receive-pay-btn px-4 py-2.5 rounded-xl bg-yellow-600/30 border border-yellow-500/40 text-yellow-300 font-bold text-xs" data-amount="35">+ Oro ($35)</button>
+          <div>
+            <h3 class="font-bold text-lg text-white">Monetización y Niveles Pro</h3>
+            <p class="text-xs text-slate-400">Total Recaudado: <span id="totalRevenueDisplay" class="text-emerald-400 font-bold">$0 USD</span></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="receive-pay-btn px-4 py-2.5 rounded-xl bg-amber-700/30 border border-amber-500/40 text-amber-300 font-bold text-xs" data-amount="20">+ Bronce ($20)</button>
+            <button type="button" class="receive-pay-btn px-4 py-2.5 rounded-xl bg-slate-700/30 border border-slate-500/40 text-slate-300 font-bold text-xs" data-amount="25">+ Plata ($25)</button>
+            <button type="button" class="receive-pay-btn px-4 py-2.5 rounded-xl bg-yellow-600/30 border border-yellow-500/40 text-yellow-300 font-bold text-xs" data-amount="35">+ Oro ($35)</button>
           </div>
         </div>
-        <div id="paymentHistory" class="p-4 rounded-xl bg-main/50 border border-white/5 text-xs text-slate-400">Esperando donaciones...</div>
+        <div id="paymentHistory" class="p-4 rounded-xl bg-main/50 border border-white/5 text-xs text-slate-400 space-y-2">Esperando donaciones...</div>
       </section>
     </main>
   </div>
@@ -180,112 +255,444 @@
     <div id="cortanaChatWindow" class="hidden w-80 bg-panel border border-neonPurple/50 rounded-3xl p-5 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b border-white/5 pb-3">
         <span class="text-xs font-bold text-neonPurple">Montana 2.0 (IA)</span>
-        <button id="closeCortanaBtn" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" id="closeCortanaBtn" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <div id="cortanaLog" class="h-48 overflow-y-auto text-xs space-y-2 pr-2"><p class="text-neonCyan">¡Hola! Estoy lista.</p></div>
-      <form id="cortanaForm" class="flex gap-2"><input id="cortanaInput" type="text" class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs" placeholder="Pregunta..." /><button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3 rounded-xl text-white font-bold text-xs">></button></form>
+      <div id="cortanaLog" class="h-48 overflow-y-auto text-xs space-y-2 pr-2"><p class="text-neonCyan">¡Hola! Estoy lista para asistir tu transmisión.</p></div>
+      <form id="cortanaForm" class="flex gap-2"><input id="cortanaInput" type="text" class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white" placeholder="Pregunta..." /><button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3 rounded-xl text-slate-950 font-bold text-xs">></button></form>
     </div>
-    <button id="cortanaBubbleToggleBtn" class="w-14 h-14 rounded-full bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 float-anim cursor-pointer">
+    <button type="button" id="cortanaBubbleToggleBtn" class="w-14 h-14 rounded-full bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 floating-anim cursor-pointer shadow-glow-purple">
       <div class="w-full h-full rounded-full bg-main flex items-center justify-center font-black text-neonCyan text-sm">M</div>
     </button>
   </div>
 
   <!-- PRODUCCIÓN IA (FLOTANTE) -->
-  <div class="fixed bottom-5 left-5 z-40 bg-slate-900/90 border border-emerald-500/30 backdrop-blur-md rounded-2xl p-4 w-72 shadow-xl space-y-2">
+  <div id="producerWidget" class="hidden fixed bottom-5 left-5 z-40 bg-slate-900/90 border border-emerald-500/30 backdrop-blur-md rounded-2xl p-4 w-72 shadow-xl space-y-2">
     <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-xs font-bold text-emerald-400">Productor IA (En Vivo)</span></div>
     <p id="producerInsights" class="text-xs text-slate-300">Análisis inicial: Escena 1 estable.</p>
   </div>
 
-  <!-- LÓGICA GENERAL -->
+  <!-- LÓGICA GENERAL, AUDIO SINTETIZADO Y SEGURIDAD IA -->
   <script>
+    // 1. MOTOR DE SONIDO (WEB AUDIO API)
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type, duration, vol = 0.18, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      },
+      click() { this.playTone(620, 'sine', 0.09, 0.14); },
+      scan() {
+        this.playTone(880, 'triangle', 0.15, 0.12);
+        this.playTone(1150, 'triangle', 0.15, 0.12, 0.12);
+      },
+      success() {
+        this.playTone(523.25, 'sine', 0.16, 0.18, 0);
+        this.playTone(659.25, 'sine', 0.16, 0.18, 0.1);
+        this.playTone(783.99, 'sine', 0.28, 0.2, 0.2);
+      },
+      error() {
+        this.playTone(210, 'sawtooth', 0.22, 0.18, 0);
+        this.playTone(165, 'sawtooth', 0.32, 0.18, 0.16);
+      },
+      coin() {
+        this.playTone(987.77, 'sine', 0.1, 0.18, 0);
+        this.playTone(1318.51, 'sine', 0.35, 0.2, 0.08);
+      },
+      logout() {
+        this.playTone(520, 'sine', 0.16, 0.15, 0);
+        this.playTone(320, 'sine', 0.28, 0.15, 0.12);
+      }
+    };
+
+    document.addEventListener('pointerdown', () => SoundFX.init(), { once: true });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      SoundFX.enabled = !SoundFX.enabled;
+      e.target.textContent = SoundFX.enabled ? '🔊 Audio ON' : '🔇 Audio OFF';
+      if (SoundFX.enabled) SoundFX.click();
+    });
+
+    // 2. ESTADO GLOBAL Y CREDENCIALES AUTORIZADAS
+    const state = {
+      revenue: 0,
+      currentUser: null,
+      cameraStream: null,
+      live: false,
+      users: JSON.parse(localStorage.getItem('pulsestream_users')) || {
+        'FRAK_21': '1234',
+        'ADMIN': 'admin2026'
+      }
+    };
+
+    function saveUsers() {
+      localStorage.setItem('pulsestream_users', JSON.stringify(state.users));
+    }
+
+    // Mostrar/Ocultar clave
+    document.getElementById('togglePassVisibility').addEventListener('click', (e) => {
+      SoundFX.click();
+      const passInput = document.getElementById('portalPassword');
+      const isPass = passInput.type === 'password';
+      passInput.type = isPass ? 'text' : 'password';
+      e.target.textContent = isPass ? 'OCULTAR' : 'VER';
+    });
+
+    // 3. ALTERNAR ENTRE LOGIN Y REGISTRO
+    let isRegisterMode = false;
+    const toggleAuthModeBtn = document.getElementById('toggleAuthModeBtn');
+    const loginForm = document.getElementById('portalLoginForm');
+    const registerForm = document.getElementById('portalRegisterForm');
+
+    toggleAuthModeBtn.addEventListener('click', () => {
+      SoundFX.click();
+      isRegisterMode = !isRegisterMode;
+      if (isRegisterMode) {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        toggleAuthModeBtn.textContent = '← Volver a Iniciar Sesión';
+      } else {
+        registerForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        toggleAuthModeBtn.textContent = '¿No tienes Tag? Crear cuenta';
+      }
+    });
+
+    // REGISTRO DE NUEVO CREADOR
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newTag = document.getElementById('regUsername').value.trim().toUpperCase();
+      const newPass = document.getElementById('regPassword').value.trim();
+
+      if (newTag.length < 3) {
+        SoundFX.error();
+        alert('El Tag debe tener al menos 3 caracteres.');
+        return;
+      }
+      if (newPass.length < 4) {
+        SoundFX.error();
+        alert('La clave de seguridad debe tener al menos 4 caracteres.');
+        return;
+      }
+      if (state.users[newTag]) {
+        SoundFX.error();
+        alert('Ese Tag ya está registrado en IA Montana 2.0.');
+        return;
+      }
+
+      state.users[newTag] = newPass;
+      saveUsers();
+      SoundFX.success();
+
+      registerForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      isRegisterMode = false;
+      toggleAuthModeBtn.textContent = '¿No tienes Tag? Crear cuenta';
+
+      document.getElementById('portalUsername').value = newTag;
+      document.getElementById('portalPassword').value = '';
+      document.getElementById('aiAuthBadge').textContent = 'Registrado';
+      document.getElementById('aiAuthBadge').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
+      document.getElementById('aiAuthStatus').textContent = `IA Montana 2.0: Credencial ${newTag} creada. Ingresa tu clave para entrar.`;
+    });
+
+    // 4. INICIO DE SESIÓN ESTRICTO CON IA MONTANA 2.0
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById('portalUsername').value.trim().toUpperCase();
+      const rawPass = document.getElementById('portalPassword').value.trim();
+      const badge = document.getElementById('aiAuthBadge');
+      const status = document.getElementById('aiAuthStatus');
+      const scanner = document.getElementById('aiScannerLine');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+
+      // Bloqueo inmediato si falta usuario o clave
+      if (!rawUser || !rawPass) {
+        SoundFX.error();
+        badge.textContent = 'Datos Incompletos';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
+        status.textContent = !rawUser
+          ? 'IA Montana 2.0: Debes escribir tu Tag de usuario.'
+          : 'IA Montana 2.0: Acceso bloqueado. Debes introducir tu clave de seguridad.';
+        return;
+      }
+
+      SoundFX.scan();
+      submitBtn.disabled = true;
+      scanner.classList.remove('hidden');
+      badge.textContent = 'Escaneando...';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-neonCyan/20 text-neonCyan';
+      status.textContent = `IA Montana 2.0 verificando usuario "${rawUser}" y clave encriptada...`;
+
+      setTimeout(() => {
+        scanner.classList.add('hidden');
+        submitBtn.disabled = false;
+
+        // Validación estricta de existencia y contraseña exacta
+        const storedPass = state.users[rawUser];
+        if (!storedPass || storedPass !== rawPass) {
+          SoundFX.error();
+          badge.textContent = 'Denegado';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
+          status.textContent = `IA Montana 2.0: Credenciales inválidas para "${rawUser}". Verifica tu usuario y clave.`;
+          document.getElementById('portalPassword').value = '';
+          return;
+        }
+
+        // Acceso aprobado
+        SoundFX.success();
+        state.currentUser = rawUser;
+        badge.textContent = 'Autorizado';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
+        status.textContent = `IA Montana 2.0: Acceso concedido. Bienvenido, ${rawUser}.`;
+
+        setTimeout(() => {
+          document.getElementById('activeUserTagBadge').textContent = `· ${rawUser}`;
+          document.getElementById('loginPortalScreen').classList.add('hidden');
+          document.getElementById('mainAppWorkspace').classList.remove('hidden');
+          document.getElementById('mainAppWorkspace').classList.add('flex');
+          document.getElementById('producerWidget').classList.remove('hidden');
+          startCamera();
+        }, 600);
+      }, 950);
+    });
+
+    // 5. CERRAR SESIÓN (LIMPIEZA COMPLETA)
+    function performLogout() {
+      SoundFX.logout();
+      state.currentUser = null;
+
+      // Detener transmisión en vivo si estaba activa
+      if (state.live) {
+        state.live = false;
+        const streamBtn = document.getElementById('toggleStreamBtn');
+        streamBtn.textContent = 'Iniciar Stream';
+        streamBtn.className = 'px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition';
+        document.getElementById('producerInsights').textContent = 'Análisis inicial: Escena 1 estable.';
+      }
+
+      // Apagar cámara biométrica
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(track => track.stop());
+        state.cameraStream = null;
+        document.getElementById('faceIdVideo').srcObject = null;
+      }
+
+      // Limpiar inputs de login
+      document.getElementById('portalUsername').value = '';
+      document.getElementById('portalPassword').value = '';
+      document.getElementById('aiAuthBadge').textContent = 'Sesión Cerrada';
+      document.getElementById('aiAuthBadge').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+      document.getElementById('aiAuthStatus').textContent = 'Sesión cerrada. Ingresa tu Tag y Clave para volver a entrar.';
+
+      // Ocultar workspace y mostrar login
+      document.getElementById('mainAppWorkspace').classList.add('hidden');
+      document.getElementById('mainAppWorkspace').classList.remove('flex');
+      document.getElementById('producerWidget').classList.add('hidden');
+      document.getElementById('cortanaChatWindow').classList.add('hidden');
+      document.getElementById('loginPortalScreen').classList.remove('hidden');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', performLogout);
+
+    // 6. NAVEGACIÓN ENTRE PESTAÑAS
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition');
+        if (!state.currentUser) return;
+        SoundFX.click();
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition';
+        });
         btn.className = 'tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition';
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
       });
     });
 
-    document.getElementById('portalLoginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!document.getElementById('portalUsername').value.trim()) return;
-      document.getElementById('loginPortalScreen').classList.add('hidden');
-      document.getElementById('mainAppWorkspace').classList.remove('hidden');
-      document.getElementById('mainAppWorkspace').classList.add('flex');
-    });
-
+    // 7. CÁMARA FACE ID Y VALIDACIÓN DE CÉDULA
     async function startCamera() {
       const banner = document.getElementById('instructionBanner');
+      banner.textContent = 'Iniciando escaneo biométrico...';
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (!state.currentUser) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        state.cameraStream = stream;
         document.getElementById('faceIdVideo').srcObject = stream;
-        setTimeout(() => banner.textContent = "Gira el rostro a la izquierda...", 2000);
-        setTimeout(() => banner.textContent = "Gira el rostro a la derecha...", 4000);
-        setTimeout(() => banner.textContent = "¡Cédula y rostro validados!", 6000);
-      } catch (e) { banner.textContent = "Simulación iniciada. Rostro OK."; }
+        setTimeout(() => { if (state.currentUser) { banner.textContent = 'Gira el rostro a la izquierda...'; SoundFX.scan(); } }, 1800);
+        setTimeout(() => { if (state.currentUser) { banner.textContent = 'Gira el rostro a la derecha...'; SoundFX.scan(); } }, 3600);
+        setTimeout(() => { if (state.currentUser) { banner.textContent = '¡Biometría Facial Verificada!'; SoundFX.success(); } }, 5400);
+      } catch (e) {
+        banner.textContent = 'Modo Simulación IA Activo · Rostro Verificado';
+      }
     }
-    startCamera();
 
+    document.getElementById('verifyCedulaAndFaceBtn').addEventListener('click', () => {
+      const cedula = document.getElementById('cedulaNumberInput').value.trim();
+      const birth = document.getElementById('cedulaBirthInput').value;
+      const msg = document.getElementById('cedulaResultMsg');
+      msg.classList.remove('hidden');
+
+      if (!cedula || !birth) {
+        SoundFX.error();
+        msg.className = 'text-xs text-center font-semibold text-rose-400';
+        msg.textContent = '⚠️ Completa el número de cédula y fecha de nacimiento.';
+        return;
+      }
+      SoundFX.success();
+      msg.className = 'text-xs text-center font-semibold text-emerald-400';
+      msg.textContent = `✓ Identidad ${cedula} vinculada y aprobada por Montana 2.0.`;
+    });
+
+    document.getElementById('saveParentalAccountBtn').addEventListener('click', () => {
+      const parent = document.getElementById('parentNameInput').value.trim();
+      const age = document.getElementById('minorAgeInput').value;
+      const consent = document.getElementById('parentConsentCheckbox').checked;
+      const msg = document.getElementById('parentalStatusMsg');
+      msg.classList.remove('hidden');
+
+      if (!parent || !age || !consent) {
+        SoundFX.error();
+        msg.className = 'text-xs font-semibold text-rose-400';
+        msg.textContent = '⚠️ Completa todos los datos del tutor y marca la autorización.';
+        return;
+      }
+      SoundFX.success();
+      msg.className = 'text-xs font-semibold text-emerald-400';
+      msg.textContent = `✓ Cuenta protegida vinculada bajo supervisión de ${parent}.`;
+    });
+
+    // 8. CONSOLA OBS & STREAMING
     document.querySelectorAll('.source-toggle').forEach(btn => {
       btn.addEventListener('click', (e) => {
+        SoundFX.click();
         const active = e.target.classList.contains('bg-neonGreen/20');
-        e.target.className = active 
-          ? "source-toggle px-3 py-1 rounded-md bg-rose-500/20 text-rose-400 border border-rose-500/40 text-xs font-bold" 
-          : "source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold";
-        e.target.textContent = active ? "OFF" : "ON";
+        e.target.className = active
+          ? 'source-toggle px-3 py-1 rounded-md bg-rose-500/20 text-rose-400 border border-rose-500/40 text-xs font-bold'
+          : 'source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold';
+        e.target.textContent = active ? 'OFF' : 'ON';
       });
     });
 
     document.querySelectorAll('.scene-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.scene-btn').forEach(b => b.className = "scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5");
-        btn.className = "scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs shadow-md";
-        document.getElementById('obsPreview').innerHTML = `<p class='text-sm font-bold text-white'>${btn.textContent.split(':')[1]} activa</p>`;
+        SoundFX.click();
+        document.querySelectorAll('.scene-btn').forEach(b => {
+          b.className = 'scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5';
+        });
+        btn.className = 'scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs shadow-md text-white';
+        document.getElementById('obsPreview').innerHTML = `<span class="text-[10px] text-neonCyan font-extrabold uppercase tracking-widest block bg-neonCyan/10 px-3 py-1 rounded-full border border-neonCyan/30">Salida OBS</span><p class="text-sm font-bold text-white mt-2">${btn.textContent.split(':')[1].trim()} Activa</p>`;
       });
     });
 
-    let live = false;
     document.getElementById('toggleStreamBtn').addEventListener('click', (e) => {
-      live = !live;
-      e.target.textContent = live ? "Detener Stream" : "Iniciar Stream";
-      e.target.className = live ? "px-6 py-3 rounded-xl bg-rose-500 font-bold text-xs uppercase shadow-lg" : "px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 font-bold text-xs uppercase shadow-lg";
-      if(live) document.getElementById('producerInsights').textContent = "¡Emisión activa! Monitoreando KPIs.";
+      state.live = !state.live;
+      if (state.live) {
+        SoundFX.success();
+        e.target.textContent = 'Detener Stream';
+        e.target.className = 'px-6 py-3 rounded-xl bg-rose-500 text-white font-black text-xs uppercase shadow-lg transition';
+        document.getElementById('producerInsights').textContent = '🔴 EN VIVO: Bitrate óptimo (6000 kbps). Audio sincronizado.';
+      } else {
+        SoundFX.logout();
+        e.target.textContent = 'Iniciar Stream';
+        e.target.className = 'px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition';
+        document.getElementById('producerInsights').textContent = 'Transmisión detenida. Escena 1 en espera.';
+      }
     });
 
+    // 9. CHAT EN VIVO Y ASISTENTE MONTANA 2.0
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
-      if(!input.value.trim()) return;
-      document.getElementById('chatMessages').innerHTML += `<div class="p-3 rounded-xl bg-slate-900 border border-white/5"><span class="text-neonCyan font-bold">Tú:</span> ${input.value}</div>`;
+      if (!input.value.trim()) return;
+      SoundFX.click();
+      const box = document.getElementById('chatMessages');
+      box.innerHTML += `<div class="p-3 rounded-xl bg-slate-900 border border-white/5"><span class="text-neonCyan font-bold">${state.currentUser || 'Tú'}:</span> ${input.value}</div>`;
+      box.scrollTop = box.scrollHeight;
       input.value = '';
     });
 
-    document.getElementById('cortanaBubbleToggleBtn').addEventListener('click', () => document.getElementById('cortanaChatWindow').classList.toggle('hidden'));
-    document.getElementById('closeCortanaBtn').addEventListener('click', () => document.getElementById('cortanaChatWindow').classList.add('hidden'));
+    document.getElementById('cortanaBubbleToggleBtn').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('cortanaChatWindow').classList.toggle('hidden');
+    });
+
+    document.getElementById('closeCortanaBtn').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('cortanaChatWindow').classList.add('hidden');
+    });
+
     document.getElementById('cortanaForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('cortanaInput');
-      if(!input.value.trim()) return;
-      document.getElementById('cortanaLog').innerHTML += `<p class="text-slate-300">Tú: ${input.value}</p><p class='text-neonCyan'>Montana: Recibido.</p>`;
+      const query = input.value.trim();
+      if (!query) return;
+      SoundFX.scan();
+      const log = document.getElementById('cortanaLog');
+      log.innerHTML += `<p class="text-slate-300"><strong class="text-white">Tú:</strong> ${query}</p>`;
+
+      let reply = 'Procesando solicitud en consola de producción.';
+      const q = query.toLowerCase();
+      if (q.includes('stream') || q.includes('obs')) {
+        reply = 'Todos los canales de OBS están calibrados y listos para emitir.';
+      } else if (q.includes('seguridad') || q.includes('clave') || q.includes('hola')) {
+        reply = state.currentUser
+          ? `Hola ${state.currentUser}, tu sesión está protegida con doble autenticación IA.`
+          : 'Por seguridad, inicia sesión con tu Tag y Clave para habilitar comandos avanzados.';
+      } else if (q.includes('sonido') || q.includes('audio')) {
+        reply = `Motor de audio sintetizado: ${SoundFX.enabled ? 'Activo' : 'Silenciado'}.`;
+      }
+
+      setTimeout(() => {
+        log.innerHTML += `<p class="text-neonCyan"><strong>Montana 2.0:</strong> ${reply}</p>`;
+        log.scrollTop = log.scrollHeight;
+      }, 280);
       input.value = '';
     });
 
+    // 10. REDES SOCIALES Y DONACIONES
     document.getElementById('socialForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const plat = document.getElementById('socialPlatform').value;
       const url = document.getElementById('socialUrl').value;
+      SoundFX.success();
       document.getElementById('socialList').innerHTML += `<div class='p-4 bg-slate-900 rounded-xl border border-white/10'><p class='font-bold text-neonPurple'>${plat}</p><p class='text-xs text-slate-400 truncate mt-1'>${url}</p></div>`;
       document.getElementById('socialUrl').value = '';
     });
 
     document.querySelectorAll('.receive-pay-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const amount = btn.dataset.amount;
-        state.revenue += Number(amount);
-        document.getElementById('paymentHistory').innerHTML = `<p class='text-emerald-400 font-bold'>✓ Nueva Donación: $${amount} USD ingresados.</p>`;
+        const amount = Number(btn.dataset.amount);
+        state.revenue += amount;
+        SoundFX.coin();
+        document.getElementById('totalRevenueDisplay').textContent = `$${state.revenue} USD`;
+        const history = document.getElementById('paymentHistory');
+        if (history.textContent.includes('Esperando')) history.innerHTML = '';
+        history.innerHTML = `<p class='text-emerald-400 font-bold'>✓ Nueva Donación recibida: +$${amount} USD (Total: $${state.revenue} USD)</p>` + history.innerHTML;
       });
     });
   </script>
 </body>
-</html>
+  </html>
