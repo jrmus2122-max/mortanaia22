@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mortana 2.2 — Streamer & Multi-Agent Command</title>
+  <style>
+    :root {
+      --bg-main: #0A0B0E;
+      --bg-panel: #14161E;
+      --bg-card: #1A1D28;
+      --border-subtle: rgba(168, 85, 247, 0.24);
+      --purple-neon: #A855F7;
+      --fuchsia-neon: #EC4899;
+      --cyan-accent: #38BDF8;
+      --green-ok: #22C55E;
+      --amber-warn: #F59E0B;
+      --red-alert: #EF4444;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(236, 72, 153, 0.12)), var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.4px;
+    }
+
+    .brand h1 span {
+      color: var(--fuchsia-neon);
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .role-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .role-switcher label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    select, button, input {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: var(--fuchsia-neon);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--purple-neon), var(--fuchsia-neon));
+      border: none;
+      color: #fff;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #E9D5FF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .agent-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .agent-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #F5D0FE;
+    }
+
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86EFAC;
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #FCD34D;
+    }
+
+    .badge.err {
+      background: rgba(239, 68, 68, 0.2);
+      color: #FCA5A5;
+    }
+
+    .small {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .tier-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(236, 72, 153, 0.24);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tier-box h4 {
+      color: var(--fuchsia-neon);
+    }
+
+    .obs-stage {
+      background: var(--bg-card);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .obs-scene-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cyan-accent);
+    }
+
+    .log-box {
+      background: #0D0F15;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      height: 220px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-entry {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 4px;
+    }
+
+    .clips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .clip-item {
+      background: var(--bg-card);
+      border-left: 3px solid var(--fuchsia-neon);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+    }
+
+    .locked {
+      opacity: 0.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <h1>MORTANA <span>2.2</span></h1>
+        <p>Orquestación Multi-Agente • Crypto-Fiat Shield • OBS WebSockets • Auto-Clips</p>
+      </div>
+      <div class="role-switcher">
+        <label for="userRole">Rol activo:</label>
+        <select id="userRole" onchange="changeRole()">
+          <option value="superuser">Superusuario (Francisco / Carlos)</option>
+          <option value="premium_diamond">Premium — Diamante</option>
+          <option value="premium_gold">Premium — Oro</option>
+          <option value="premium_silver">Premium — Plata</option>
+          <option value="normal">Usuario Normal</option>
+        </select>
+        <span id="roleBadge" class="badge ok">ACCESO TOTAL</span>
+      </div>
+    </header>
+
+    <!-- Agentes -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Equipo Multi-Agente</span>
+        <span class="small">Jefa: Mortana 2.2</span>
+      </div>
+      <div class="grid-3">
+        <div class="agent-card">
+          <div class="agent-top">
+            <span>Mortana 2.2</span>
+            <span class="badge ok">Orquestadora</span>
+          </div>
+          <p class="small">Coordina comandos de voz, estado de sala y delega tareas a cada agente.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-top">
+            <span>Aegis</span>
+            <span class="badge ok" id="aegisStatus">Escudo Activo</span>
+          </div>
+          <p class="small">Bloquea inyecciones, accesos no autorizados y protege controles de superusuario.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-top">
+            <span>Hermes</span>
+            <span class="badge ok" id="hermesStatus">Shield Listo</span>
+          </div>
+          <p class="small">Valida pagos reales y previene reutilización de hashes en Binance, PayPal y Airtm.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-top">
+            <span>Hefesto</span>
+            <span class="badge ok" id="hefestoStatus">Estable</span>
+          </div>
+          <p class="small">Detecta caídas o microcortes y ejecuta reconexiones y reintentos automáticos.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-top">
+            <span>Kratos</span>
+            <span class="badge ok" id="kratosStatus">Búfer 30s</span>
+          </div>
+          <p class="small">Recorta clips al detectar picos de hype en chat o volumen en el stream.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Comandos de Voz y Sala -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>Comandos de Voz y Sala</span>
+          <span class="badge" id="roomStateBadge">Sala Activa</span>
+        </div>
+        <div class="controls-row">
+          <button class="btn-primary" onclick="runVoiceCommand('Mortana, cambia a escena de juego')">"Cambia a Juego"</button>
+          <button onclick="runVoiceCommand('Mortana, modo reacción')">"Modo Reacción"</button>
+          <button onclick="runVoiceCommand('Mortana, abre sala de voz')">"Abrir Sala de Voz"</button>
+          <button onclick="runVoiceCommand('Mortana, recorta clip ahora')">"Recortar Clip"</button>
+        </div>
+        <div class="controls-row">
+          <input id="customVoiceInput" type="text" placeholder="Escribe o simula un comando de voz..." style="flex: 1;" />
+          <button onclick="runCustomVoice()">Ejecutar</button>
+        </div>
+        <div class="controls-row">
+          <button onclick="simulateDrop()">Simular Caída de Servicio (Hefesto)</button>
+          <button id="adminSecurityBtn" onclick="simulateAttack()">Test Ataque / Inyección (Aegis)</button>
+        </div>
+      </section>
+
+      <!-- OBS WebSockets -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>OBS WebSockets (Simulador)</span>
+          <span class="badge ok" id="obsConnBadge">Conectado :4455</span>
+        </div>
+        <div class="obs-stage">
+          <div class="small">Escena actual en OBS:</div>
+          <div class="obs-scene-name" id="obsCurrentScene">Escena Principal — Gameplay</div>
+          <div class="small" id="obsLastCommand" style="margin-top: 6px;">Último comando: Ninguno</div>
+        </div>
+        <div class="controls-row">
+          <button onclick="triggerObsEvent('Donación recibida')">Simular Donación</button>
+          <button onclick="triggerObsEvent('Nueva suscripción')">Simular Sub</button>
+          <button onclick="triggerObsEvent('Pausa de stream')">Simular Pausa</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <!-- Hermes: Pagos y Suscripciones -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>Hermes — Suscripciones y Crypto-Fiat Shield</span>
+          <span class="badge" id="currentPlanBadge">Plan: Libre</span>
+        </div>
+        <div class="tier-grid">
+          <div class="tier-box">
+            <h4>Plata</h4>
+            <p class="small">Sala estándar, alertas base y comandos esenciales.</p>
+            <button onclick="processPayment('Plata', 'Binance', 'TX-BIN-1001')">Pagar Plata ($5)</button>
+          </div>
+          <div class="tier-box">
+            <h4>Oro</h4>
+            <p class="small">Más capacidad de sala, audio optimizado y triggers OBS.</p>
+            <button onclick="processPayment('Oro', 'PayPal', 'TX-PP-2002')">Pagar Oro ($12)</button>
+          </div>
+          <div class="tier-box">
+            <h4>Diamante</h4>
+            <p class="small">Máxima capacidad, auto-clips avanzados y prioridad total.</p>
+            <button onclick="processPayment('Diamante', 'Airtm', 'TX-ATM-3003')">Pagar Diamante ($25)</button>
+          </div>
+        </div>
+        <div class="controls-row">
+          <input id="txIdInput" type="text" placeholder="ID de transacción (ej. TX-BIN-1001)" style="flex: 1;" />
+          <select id="payMethodSelect">
+            <option value="Binance">Binance</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Airtm">Airtm</option>
+            <option value="Stripe / Tarjeta">Otro Método Exterior</option>
+          </select>
+          <button class="btn-primary" onclick="testCustomPayment()">Verificar Pago</button>
+        </div>
+        <p class="small">Tip: Intenta enviar el mismo ID de pago dos veces para ver cómo Hermes bloquea el duplicado.</p>
+      </section>
+
+      <!-- Kratos: Auto-Clips -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>Kratos — Generador Automático de Clips</span>
+          <button onclick="triggerHypeSpike()">Simular Pico de Hype</button>
+        </div>
+        <p class="small">Detecta subidas repentinas de chat o volumen y guarda los últimos 30 segundos.</p>
+        <div class="clips-list" id="clipsList">
+          <div class="clip-item">Aún no se han generado clips en esta sesión.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Consola de Eventos -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Bitácora del Sistema</span>
+        <button onclick="clearLog()">Limpiar</button>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      role: 'superuser',
+      plan: 'Libre',
+      obsScene: 'Escena Principal — Gameplay',
+      usedHashes: new Set(),
+      clipsCount: 0,
+      serviceHealthy: true
+    };
+
+    function logEvent(source, message, level = 'info') {
+      const logBox = document.getElementById('logBox');
+      const time = new Date().toLocaleTimeString('es-VE', { hour12: false });
+      const colorMap = {
+        info: '#E5E7EB',
+        ok: '#86EFAC',
+        warn: '#FCD34D',
+        err: '#FCA5A5'
+      };
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.style.color = colorMap[level] || '#E5E7EB';
+      div.textContent = `[${time}] [${source}] ${message}`;
+      logBox.prepend(div);
+    }
+
+    function clearLog() {
+      document.getElementById('logBox').innerHTML = '';
+      logEvent('Mortana 2.2', 'Bitácora limpiada.', 'info');
+    }
+
+    function changeRole() {
+      const select = document.getElementById('userRole');
+      state.role = select.value;
+      const badge = document.getElementById('roleBadge');
+      const adminBtn = document.getElementById('adminSecurityBtn');
+
+      if (state.role === 'superuser') {
+        badge.textContent = 'SUPERUSUARIO';
+        badge.className = 'badge ok';
+        adminBtn.classList.remove('locked');
+        logEvent('Aegis', 'Sesión de Superusuario verificada (Francisco / Carlos).', 'ok');
+      } else if (state.role.startsWith('premium')) {
+        const tierLabel = state.role.replace('premium_', '').toUpperCase();
+        badge.textContent = `PREMIUM ${tierLabel}`;
+        badge.className = 'badge';
+        adminBtn.classList.add('locked');
+        logEvent('Mortana 2.2', `Perfil activo cambiado a Premium ${tierLabel}.`, 'info');
+      } else {
+        badge.textContent = 'USUARIO NORMAL';
+        badge.className = 'badge warn';
+        adminBtn.classList.add('locked');
+        logEvent('Mortana 2.2', 'Perfil activo cambiado a Usuario Normal.', 'info');
+      }
+    }
+
+    function setObsScene(sceneName, reason) {
+      state.obsScene = sceneName;
+      document.getElementById('obsCurrentScene').textContent = sceneName;
+      document.getElementById('obsLastCommand').textContent = `Último comando: ${reason}`;
+      logEvent('OBS WebSocket', `Escena -> "${sceneName}" (${reason})`, 'ok');
+    }
+
+    function runVoiceCommand(cmd) {
+      const normalized = cmd.toLowerCase();
+      logEvent('Mortana 2.2', `Comando de voz recibido: "${cmd}"`, 'info');
+
+      if (!state.serviceHealthy) {
+        recoverService('Comando de voz');
+      }
+
+      if (normalized.includes('juego')) {
+        setObsScene('Escena Principal — Gameplay', cmd);
+      } else if (normalized.includes('reacción') || normalized.includes('reaccion')) {
+        setObsScene('Escena Reacción — Cámara + Alerta', cmd);
+      } else if (normalized.includes('sala')) {
+        document.getElementById('roomStateBadge').textContent = 'Sala de Voz Abierta';
+        document.getElementById('roomStateBadge').className = 'badge ok';
+        logEvent('Mortana 2.2', 'Sala de voz en tiempo real habilitada para participantes.', 'ok');
+      } else if (normalized.includes('clip')) {
+        createClip('Comando de voz directo');
+      } else {
+        logEvent('Mortana 2.2', `Intención procesada sin cambio de escena: "${cmd}"`, 'info');
+      }
+    }
+
+    function runCustomVoice() {
+      const input = document.getElementById('customVoiceInput');
+      const val = input.value.trim();
+      if (!val) return;
+      runVoiceCommand(val);
+      input.value = '';
+    }
+
+    function triggerObsEvent(eventName) {
+      logEvent('Mortana 2.2', `Evento de stream detectado: ${eventName}.`, 'info');
+      if (eventName.includes('Donación') || eventName.includes('suscripción')) {
+        setObsScene('Escena Reacción — Cámara + Alerta', eventName);
+      } else {
+        setObsScene('Escena Pausa / Just Chatting', eventName);
+      }
+    }
+
+    function simulateDrop() {
+      state.serviceHealthy = false;
+      const badge = document.getElementById('hefestoStatus');
+      badge.textContent = 'Microcorte Detectado';
+      badge.className = 'badge warn';
+      logEvent('Hefesto', 'Caída temporal detectada en flujo de sala/WebSocket. Iniciando recuperación...', 'warn');
+
+      setTimeout(() => {
+        recoverService('Reintento automático completado');
+      }, 900);
+    }
+
+    function recoverService(detail) {
+      state.serviceHealthy = true;
+      const badge = document.getElementById('hefestoStatus');
+      badge.textContent = 'Estable';
+      badge.className = 'badge ok';
+      logEvent('Hefesto', `Servicio restaurado sin perder la sesión (${detail}).`, 'ok');
+    }
+
+    function simulateAttack() {
+      if (state.role !== 'superuser') {
+        logEvent('Aegis', 'Acceso denegado: la consola de pruebas de seguridad es exclusiva para Superusuarios.', 'err');
+        return;
+      }
+      logEvent('Aegis', 'Intento de payload sospechoso interceptado y neutralizado. IP bloqueada en el perímetro.', 'ok');
+    }
+
+    async function sha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function processPayment(tier, method, txId) {
+      const cleanTx = txId.trim();
+      if (!cleanTx) {
+        logEvent('Hermes', 'Pago rechazado: falta el identificador de transacción.', 'err');
+        return;
+      }
+
+      const fingerprint = `${method.toLowerCase()}::${cleanTx.toLowerCase()}`;
+      const hash = await sha256Hex(fingerprint);
+
+      if (state.usedHashes.has(hash)) {
+        logEvent('Hermes', `BLOQUEADO: El comprobante "${cleanTx}" (${method}) ya fue utilizado. Hash: ${hash.slice(0, 12)}...`, 'err');
+        logEvent('Aegis', 'Alerta de posible reuso de comprobante registrada en auditoría.', 'warn');
+        return;
+      }
+
+      state.usedHashes.add(hash);
+      state.plan = tier;
+      document.getElementById('currentPlanBadge').textContent = `Plan: ${tier}`;
+      document.getElementById('currentPlanBadge').className = 'badge ok';
+      logEvent('Hermes', `Pago validado vía ${method} (ID: ${cleanTx}). Plan ${tier} activado. Hash: ${hash.slice(0, 12)}...`, 'ok');
+    }
+
+    function testCustomPayment() {
+      const txInput = document.getElementById('txIdInput');
+      const method = document.getElementById('payMethodSelect').value;
+      const chosenTier = method === 'Binance' ? 'Diamante' : method === 'PayPal' ? 'Oro' : 'Plata';
+      processPayment(chosenTier, method, txInput.value);
+    }
+
+    function createClip(reason) {
+      state.clipsCount += 1;
+      const list = document.getElementById('clipsList');
+      if (state.clipsCount === 1) {
+        list.innerHTML = '';
+      }
+      const item = document.createElement('div');
+      item.className = 'clip-item';
+      const now = new Date().toLocaleTimeString('es-VE', { hour12: false });
+      item.textContent = `Clip #${state.clipsCount} (30s) • ${now} • Motivo: ${reason}`;
+      list.prepend(item);
+      logEvent('Kratos', `Clip #${state.clipsCount} generado y etiquetado (${reason}).`, 'ok');
+    }
+
+    function triggerHypeSpike() {
+      logEvent('Kratos', 'Pico de hype detectado en chat/audio.', 'info');
+      createClip('Pico de hype en chat/audio');
+    }
+
+    // Mensaje inicial
+    logEvent('Mortana 2.2', 'Sistema inicializado. Todos los agentes en línea.', 'ok');
+  </script>
+</body>
+</html>
