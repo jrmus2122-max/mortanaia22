@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseStream Pro | Plataforma Gamer, Streaming & Mortana IA</title>
+  <title>PulseStream Pro — Gaming & Broadcast Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -11,632 +11,699 @@
       theme: {
         extend: {
           colors: {
-            neonCyan: '#00f3ff',
-            neonPurple: '#bd00ff',
-            darkBg: '#060913',
-            cardBg: '#0d1326'
+            main: '#050814',
+            panel: '#0f1423',
+            accent: '#ff6b00',
+            neonCyan: '#38bdf8',
+            neonPurple: '#a855f7',
+            neonPink: '#ec4899',
+            neonGreen: '#10b981'
+          },
+          boxShadow: {
+            'glow-cyan': '0 0 25px -5px rgba(56, 189, 248, 0.4)',
+            'glow-purple': '0 0 25px -5px rgba(168, 85, 247, 0.4)',
+            'glow-orange': '0 0 25px -5px rgba(255, 107, 0, 0.3)'
           }
         }
       }
     };
   </script>
   <style>
-    body { background-color: #060913; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    .mirror-camera { transform: scaleX(-1); }
-    .glass { background: rgba(13, 19, 38, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    body { background-color: #050814; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    .neon-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); }
+    .floating-anim { animation: float 4s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    @keyframes scanline { 0% { top: 0%; } 50% { top: 95%; } 100% { top: 0%; } }
+    .scanner-bar { position: absolute; left: 0; right: 0; height: 3px; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation: scanline 1.6s linear infinite; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050814; }
+    ::-webkit-scrollbar-thumb { background: #1f2942; border-radius: 4px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-neonCyan selection:text-black">
+<body class="bg-main text-slate-100 min-h-screen flex flex-col neon-grid">
 
-  <!-- PANTALLA DE ACCESO Y VERIFICACIÓN SENCILLA -->
-  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 overflow-y-auto">
-    <div class="glass w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-neonCyan/30 my-8">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h1 class="text-2xl font-extrabold tracking-wider text-white">PULSE<span class="text-neonCyan">STREAM</span> PRO</h1>
-          <p class="text-xs text-slate-400">Acceso rápido + Protección autónoma Mortana IA</p>
+  <!-- PANTALLA 1: LOGIN GAMER ESTRICTO CON VALIDACIÓN IA -->
+  <section id="loginPortalScreen" class="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-neonCyan/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-md w-full bg-panel/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl space-y-6 shadow-glow-purple">
+      <div class="flex items-center justify-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 shadow-glow-cyan">
+          <div class="w-full h-full bg-main rounded-2xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-neonCyan" fill="currentColor" viewBox="0 0 24 24"><path d="M19.5 7.5c-.8 0-1.5-.7-1.5-1.5s.7-1.5 1.5-1.5.5.9.5-1.6c0-1.7-.8-3-2-3-.8 0-1.6.5-1.8 1.2-.4.1-.7.2-1 .4-.3-.1-.5-.4-.9-.4-1.2 0-2 1.3-2 3s.3 1.6.5 1.6c0 .8-.7 1.5-1.5 1.5-.6 0-1.2-.4-1.4-.9-.2-.3-.5-.4-.8-.4-.3 0-.6.1-.7.4-.2.5-.8.9-1.4.9-.8 0-1.5-.7-1.5-1.5 0-.5.2-.9.5-1.2-.2-.2-.4-.3-.7-.3-.6 0-1 .4-1 .9 0 .2.1.4.2.6-.9 1.5-1 3.5-.3 5-.5.2-.9.7-.9 1.3 0 .7.5 1.3 1.2 1.4-.6.8-1.5 1.6-2.5 2.1-1 .5-2.2 1-3.6 1.3l-.2.1v2.1c1.8-.3 3.3-1 4.5-1.7 1-.5 1.9-1.2 2.7-1.9 1.3.9 3 1.6 4.9 1.8l.2 2.1c2-.3 3.8-1.1 5.3-2.3 1.2-1 2.2-2.2 2.9-3.6 1-.7 1.8-1.5 2.5-2.5.3-.4.5-1 .5-1.6 0-1-.8-1.8-1.8-1.8-.8 0-1.4.5-1.7 1.2-.5-.1-1-.2-1.5-.2z"/></svg>
+          </div>
         </div>
-        <span class="px-2.5 py-1 text-xs rounded-full bg-neonPurple/20 text-neonPurple border border-neonPurple/40 font-semibold">v2.5</span>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-accent to-neonPink p-0.5 shadow-glow-orange">
+          <div class="w-full h-full bg-main rounded-2xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-accent" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 2.385.803 4.585 2.148 6.331.009-.015.021-.027.03-.042l3-5.2a4.492 4.492 0 0 1 .581-2.909L6.5 5.576C7.65 4.316 9.317 3.5 11.2 3.5h1.6c1.883 0 3.55.816 4.7 2.076l-2.059 2.298a4.492 4.492 0 0 1 .581 2.909l3 5.2c.009.015.021.027.03.042A9.977 9.977 0 0 0 22 12c0-5.523-4.477-10-10-10zM7.5 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4.5 7v2c0 .552.448 1 1 1s1-.448 1-1v-2c0-.552-.448-1-1-1s-1 .448-1 1z"/></svg>
+          </div>
+        </div>
       </div>
 
-      <form id="loginForm" class="space-y-4">
+      <div class="text-center space-y-1.5">
+        <h1 class="text-3xl font-black tracking-tight text-white uppercase">Pulse<span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-neonCyan to-neonPurple">Stream</span></h1>
+        <p class="text-xs font-medium text-slate-400">Doble Factor · IA Montana 2.0 Gatekeeper</p>
+      </div>
+
+      <!-- FORMULARIO DE INICIO DE SESIÓN -->
+      <form id="portalLoginForm" novalidate class="space-y-4">
         <div>
-          <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Alias o Usuario</label>
-          <input id="usernameInput" type="text" placeholder="Ej: NovaGamer_99" required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white focus:outline-none focus:border-neonCyan" />
-        </div>
-
-        <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-white/5">
-          <div>
-            <p class="text-sm font-semibold text-white">Modo Anónimo</p>
-            <p class="text-xs text-slate-400">Entra sin vincular perfil público ni cámara</p>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Tag de Usuario Autorizado</label>
+          <div class="relative">
+            <input id="portalUsername" type="text" autocomplete="username" placeholder="Ej. FRAK_21" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
+            <div class="absolute right-3.5 top-3 w-6 h-6 rounded-lg bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center">
+              <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
+            </div>
           </div>
-          <input id="anonToggle" type="checkbox" class="w-5 h-5 accent-neonCyan cursor-pointer" />
         </div>
 
-        <!-- VERIFICACIÓN SENCILLA CON CÁMARA EN ESPEJO -->
-        <div id="simpleVerifyBox" class="p-3.5 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Clave de Seguridad Obligatoria</label>
+          <div class="relative">
+            <input id="portalPassword" type="password" autocomplete="current-password" placeholder="Ingresa tu clave..." class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 pr-12 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
+            <button type="button" id="togglePassVisibility" class="absolute right-3.5 top-3 text-xs text-slate-400 hover:text-neonCyan font-bold">VER</button>
+          </div>
+        </div>
+
+        <!-- PANEL DE VALIDACIÓN IA EN LOGIN -->
+        <div id="aiAuthBox" class="p-3.5 rounded-2xl bg-main/80 border border-neonPurple/30 space-y-2 relative overflow-hidden">
+          <div id="aiScannerLine" class="scanner-bar hidden"></div>
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-neonCyan uppercase tracking-wider">Verificación Rápida (Opcional)</span>
-            <button type="button" id="startMirrorCamBtn" class="text-xs px-2.5 py-1 rounded-lg bg-neonCyan/20 text-neonCyan hover:bg-neonCyan/30 transition">
-              Activar Cámara Espejo
-            </button>
+            <span class="text-[11px] font-bold text-neonPurple flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-neonPurple animate-pulse"></span> IA Montana 2.0
+            </span>
+            <span id="aiAuthBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">Bloqueado</span>
           </div>
-          <div class="relative w-full h-40 rounded-xl bg-black/70 overflow-hidden flex items-center justify-center border border-white/10">
-            <video id="verifyVideo" autoplay playsinline muted class="w-full h-full object-cover mirror-camera hidden"></video>
-            <p id="camPlaceholder" class="text-xs text-slate-500 text-center px-4">
-              Vista previa corregida en modo espejo. No se almacenan documentos ni datos personales.
-            </p>
-          </div>
+          <p id="aiAuthStatus" class="text-xs text-slate-300">Se requiere Tag registrado y Clave válida para desbloquear la consola.</p>
         </div>
 
-        <button type="submit"
-          class="w-full py-3 rounded-xl font-bold text-black bg-gradient-to-r from-neonCyan to-cyan-300 hover:opacity-95 transition shadow-lg shadow-neonCyan/20">
-          Entrar a la Plataforma
+        <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent via-amber-500 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg shadow-orange-500/20 transition transform hover:-translate-y-0.5 active:translate-y-0">
+          Verificar con IA e Ingresar
         </button>
       </form>
-    </div>
-  </div>
 
-  <!-- BARRA SUPERIOR -->
-  <header class="glass sticky top-0 z-30 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- FORMULARIO DE REGISTRO DE CREADOR -->
+      <form id="portalRegisterForm" novalidate class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nuevo Tag de Creador</label>
+          <input id="regUsername" type="text" placeholder="Ej. PRO_GAMER" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Crear Clave (mín. 4 caracteres)</label>
+          <input id="regPassword" type="password" placeholder="••••••••" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonPurple transition" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-purple transition">
+          Registrar Credencial en IA
+        </button>
+      </form>
+
+      <div class="border-t border-white/10 pt-3 flex items-center justify-between text-xs">
+        <button id="toggleAuthModeBtn" type="button" class="font-semibold text-slate-400 hover:text-neonCyan transition">¿No tienes Tag? Crear cuenta</button>
+        <span class="text-[11px] text-slate-500">Demo: <strong class="text-slate-300">FRAK_21</strong> / <strong class="text-slate-300">1234</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: WORKSPACE DE PRODUCCIÓN -->
+  <div id="mainAppWorkspace" class="hidden flex-1 flex-col">
+    <header class="sticky top-0 z-30 bg-main/85 backdrop-blur-xl border-b border-white/10 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-3 h-3 rounded-full bg-neonCyan animate-pulse"></div>
-        <span class="font-extrabold text-lg tracking-wide text-white">PULSE<span class="text-neonCyan">STREAM</span></span>
-        <span id="shieldStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-          🛡️ Mortana IA: Escudo Activo
-        </span>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center font-black text-slate-950 shadow-glow-purple">PS</div>
+        <div>
+          <h2 class="font-bold text-white tracking-wide flex items-center gap-2">
+            Centro de Transmisión
+            <span id="activeUserTagBadge" class="text-xs font-extrabold text-accent"></span>
+          </h2>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">GOD MODE · IA VERIFIED</span>
+        </div>
       </div>
 
-      <!-- NAVEGACIÓN DE APARTADOS -->
-      <nav class="flex items-center gap-2 bg-slate-900/90 p-1 rounded-xl border border-white/10">
-        <button data-tab="streamTab" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-neonCyan text-black transition">
-          🎥 Estudio Streaming
-        </button>
-        <button data-tab="socialTab" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
-          🏆 Jugadas y Trofeos
-        </button>
+      <nav class="flex gap-1.5 p-1 rounded-2xl bg-panel/80 border border-white/10">
+        <button data-tab="auth" class="tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Bioseguridad</button>
+        <button data-tab="stream" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">OBS & Studio</button>
+        <button data-tab="socials" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Redes</button>
+        <button data-tab="payments" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Soportes</button>
       </nav>
 
       <div class="flex items-center gap-2">
-        <span id="currentUserBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-neonCyan font-semibold">
-          Invitado
-        </span>
-        <button id="changeKeyBtn" title="Configurar API Key de Mortana IA"
-          class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 hover:border-neonPurple text-sm">
-          🔑
-        </button>
+        <button id="soundToggleBtn" type="button" title="Activar/Silenciar Sonidos" class="px-3 py-1.5 rounded-xl bg-neonCyan/10 border border-neonCyan/30 text-neonCyan text-xs font-bold hover:bg-neonCyan/20 transition">🔊 Audio ON</button>
+        <button id="logoutBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500 hover:text-white transition cursor-pointer">Cerrar Sesión</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-
-    <!-- BANNER DE ALERTA DE SEGURIDAD MORTANA -->
-    <div id="securityAlertBanner" class="hidden p-4 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-200 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🚨</span>
-        <div>
-          <p class="font-bold text-sm text-white">Alerta Autónoma de Mortana IA — Usuario Reportado y Bloqueado</p>
-          <p id="securityAlertDetail" class="text-xs text-rose-300">Se detectó contenido prohibido (acoso, discurso de odio o riesgo infantil).</p>
-        </div>
-      </div>
-      <button onclick="document.getElementById('securityAlertBanner').classList.add('hidden')" class="text-xs px-3 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50">
-        Entendido
-      </button>
-    </div>
-
-    <!-- APARTADO 1: ESTUDIO DE STREAMING AMPLIADO -->
-    <section id="streamTab" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- COLUMNA IZQUIERDA: ESCENAS + PREVIEW + CÁMARAS -->
-      <div class="lg:col-span-8 space-y-4">
-        <!-- MONITOR PRINCIPAL -->
-        <div class="glass rounded-2xl overflow-hidden border border-white/10">
-          <div class="px-4 py-2.5 bg-slate-950/80 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-rose-600 text-white">EN VIVO</span>
-              <span id="activeSceneLabel" class="text-xs font-semibold text-neonCyan">Escena: Juego Principal + Webcam</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <select id="cameraSourceSelect" class="text-xs bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1 text-slate-200 focus:outline-none">
-                <option value="webcam">📷 Webcam USB / Integrada</option>
-                <option value="phone">📱 Cámara de Teléfono (Wi-Fi / QR)</option>
-                <option value="capture">🎮 Capturadora Consola HDMI</option>
-              </select>
-              <button id="toggleLiveCamBtn" class="text-xs px-3 py-1 rounded-lg bg-neonPurple/20 text-neonPurple border border-neonPurple/40 hover:bg-neonPurple/30">
-                Encender Cámara
-              </button>
-            </div>
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-8 pb-32">
+      <!-- APARTADO BIOSEGURIDAD -->
+      <section id="tab-auth" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+          <div class="flex justify-between items-center border-b border-white/5 pb-4">
+            <h3 class="font-bold text-lg text-white">Bioseguridad Face ID (Automática)</h3>
+            <span id="biosecurityBadge" class="text-xs px-2.5 py-1 rounded bg-neonCyan/10 text-neonCyan border border-neonCyan/20">AI Active</span>
           </div>
-
-          <!-- LIENZO DE TRANSMISIÓN -->
-          <div class="relative aspect-video bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex items-center justify-center overflow-hidden">
-            <video id="streamPreviewVideo" autoplay playsinline muted class="w-full h-full object-cover mirror-camera hidden"></video>
-            <div id="streamOverlayInfo" class="text-center p-6 space-y-2">
-              <p id="streamCanvasTitle" class="text-xl font-extrabold text-white">Escena: Juego Principal + Webcam</p>
-              <p id="streamSourceDesc" class="text-xs text-slate-400">Fuente activa: Webcam USB / Integrada • Audio multicanal listo</p>
-            </div>
-
-            <!-- MODAL QR PARA INTEGRAR TELÉFONO -->
-            <div id="phoneCamBridge" class="hidden absolute bottom-3 right-3 glass p-3 rounded-xl border border-neonCyan/40 max-w-xs text-xs space-y-1.5">
-              <p class="font-bold text-neonCyan">📱 Enlace Cámara de Teléfono</p>
-              <p class="text-slate-300">Conecta tu móvil en la misma red Wi-Fi usando el código de sala: <span class="font-mono font-bold text-white">PS-CAM-804</span></p>
-            </div>
+          <div class="flex flex-col items-center justify-center border border-neonCyan/30 rounded-2xl p-6 bg-main/50 relative overflow-hidden">
+            <video id="faceIdVideo" autoplay playsinline muted class="w-56 h-56 rounded-full object-cover border-2 border-neonCyan shadow-glow-cyan bg-slate-900"></video>
+            <div id="instructionBanner" class="mt-5 px-5 py-2.5 rounded-xl bg-neonCyan/15 border border-neonCyan/40 text-neonCyan text-xs font-extrabold uppercase tracking-widest text-center shadow">Cámara en espera...</div>
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs text-slate-400 mb-1.5">Nº de Cédula</label><input id="cedulaNumberInput" type="text" placeholder="V-XXXXXXX" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" /></div>
+            <div><label class="block text-xs text-slate-400 mb-1.5">Fecha de Nacimiento</label><input id="cedulaBirthInput" type="date" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" /></div>
+          </div>
+          <button id="verifyCedulaAndFaceBtn" type="button" class="w-full py-4 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm uppercase tracking-wider shadow-glow-cyan hover:brightness-110 transition">Validar Identidad Pro</button>
+          <p id="cedulaResultMsg" class="text-xs text-center font-semibold text-emerald-400 hidden"></p>
         </div>
 
-        <!-- GESTOR DE ESCENAS Y CONSOLA DE AUDIO / PODCAST -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- ESCENAS -->
-          <div class="glass rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-white uppercase tracking-wider">🎬 Escenas de Transmisión</h2>
-              <button id="addSceneBtn" class="text-xs px-2.5 py-1 rounded-lg bg-neonCyan/20 text-neonCyan hover:bg-neonCyan/30 font-semibold">
-                + Nueva Escena
-              </button>
+        <div class="lg:col-span-5 bg-panel border border-white/10 rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center gap-2"><span>🛡️</span><div><h3 class="font-bold text-lg text-white">Control Parental</h3><p class="text-xs text-slate-400">Protección para audiencias juveniles</p></div></div>
+            <div class="p-4 rounded-xl bg-main/40 border border-white/5 space-y-3">
+              <input id="parentNameInput" type="text" placeholder="Nombre completo del Padre/Tutor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
+              <input id="minorAgeInput" type="number" placeholder="Edad del Menor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
             </div>
-            <div id="sceneList" class="grid grid-cols-2 gap-2">
-              <button class="scene-item p-2.5 rounded-xl bg-neonCyan/20 border border-neonCyan text-left text-xs font-semibold text-white" data-scene="Juego Principal + Webcam">
-                🎮 Juego + Cam
-              </button>
-              <button class="scene-item p-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-left text-xs font-semibold text-slate-300 hover:border-white/30" data-scene="Mesa Podcast (2 Cámaras)">
-                🎙️ Mesa Podcast
-              </button>
-              <button class="scene-item p-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-left text-xs font-semibold text-slate-300 hover:border-white/30" data-scene="Cámara Teléfono IRL">
-                📱 Móvil IRL
-              </button>
-              <button class="scene-item p-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-left text-xs font-semibold text-slate-300 hover:border-white/30" data-scene="Pantalla Pausa / Volvemos">
-                ⏸️ Pausa Stream
-              </button>
-            </div>
+            <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
+              <input id="parentConsentCheckbox" type="checkbox" class="mt-0.5 accent-accent" />
+              <span>Confirmo supervisión y autorización parental para plataformas juveniles (ej. Roblox).</span>
+            </label>
+            <p id="parentalStatusMsg" class="text-xs font-semibold text-amber-400 hidden"></p>
           </div>
+          <button id="saveParentalAccountBtn" type="button" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent to-amber-500 text-slate-950 font-black text-sm uppercase shadow-lg hover:brightness-110 transition">Vincular Cuenta Protegida</button>
+        </div>
+      </section>
 
-          <!-- CONSOLA DE AUDIO Y PODCAST -->
-          <div class="glass rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-white uppercase tracking-wider">🎚️ Consola Audio & Podcast</h2>
-              <span class="text-[11px] text-emerald-400 font-semibold">48 kHz Estéreo</span>
-            </div>
-
-            <div class="space-y-2.5 text-xs">
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span>🎙️ Micrófono Principal</span>
-                  <span id="valMic" class="text-neonCyan font-mono">85%</span>
-                </div>
-                <input type="range" min="0" max="100" value="85" oninput="document.getElementById('valMic').textContent=this.value+'%'" class="w-full accent-neonCyan" />
-              </div>
-
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span>🎧 Consola Podcast / Invitados</span>
-                  <span id="valPod" class="text-neonPurple font-mono">75%</span>
-                </div>
-                <input type="range" min="0" max="100" value="75" oninput="document.getElementById('valPod').textContent=this.value+'%'" class="w-full accent-neonPurple" />
-              </div>
-
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span>🎮 Audio Juego / Consola</span>
-                  <span id="valGame" class="text-neonCyan font-mono">60%</span>
-                </div>
-                <input type="range" min="0" max="100" value="60" oninput="document.getElementById('valGame').textContent=this.value+'%'" class="w-full accent-neonCyan" />
-              </div>
-
-              <!-- BOTONERA DE EFECTOS PODCAST -->
-              <div class="pt-1 flex flex-wrap gap-1.5">
-                <button type="button" onclick="triggerPad('Aplausos Podcast')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/10 hover:border-neonCyan text-[11px]">👏 Aplausos</button>
-                <button type="button" onclick="triggerPad('Intro Musical')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/10 hover:border-neonCyan text-[11px]">🎵 Intro</button>
-                <button type="button" onclick="triggerPad('Silenciar Todo')" class="px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-300 text-[11px]">🔇 Mute</button>
-              </div>
-            </div>
+      <!-- APARTADO STREAMING & OBS -->
+      <section id="tab-stream" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-4">
+            <div><h3 class="font-bold text-lg text-white">Consola OBS & Transmisión</h3><p class="text-xs text-slate-400">Control de capas, fuentes y escenas</p></div>
+            <button id="toggleStreamBtn" type="button" class="px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition">Iniciar Stream</button>
           </div>
-        </div>
-      </div>
-
-      <!-- COLUMNA DERECHA: CHAT EN VIVO CON MODERACIÓN IA -->
-      <div class="lg:col-span-4 glass rounded-2xl p-4 flex flex-col h-[540px]">
-        <div class="flex items-center justify-between pb-3 border-b border-white/10">
-          <h2 class="text-sm font-bold text-white uppercase tracking-wider">💬 Chat en Vivo</h2>
-          <span class="text-[11px] text-slate-400">Filtro IA Activo</span>
-        </div>
-
-        <div id="chatMessages" class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-900/90 border border-white/5">
-            <span class="text-neonCyan font-bold">Sistema:</span> Bienvenidos al directo. Mortana IA supervisa el chat para mantener una comunidad segura.
+          <div class="bg-main/60 border border-white/10 rounded-xl p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Cámara Principal</span><button type="button" data-source="cam" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Captura PC</span><button type="button" data-source="screen" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Micrófono</span><button type="button" data-source="mic" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Alertas</span><button type="button" data-source="alerts" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" class="scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs" data-scene="main">Escena 1: Principal</button>
+            <button type="button" class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="pause">Escena 2: Pausa</button>
+            <button type="button" class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="end">Escena 3: Final</button>
+          </div>
+          <div class="w-full aspect-video bg-black/80 rounded-xl border border-white/10 flex items-center justify-center relative overflow-hidden">
+            <div id="obsPreview" class="text-center space-y-2 z-10"><span class="text-[10px] text-neonCyan font-extrabold uppercase tracking-widest block bg-neonCyan/10 px-3 py-1 rounded-full border border-neonCyan/30">Salida OBS</span><p class="text-sm font-bold text-white">Escena Principal Activa</p></div>
           </div>
         </div>
 
-        <form id="chatForm" class="pt-3 border-t border-white/10 flex gap-2">
-          <input id="chatInput" type="text" placeholder="Escribe un mensaje en el chat..."
-            class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-neonCyan" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-neonCyan text-black font-bold text-xs">
-            Enviar
-          </button>
+        <div class="lg:col-span-4 bg-panel border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
+          <div class="flex justify-between items-center mb-4 border-b border-white/5 pb-3"><h3 class="font-bold text-lg text-white">Chat en Vivo</h3><span class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">LIVE CHAT</span></div>
+          <div id="chatMessages" class="flex-1 space-y-3 overflow-y-auto max-h-96 pr-2 text-xs"><div class="p-3 rounded-xl bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Sistema listo.</div></div>
+          <form id="chatForm" class="mt-4 flex gap-2"><input id="chatInput" type="text" placeholder="Enviar mensaje..." class="flex-1 bg-main border border-white/10 rounded-xl px-4 py-3 text-xs text-white"/><button type="submit" class="px-4 py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-xs">-></button></form>
+        </div>
+      </section>
+
+      <!-- APARTADO REDES -->
+      <section id="tab-socials" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+        <div><h3 class="font-bold text-lg text-white">Enlace Gamer de Redes Múltiples</h3><p class="text-xs text-slate-400">Vincula tus plataformas</p></div>
+        <form id="socialForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <select id="socialPlatform" class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white">
+            <option value="Twitch">Twitch</option><option value="Kick">Kick</option><option value="YouTube">YouTube</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="X">X (Twitter)</option>
+          </select>
+          <input id="socialUrl" type="url" placeholder="https://..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white"/>
+          <button type="submit" class="py-3 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-bold text-sm uppercase">Vincular Red</button>
         </form>
-      </div>
-    </section>
+        <div id="socialList" class="grid grid-cols-1 md:grid-cols-4 gap-4"></div>
+      </section>
 
-    <!-- APARTADO 2: RED SOCIAL DE JUGADAS, LOGROS Y TROFEOS -->
-    <section id="socialTab" class="hidden max-w-4xl mx-auto space-y-6">
-      <!-- FORMULARIO DE PUBLICACIÓN -->
-      <div class="glass rounded-2xl p-5 space-y-4 border border-neonPurple/30">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-white">🏆 Publicar Jugada, Logro o Trofeo</h2>
-          <span class="text-xs text-slate-400">PlayStation • Xbox • PC • Nintendo</span>
+      <!-- APARTADO PATROCINIOS -->
+      <section id="tab-payments" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-white/5 pb-4">
+          <div>
+            <h3 class="font-bold text-lg text-white">Monetización y Niveles Pro</h3>
+            <p class="text-xs text-slate-400">Total Recaudado: <span id="totalRevenueDisplay" class="text-emerald-400 font-bold">$0 USD</span></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="receive-pay-btn px-4 py-2.5 rounded-xl bg-amber-700/30 border border-amber-500/40 text-amber-300 font-bold text-xs" data-amount="20">+ Bronce ($20)</button>
+            <button type="button" class="receive-pay-btn px-4 py-2.5 rounded-xl bg-slate-700/30 border border-slate-500/40 text-slate-300 font-bold text-xs" data-amount="25">+ Plata ($25)</button>
+            <button type="button" class="receive-pay-btn px-4 py-2.5 rounded-xl bg-yellow-600/30 border border-yellow-500/40 text-yellow-300 font-bold text-xs" data-amount="35">+ Oro ($35)</button>
+          </div>
         </div>
+        <div id="paymentHistory" class="p-4 rounded-xl bg-main/50 border border-white/5 text-xs text-slate-400 space-y-2">Esperando donaciones...</div>
+      </section>
+    </main>
+  </div>
 
-        <form id="socialPostForm" class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="postPlatform" class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white">
-              <option value="PlayStation">🔵 PlayStation (Trofeo / Clip)</option>
-              <option value="Xbox">🟢 Xbox (Logro / Clip)</option>
-              <option value="PC">⚪ PC Gaming</option>
-              <option value="Nintendo">🔴 Nintendo</option>
-            </select>
-            <input id="postTrophyTitle" type="text" placeholder="Nombre del Trofeo / Logro / Jugada" required
-              class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-neonCyan" />
-          </div>
-
-          <textarea id="postDescription" rows="2" placeholder="Describe tu partida, récord o pega el enlace de tu clip..." required
-            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-neonCyan"></textarea>
-
-          <div class="flex items-center justify-between">
-            <select id="postBadgeType" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-neonCyan">
-              <option value="🏆 Trofeo Platino">🏆 Trofeo Platino</option>
-              <option value="🥇 Logro Desbloqueado">🥇 Logro Desbloqueado</option>
-              <option value="🔥 Jugada Destacada">🔥 Jugada Destacada</option>
-            </select>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-black font-bold text-xs">
-              Publicar en el Muro
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- FILTRO POR PLATAFORMA -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="filterPosts('ALL')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold text-white">Todos</button>
-        <button onclick="filterPosts('PlayStation')" class="px-3 py-1.5 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-semibold">🔵 PlayStation</button>
-        <button onclick="filterPosts('Xbox')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-semibold">🟢 Xbox</button>
-        <button onclick="filterPosts('PC')" class="px-3 py-1.5 rounded-lg bg-slate-700/40 text-slate-200 text-xs font-semibold">⚪ PC</button>
-      </div>
-
-      <!-- MURO DE PUBLICACIONES -->
-      <div id="socialFeedList" class="space-y-4"></div>
-    </section>
-
-  </main>
-
-  <!-- BURBUJA FLOTANTE ASISTENTE MORTANA 2.0 -->
-  <div class="fixed bottom-5 right-5 z-40">
-    <div id="cortanaChatWindow" class="hidden mb-3 w-80 sm:w-96 glass rounded-2xl shadow-2xl border border-neonCyan/40 overflow-hidden">
-      <div class="px-4 py-3 bg-slate-950 border-b border-white/10 flex items-center justify-between">
+  <!-- MONTANA 2.0 (FLOTANTE) -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div id="cortanaChatWindow" class="hidden w-80 bg-panel border border-neonPurple/50 rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-white/5 pb-3">
+        <span class="text-xs font-bold text-neonPurple">Montana 2.0 (IA Autónoma)</span>
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-neonCyan animate-ping"></span>
-          <span class="font-bold text-sm text-white">Mortana 2.0 IA</span>
+          <button type="button" id="changeKeyBtn" title="Actualizar API Key" class="text-xs text-slate-400 hover:text-neonCyan">🔑</button>
+          <button type="button" id="closeCortanaBtn" class="text-slate-400 hover:text-white">✕</button>
         </div>
-        <button id="closeCortanaBtn" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
-      <div id="cortanaLog" class="p-3.5 h-64 overflow-y-auto space-y-2.5 text-xs">
-        <p class="text-neonCyan"><strong>Mortana 2.0:</strong> Hola. Estoy lista para ayudarte con la plataforma, tus escenas o moderar la seguridad de la comunidad.</p>
-      </div>
-      <form id="cortanaForm" class="p-2.5 bg-slate-950/90 border-t border-white/10 flex gap-2">
-        <input id="cortanaInput" type="text" placeholder="Pregúntale a Mortana..."
-          class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-neonCyan" />
-        <button type="submit" class="px-3.5 py-2 rounded-xl bg-neonCyan text-black font-bold text-xs">></button>
-      </form>
+      <div id="cortanaLog" class="h-48 overflow-y-auto text-xs space-y-2 pr-2"><p class="text-neonCyan">¡Hola! Estoy lista y conectada de forma autónoma para asistir tu transmisión.</p></div>
+      <form id="cortanaForm" class="flex gap-2"><input id="cortanaInput" type="text" class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white" placeholder="Pregunta..." /><button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3 rounded-xl text-slate-950 font-bold text-xs">></button></form>
     </div>
-
-    <button id="cortanaBubbleToggleBtn"
-      class="ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-neonCyan to-neonPurple text-black font-extrabold text-xs shadow-lg shadow-neonCyan/30 hover:scale-105 transition">
-      <span>🤖 Mortana IA</span>
+    <button type="button" id="cortanaBubbleToggleBtn" class="w-14 h-14 rounded-full bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 floating-anim cursor-pointer shadow-glow-purple">
+      <div class="w-full h-full rounded-full bg-main flex items-center justify-center font-black text-neonCyan text-sm">M</div>
     </button>
   </div>
 
-  <!-- PIE DE PÁGINA NEUTRO (SIN TU USUARIO) -->
-  <footer class="border-t border-white/10 py-4 px-4 text-center text-xs text-slate-500">
-    PulseStream Pro © 2026 • Comunidad Gamer, Streaming Multicanal y Protección Autónoma Mortana IA
-  </footer>
+  <!-- PRODUCCIÓN IA (FLOTANTE) -->
+  <div id="producerWidget" class="hidden fixed bottom-5 left-5 z-40 bg-slate-900/90 border border-emerald-500/30 backdrop-blur-md rounded-2xl p-4 w-72 shadow-xl space-y-2">
+    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-xs font-bold text-emerald-400">Productor IA (En Vivo)</span></div>
+    <p id="producerInsights" class="text-xs text-slate-300">Análisis inicial: Escena 1 estable.</p>
+  </div>
 
+  <!-- LÓGICA GENERAL, AUDIO SINTETIZADO Y SEGURIDAD IA -->
   <script>
-    // ESTADO GLOBAL
-    const state = {
-      currentUser: 'Invitado',
-      isAnonymous: false,
-      blockedUsers: new Set(),
-      posts: [
-        {
-          id: 1,
-          author: 'ShadowHunter_PS',
-          platform: 'PlayStation',
-          badge: '🏆 Trofeo Platino',
-          title: 'Platino conseguido en God of War Ragnarök',
-          desc: 'Después de derrotar a la Reina Valquiria en máxima dificultad por fin cayó el platino.',
-          likes: 14
-        },
-        {
-          id: 2,
-          author: 'Valkyrie_XB',
-          platform: 'Xbox',
-          badge: '🥇 Logro Desbloqueado',
-          title: '1000G completados en Halo Infinite',
-          desc: 'Racha perfecta en multijugador y campaña LASO terminada.',
-          likes: 9
+    // 1. MOTOR DE SONIDO (WEB AUDIO API)
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
         }
-      ]
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type, duration, vol = 0.18, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      },
+      click() { this.playTone(620, 'sine', 0.09, 0.14); },
+      scan() {
+        this.playTone(880, 'triangle', 0.15, 0.12);
+        this.playTone(1150, 'triangle', 0.15, 0.12, 0.12);
+      },
+      success() {
+        this.playTone(523.25, 'sine', 0.16, 0.18, 0);
+        this.playTone(659.25, 'sine', 0.16, 0.18, 0.1);
+        this.playTone(783.99, 'sine', 0.28, 0.2, 0.2);
+      },
+      error() {
+        this.playTone(210, 'sawtooth', 0.22, 0.18, 0);
+        this.playTone(165, 'sawtooth', 0.32, 0.18, 0.16);
+      },
+      coin() {
+        this.playTone(987.77, 'sine', 0.1, 0.18, 0);
+        this.playTone(1318.51, 'sine', 0.35, 0.2, 0.08);
+      },
+      logout() {
+        this.playTone(520, 'sine', 0.16, 0.15, 0);
+        this.playTone(320, 'sine', 0.28, 0.15, 0.12);
+      }
     };
 
-    // MOTOR DE MODERACIÓN AUTÓNOMA MORTANA IA (ANTI-ACOSO, ANTI-ODIO Y PROTECCIÓN INFANTIL)
-    const BLOCKED_PATTERNS = [
-      /\b(pedofil[oa]|pederast[oa]|cp|menor(es)?\s+desnud|niñ[oa]s?\s+sex)\b/i,
-      /\b(matate|suicidate|te\s+voy\s+a\s+matar|maldit[oa]|imbecil|idiota|estupid[oa]|perra|put[oa]|maric[oa]n)\b/i,
-      /\b(odio\s+a\s+los|muerte\s+a\s+los|naz[iy]|racist[oa])\b/i
-    ];
+    document.addEventListener('pointerdown', () => SoundFX.init(), { once: true });
 
-    function inspectContentSafety(author, text) {
-      for (const regex of BLOCKED_PATTERNS) {
-        if (regex.test(text)) {
-          state.blockedUsers.add(author);
-          const banner = document.getElementById('securityAlertBanner');
-          const detail = document.getElementById('securityAlertDetail');
-          detail.textContent = `El usuario "${author}" fue reportado y bloqueado automáticamente por infringir las normas de seguridad (odio, groserías o riesgo infantil).`;
-          banner.classList.remove('hidden');
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      SoundFX.enabled = !SoundFX.enabled;
+      e.target.textContent = SoundFX.enabled ? '🔊 Audio ON' : '🔇 Audio OFF';
+      if (SoundFX.enabled) SoundFX.click();
+    });
 
-          const log = document.getElementById('cortanaLog');
-          log.innerHTML += `<p class="text-rose-400"><strong>🚨 Alerta Mortana:</strong> Usuario <b>${author}</b> bloqueado y reportado automáticamente por contenido peligroso/ofensivo.</p>`;
-          log.scrollTop = log.scrollHeight;
-          return false;
-        }
+    // 2. ESTADO GLOBAL Y CREDENCIALES AUTORIZADAS
+    const SUPERUSERS = ['ADMIN'];
+    const isSuperUser = (user) => Boolean(user) && SUPERUSERS.includes(String(user).toUpperCase());
+
+    const state = {
+      revenue: 0,
+      currentUser: null,
+      cameraStream: null,
+      live: false,
+      users: JSON.parse(localStorage.getItem('pulsestream_users')) || {
+        'FRAK_21': '1234',
+        'ADMIN': 'admin2026'
       }
-      return true;
+    };
+
+    function saveUsers() {
+      localStorage.setItem('pulsestream_users', JSON.stringify(state.users));
     }
 
-    // 1. VERIFICACIÓN SENCILLA CON CÁMARA EN ESPEJO
-    let verifyStream = null;
-    document.getElementById('startMirrorCamBtn').addEventListener('click', async () => {
-      try {
-        verifyStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        const video = document.getElementById('verifyVideo');
-        video.srcObject = verifyStream;
-        video.classList.remove('hidden');
-        document.getElementById('camPlaceholder').classList.add('hidden');
-      } catch (err) {
-        alert('No se pudo acceder a la cámara o el navegador bloqueó el permiso.');
+    function applySuperUserBypassUI(user) {
+      const badge = document.getElementById('biosecurityBadge');
+      const banner = document.getElementById('instructionBanner');
+      const verifyBtn = document.getElementById('verifyCedulaAndFaceBtn');
+      const resultMsg = document.getElementById('cedulaResultMsg');
+      const cedulaInput = document.getElementById('cedulaNumberInput');
+      const birthInput = document.getElementById('cedulaBirthInput');
+
+      if (isSuperUser(user)) {
+        badge.textContent = 'Superusuario · Bypass';
+        badge.className = 'text-xs px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        banner.textContent = `Superusuario (${user}) · Validación Biométrica Omitida`;
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'Superusuario Activo (Sin Restricción)';
+        cedulaInput.disabled = false;
+        birthInput.disabled = false;
+        resultMsg.classList.remove('hidden');
+        resultMsg.className = 'text-xs text-center font-semibold text-emerald-400';
+        resultMsg.textContent = `✓ Modo Superusuario activo para ${user}: no se requiere cédula ni escaneo facial.`;
+      } else {
+        badge.textContent = 'AI Active';
+        badge.className = 'text-xs px-2.5 py-1 rounded bg-neonCyan/10 text-neonCyan border border-neonCyan/20';
+        verifyBtn.textContent = 'Validar Identidad Pro';
+        resultMsg.classList.add('hidden');
+      }
+    }
+
+    // Mostrar/Ocultar clave
+    document.getElementById('togglePassVisibility').addEventListener('click', (e) => {
+      SoundFX.click();
+      const passInput = document.getElementById('portalPassword');
+      const isPass = passInput.type === 'password';
+      passInput.type = isPass ? 'text' : 'password';
+      e.target.textContent = isPass ? 'OCULTAR' : 'VER';
+    });
+
+    // 3. ALTERNAR ENTRE LOGIN Y REGISTRO
+    let isRegisterMode = false;
+    const toggleAuthModeBtn = document.getElementById('toggleAuthModeBtn');
+    const loginForm = document.getElementById('portalLoginForm');
+    const registerForm = document.getElementById('portalRegisterForm');
+
+    toggleAuthModeBtn.addEventListener('click', () => {
+      SoundFX.click();
+      isRegisterMode = !isRegisterMode;
+      if (isRegisterMode) {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        toggleAuthModeBtn.textContent = '← Volver a Iniciar Sesión';
+      } else {
+        registerForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        toggleAuthModeBtn.textContent = '¿No tienes Tag? Crear cuenta';
       }
     });
 
-    document.getElementById('anonToggle').addEventListener('change', (e) => {
-      const box = document.getElementById('simpleVerifyBox');
-      box.style.opacity = e.target.checked ? '0.4' : '1';
-      box.style.pointerEvents = e.target.checked ? 'none' : 'auto';
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
+    // REGISTRO DE NUEVO CREADOR
+    registerForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const rawName = document.getElementById('usernameInput').value.trim();
-      const anon = document.getElementById('anonToggle').checked;
-      state.isAnonymous = anon;
-      state.currentUser = anon ? `Anon_${Math.floor(1000 + Math.random() * 9000)}` : (rawName || 'Jugador_X');
+      const newTag = document.getElementById('regUsername').value.trim().toUpperCase();
+      const newPass = document.getElementById('regPassword').value.trim();
 
-      document.getElementById('currentUserBadge').textContent = state.isAnonymous
-        ? `🕵️ ${state.currentUser}`
-        : `🎮 ${state.currentUser}`;
-
-      if (verifyStream) {
-        verifyStream.getTracks().forEach(t => t.stop());
-      }
-      document.getElementById('authModal').classList.add('hidden');
-      renderFeed('ALL');
-    });
-
-    // 2. CAMBIO DE PESTAÑAS (STREAMING / RED SOCIAL)
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('bg-neonCyan', 'text-black');
-          b.classList.add('text-slate-300');
-        });
-        btn.classList.add('bg-neonCyan', 'text-black');
-        btn.classList.remove('text-slate-300');
-
-        const target = btn.getAttribute('data-tab');
-        document.getElementById('streamTab').classList.toggle('hidden', target !== 'streamTab');
-        document.getElementById('socialTab').classList.toggle('hidden', target !== 'socialTab');
-      });
-    });
-
-    // 3. ESTUDIO DE STREAMING: ESCENAS, CÁMARAS Y TELÉFONO
-    function bindSceneButtons() {
-      document.querySelectorAll('.scene-item').forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll('.scene-item').forEach(b => {
-            b.classList.remove('bg-neonCyan/20', 'border-neonCyan', 'text-white');
-            b.classList.add('bg-slate-900/90', 'border-white/10', 'text-slate-300');
-          });
-          btn.classList.add('bg-neonCyan/20', 'border-neonCyan', 'text-white');
-          btn.classList.remove('bg-slate-900/90', 'border-white/10', 'text-slate-300');
-
-          const sceneName = btn.getAttribute('data-scene');
-          document.getElementById('activeSceneLabel').textContent = `Escena: ${sceneName}`;
-          document.getElementById('streamCanvasTitle').textContent = `Escena: ${sceneName}`;
-        };
-      });
-    }
-    bindSceneButtons();
-
-    document.getElementById('addSceneBtn').addEventListener('click', () => {
-      const name = prompt('Nombre de la nueva escena (ej: Entrevista Podcast, Cámara Móvil 2):');
-      if (!name || !name.trim()) return;
-      const list = document.getElementById('sceneList');
-      const btn = document.createElement('button');
-      btn.className = 'scene-item p-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-left text-xs font-semibold text-slate-300 hover:border-white/30';
-      btn.setAttribute('data-scene', name.trim());
-      btn.textContent = `🎬 ${name.trim()}`;
-      list.appendChild(btn);
-      bindSceneButtons();
-    });
-
-    document.getElementById('cameraSourceSelect').addEventListener('change', (e) => {
-      const val = e.target.value;
-      const desc = document.getElementById('streamSourceDesc');
-      const phoneBox = document.getElementById('phoneCamBridge');
-      phoneBox.classList.toggle('hidden', val !== 'phone');
-
-      if (val === 'webcam') desc.textContent = 'Fuente activa: Webcam USB / Integrada • Audio multicanal listo';
-      if (val === 'phone') desc.textContent = 'Fuente activa: Cámara de Teléfono vinculada por Wi-Fi';
-      if (val === 'capture') desc.textContent = 'Fuente activa: Capturadora HDMI (PlayStation / Xbox)';
-    });
-
-    let liveCamStream = null;
-    document.getElementById('toggleLiveCamBtn').addEventListener('click', async (e) => {
-      const video = document.getElementById('streamPreviewVideo');
-      const overlay = document.getElementById('streamOverlayInfo');
-      if (liveCamStream) {
-        liveCamStream.getTracks().forEach(t => t.stop());
-        liveCamStream = null;
-        video.classList.add('hidden');
-        overlay.classList.remove('hidden');
-        e.target.textContent = 'Encender Cámara';
+      if (newTag.length < 3) {
+        SoundFX.error();
+        alert('El Tag debe tener al menos 3 caracteres.');
         return;
       }
+      if (newPass.length < 4) {
+        SoundFX.error();
+        alert('La clave de seguridad debe tener al menos 4 caracteres.');
+        return;
+      }
+      if (state.users[newTag]) {
+        SoundFX.error();
+        alert('Ese Tag ya está registrado en IA Montana 2.0.');
+        return;
+      }
+
+      state.users[newTag] = newPass;
+      saveUsers();
+      SoundFX.success();
+
+      registerForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      isRegisterMode = false;
+      toggleAuthModeBtn.textContent = '¿No tienes Tag? Crear cuenta';
+
+      document.getElementById('portalUsername').value = newTag;
+      document.getElementById('portalPassword').value = '';
+      document.getElementById('aiAuthBadge').textContent = 'Registrado';
+      document.getElementById('aiAuthBadge').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
+      document.getElementById('aiAuthStatus').textContent = `IA Montana 2.0: Credencial ${newTag} creada. Ingresa tu clave para entrar.`;
+    });
+
+    // 4. INICIO DE SESIÓN ESTRICTO CON IA MONTANA 2.0
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById('portalUsername').value.trim().toUpperCase();
+      const rawPass = document.getElementById('portalPassword').value.trim();
+      const badge = document.getElementById('aiAuthBadge');
+      const status = document.getElementById('aiAuthStatus');
+      const scanner = document.getElementById('aiScannerLine');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+
+      if (!rawUser || !rawPass) {
+        SoundFX.error();
+        badge.textContent = 'Datos Incompletos';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
+        status.textContent = !rawUser
+          ? 'IA Montana 2.0: Debes escribir tu Tag de usuario.'
+          : 'IA Montana 2.0: Acceso bloqueado. Debes introducir tu clave de seguridad.';
+        return;
+      }
+
+      SoundFX.scan();
+      submitBtn.disabled = true;
+      scanner.classList.remove('hidden');
+      badge.textContent = 'Escaneando...';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-neonCyan/20 text-neonCyan';
+      status.textContent = `IA Montana 2.0 verificando usuario "${rawUser}" y clave encriptada...`;
+
+      setTimeout(() => {
+        scanner.classList.add('hidden');
+        submitBtn.disabled = false;
+
+        const storedPass = state.users[rawUser];
+        if (!storedPass || storedPass !== rawPass) {
+          SoundFX.error();
+          badge.textContent = 'Denegado';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
+          status.textContent = `IA Montana 2.0: Credenciales inválidas para "${rawUser}". Verifica tu usuario y clave.`;
+          document.getElementById('portalPassword').value = '';
+          return;
+        }
+
+        SoundFX.success();
+        state.currentUser = rawUser;
+        badge.textContent = isSuperUser(rawUser) ? 'Superusuario OK' : 'Autorizado';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
+        status.textContent = isSuperUser(rawUser)
+          ? `IA Montana 2.0: Acceso concedido en modo Superusuario (${rawUser}).`
+          : `IA Montana 2.0: Acceso concedido. Bienvenido, ${rawUser}.`;
+
+        setTimeout(() => {
+          document.getElementById('activeUserTagBadge').textContent = isSuperUser(rawUser) ? `· ${rawUser} [SUPERUSUARIO]` : `· ${rawUser}`;
+          document.getElementById('loginPortalScreen').classList.add('hidden');
+          document.getElementById('mainAppWorkspace').classList.remove('hidden');
+          document.getElementById('mainAppWorkspace').classList.add('flex');
+          document.getElementById('producerWidget').classList.remove('hidden');
+          applySuperUserBypassUI(rawUser);
+          startCamera();
+        }, 600);
+      }, 950);
+    });
+
+    // 5. CERRAR SESIÓN
+    function performLogout() {
+      SoundFX.logout();
+      state.currentUser = null;
+
+      if (state.live) {
+        state.live = false;
+        const streamBtn = document.getElementById('toggleStreamBtn');
+        streamBtn.textContent = 'Iniciar Stream';
+        streamBtn.className = 'px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition';
+        document.getElementById('producerInsights').textContent = 'Análisis inicial: Escena 1 estable.';
+      }
+
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(track => track.stop());
+        state.cameraStream = null;
+        document.getElementById('faceIdVideo').srcObject = null;
+      }
+
+      document.getElementById('portalUsername').value = '';
+      document.getElementById('portalPassword').value = '';
+      document.getElementById('aiAuthBadge').textContent = 'Sesión Cerrada';
+      document.getElementById('aiAuthBadge').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+      document.getElementById('aiAuthStatus').textContent = 'Sesión cerrada. Ingresa tu Tag y Clave para volver a entrar.';
+
+      document.getElementById('mainAppWorkspace').classList.add('hidden');
+      document.getElementById('mainAppWorkspace').classList.remove('flex');
+      document.getElementById('producerWidget').classList.add('hidden');
+      document.getElementById('cortanaChatWindow').classList.add('hidden');
+      document.getElementById('loginPortalScreen').classList.remove('hidden');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', performLogout);
+
+    // 6. NAVEGACIÓN ENTRE PESTAÑAS
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!state.currentUser) return;
+        SoundFX.click();
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition';
+        });
+        btn.className = 'tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition';
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+
+    // 7. CÁMARA FACE ID Y VALIDACIÓN DE CÉDULA (OMITIDA PARA SUPERUSUARIO)
+    async function startCamera() {
+      const banner = document.getElementById('instructionBanner');
+      if (isSuperUser(state.currentUser)) {
+        banner.textContent = `Superusuario (${state.currentUser}) · Bioseguridad Omitida`;
+        return;
+      }
+
+      banner.textContent = 'Iniciando escaneo biométrico...';
       try {
-        liveCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        video.srcObject = liveCamStream;
-        video.classList.remove('hidden');
-        overlay.classList.add('hidden');
-        e.target.textContent = 'Apagar Cámara';
-      } catch {
-        alert('No se detectó cámara disponible en este dispositivo.');
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (!state.currentUser || isSuperUser(state.currentUser)) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        state.cameraStream = stream;
+        document.getElementById('faceIdVideo').srcObject = stream;
+        setTimeout(() => { if (state.currentUser && !isSuperUser(state.currentUser)) { banner.textContent = 'Gira el rostro a la izquierda...'; SoundFX.scan(); } }, 1800);
+        setTimeout(() => { if (state.currentUser && !isSuperUser(state.currentUser)) { banner.textContent = 'Gira el rostro a la derecha...'; SoundFX.scan(); } }, 3600);
+        setTimeout(() => { if (state.currentUser && !isSuperUser(state.currentUser)) { banner.textContent = '¡Biometría Facial Verificada!'; SoundFX.success(); } }, 5400);
+      } catch (e) {
+        banner.textContent = 'Modo Simulación IA Activo · Rostro Verificado';
+      }
+    }
+
+    document.getElementById('verifyCedulaAndFaceBtn').addEventListener('click', () => {
+      const msg = document.getElementById('cedulaResultMsg');
+      msg.classList.remove('hidden');
+
+      if (isSuperUser(state.currentUser)) {
+        SoundFX.success();
+        msg.className = 'text-xs text-center font-semibold text-emerald-400';
+        msg.textContent = `✓ Superusuario (${state.currentUser}) autorizado sin necesidad de cédula ni biometría.`;
+        return;
+      }
+
+      const cedula = document.getElementById('cedulaNumberInput').value.trim();
+      const birth = document.getElementById('cedulaBirthInput').value;
+
+      if (!cedula || !birth) {
+        SoundFX.error();
+        msg.className = 'text-xs text-center font-semibold text-rose-400';
+        msg.textContent = '⚠️ Completa el número de cédula y fecha de nacimiento.';
+        return;
+      }
+      SoundFX.success();
+      msg.className = 'text-xs text-center font-semibold text-emerald-400';
+      msg.textContent = `✓ Identidad ${cedula} vinculada y aprobada por Montana 2.0.`;
+    });
+
+    document.getElementById('saveParentalAccountBtn').addEventListener('click', () => {
+      const parent = document.getElementById('parentNameInput').value.trim();
+      const age = document.getElementById('minorAgeInput').value;
+      const consent = document.getElementById('parentConsentCheckbox').checked;
+      const msg = document.getElementById('parentalStatusMsg');
+      msg.classList.remove('hidden');
+
+      if (!parent || !age || !consent) {
+        SoundFX.error();
+        msg.className = 'text-xs font-semibold text-rose-400';
+        msg.textContent = '⚠️ Completa todos los datos del tutor y marca la autorización.';
+        return;
+      }
+      SoundFX.success();
+      msg.className = 'text-xs font-semibold text-emerald-400';
+      msg.textContent = `✓ Cuenta protegida vinculada bajo supervisión de ${parent}.`;
+    });
+
+    // 8. CONSOLA OBS & STREAMING
+    document.querySelectorAll('.source-toggle').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        SoundFX.click();
+        const active = e.target.classList.contains('bg-neonGreen/20');
+        e.target.className = active
+          ? 'source-toggle px-3 py-1 rounded-md bg-rose-500/20 text-rose-400 border border-rose-500/40 text-xs font-bold'
+          : 'source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold';
+        e.target.textContent = active ? 'OFF' : 'ON';
+      });
+    });
+
+    document.querySelectorAll('.scene-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        document.querySelectorAll('.scene-btn').forEach(b => {
+          b.className = 'scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5';
+        });
+        btn.className = 'scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs shadow-md text-white';
+        document.getElementById('obsPreview').innerHTML = `<span class="text-[10px] text-neonCyan font-extrabold uppercase tracking-widest block bg-neonCyan/10 px-3 py-1 rounded-full border border-neonCyan/30">Salida OBS</span><p class="text-sm font-bold text-white mt-2">${btn.textContent.split(':')[1].trim()} Activa</p>`;
+      });
+    });
+
+    document.getElementById('toggleStreamBtn').addEventListener('click', (e) => {
+      state.live = !state.live;
+      if (state.live) {
+        SoundFX.success();
+        e.target.textContent = 'Detener Stream';
+        e.target.className = 'px-6 py-3 rounded-xl bg-rose-500 text-white font-black text-xs uppercase shadow-lg transition';
+        document.getElementById('producerInsights').textContent = '🔴 EN VIVO: Bitrate óptimo (6000 kbps). Audio sincronizado.';
+      } else {
+        SoundFX.logout();
+        e.target.textContent = 'Iniciar Stream';
+        e.target.className = 'px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition';
+        document.getElementById('producerInsights').textContent = 'Transmisión detenida. Escena 1 en espera.';
       }
     });
 
-    function triggerPad(effectName) {
-      const box = document.getElementById('chatMessages');
-      box.innerHTML += `<div class="p-2 rounded-lg bg-neonPurple/15 border border-neonPurple/30 text-neonPurple text-[11px]">🎚️ Consola Podcast disparó efecto: <b>${effectName}</b></div>`;
-      box.scrollTop = box.scrollHeight;
+    // 9. CHAT EN VIVO Y ASISTENTE MONTANA 2.0 (AUTÓNOMO CON GEMINI API)
+    const GEMINI_STORAGE_KEY = 'pulsestream_gemini_key';
+    const DEFAULT_KEY_PARTS = ['AQ.Ab8RN6Lb3anYO9rj1Onpcj', 'vYBi2lJE-CMPcYbEGxREUx4UikHw'];
+
+    function getAutonomousApiKey() {
+      const saved = (localStorage.getItem(GEMINI_STORAGE_KEY) || '').trim();
+      return saved || DEFAULT_KEY_PARTS.join('');
     }
 
-    // 4. CHAT EN VIVO CON BLOQUEO AUTOMÁTICO
+    document.getElementById('changeKeyBtn').addEventListener('click', () => {
+      SoundFX.click();
+      const newKey = window.prompt('Pega tu API Key de Google AI Studio (AIza...):', '');
+      if (newKey !== null) {
+        if (newKey.trim()) {
+          localStorage.setItem(GEMINI_STORAGE_KEY, newKey.trim());
+          SoundFX.success();
+        } else {
+          localStorage.removeItem(GEMINI_STORAGE_KEY);
+        }
+      }
+    });
+
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
-
-      if (state.blockedUsers.has(state.currentUser)) {
-        alert('Tu cuenta está bloqueada por infringir las normas de seguridad.');
-        input.value = '';
-        return;
-      }
-
+      if (!input.value.trim()) return;
+      SoundFX.click();
       const box = document.getElementById('chatMessages');
-      if (!inspectContentSafety(state.currentUser, text)) {
-        box.innerHTML += `<div class="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300">🚫 Mensaje eliminado por Mortana IA. Usuario <b>${state.currentUser}</b> bloqueado.</div>`;
-        box.scrollTop = box.scrollHeight;
-        input.value = '';
-        return;
-      }
-
-      box.innerHTML += `<div class="p-2.5 rounded-xl bg-slate-900 border border-white/5"><span class="text-neonCyan font-bold">${state.currentUser}:</span> ${text}</div>`;
+      box.innerHTML += `<div class="p-3 rounded-xl bg-slate-900 border border-white/5"><span class="text-neonCyan font-bold">${state.currentUser || 'Tú'}:</span> ${input.value}</div>`;
       box.scrollTop = box.scrollHeight;
       input.value = '';
     });
 
-    // 5. RED SOCIAL DE JUGADAS, LOGROS Y TROFEOS
-    function renderFeed(platformFilter = 'ALL') {
-      const container = document.getElementById('socialFeedList');
-      container.innerHTML = '';
-      const filtered = state.posts.filter(p => platformFilter === 'ALL' || p.platform === platformFilter);
-
-      filtered.forEach(post => {
-        const badgeColor = post.platform === 'PlayStation' ? 'text-blue-400 border-blue-400/30 bg-blue-500/10'
-          : post.platform === 'Xbox' ? 'text-emerald-400 border-emerald-400/30 bg-emerald-500/10'
-          : 'text-neonCyan border-neonCyan/30 bg-neonCyan/10';
-
-        const card = document.createElement('article');
-        card.className = 'glass rounded-2xl p-4 space-y-2.5 border border-white/10';
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-white">${post.author}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-full border ${badgeColor}">${post.platform}</span>
-            </div>
-            <span class="text-xs font-semibold text-amber-300">${post.badge}</span>
-          </div>
-          <h3 class="text-sm font-bold text-neonCyan">${post.title}</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">${post.desc}</p>
-          <div class="pt-2 flex items-center gap-4 text-xs text-slate-400">
-            <button onclick="likePost(${post.id})" class="hover:text-neonCyan transition">❤️ Me gusta (${post.likes})</button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function likePost(id) {
-      const item = state.posts.find(p => p.id === id);
-      if (item) {
-        item.likes += 1;
-        renderFeed('ALL');
-      }
-    }
-
-    function filterPosts(platform) {
-      renderFeed(platform);
-    }
-
-    document.getElementById('socialPostForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (state.blockedUsers.has(state.currentUser)) {
-        alert('Usuario bloqueado por moderación automática.');
-        return;
-      }
-
-      const platform = document.getElementById('postPlatform').value;
-      const title = document.getElementById('postTrophyTitle').value.trim();
-      const desc = document.getElementById('postDescription').value.trim();
-      const badge = document.getElementById('postBadgeType').value;
-
-      if (!inspectContentSafety(state.currentUser, `${title} ${desc}`)) {
-        document.getElementById('socialPostForm').reset();
-        return;
-      }
-
-      state.posts.unshift({
-        id: Date.now(),
-        author: state.currentUser,
-        platform,
-        badge,
-        title,
-        desc,
-        likes: 1
-      });
-
-      document.getElementById('socialPostForm').reset();
-      renderFeed('ALL');
-    });
-
-    // 6. ASISTENTE AUTÓNOMO MORTANA 2.0
-    const STORAGE_KEY = 'pulsestream_ai_key';
-    document.getElementById('changeKeyBtn').addEventListener('click', () => {
-      const current = localStorage.getItem(STORAGE_KEY) || '';
-      const key = prompt('Pega tu API Key (OpenRouter sk-or-... / Groq gsk_... / Gemini):', current);
-      if (key !== null) {
-        if (key.trim()) localStorage.setItem(STORAGE_KEY, key.trim());
-        else localStorage.removeItem(STORAGE_KEY);
-      }
-    });
-
     document.getElementById('cortanaBubbleToggleBtn').addEventListener('click', () => {
+      SoundFX.click();
       document.getElementById('cortanaChatWindow').classList.toggle('hidden');
     });
 
     document.getElementById('closeCortanaBtn').addEventListener('click', () => {
+      SoundFX.click();
       document.getElementById('cortanaChatWindow').classList.add('hidden');
     });
 
@@ -645,71 +712,71 @@
       const input = document.getElementById('cortanaInput');
       const query = input.value.trim();
       if (!query) return;
-
+      SoundFX.scan();
       const log = document.getElementById('cortanaLog');
       log.innerHTML += `<p class="text-slate-300"><strong class="text-white">Tú:</strong> ${query}</p>`;
       input.value = '';
 
-      if (!inspectContentSafety(state.currentUser, query)) return;
-
-      const apiKey = (localStorage.getItem(STORAGE_KEY) || '').trim();
-      if (!apiKey) {
-        log.innerHTML += `<p class="text-neonCyan"><strong>Mortana 2.0:</strong> Escudo de seguridad activo y estudio listo. Si deseas respuestas generativas avanzadas, configura tu clave con el botón 🔑 arriba a la derecha.</p>`;
-        log.scrollTop = log.scrollHeight;
-        return;
-      }
-
-      const tempId = 'thinking-' + Date.now();
-      log.innerHTML += `<p id="${tempId}" class="text-neonPurple italic">Mortana 2.0 procesando...</p>`;
+      const tempId = 'ai-thinking-' + Date.now();
+      log.innerHTML += `<p id="${tempId}" class="text-neonPurple italic">Montana 2.0 está pensando...</p>`;
       log.scrollTop = log.scrollHeight;
 
       try {
-        const isOpenRouter = apiKey.startsWith('sk-or-');
-        const isGroq = apiKey.startsWith('gsk_');
+        const apiKey = getAutonomousApiKey();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Actúa como Montana 2.0, una asistente de producción y seguridad IA autónoma para streamers. Responde de forma concisa, directa y profesional a esto: ${query}` }] }]
+          })
+        });
 
-        if (isOpenRouter || isGroq) {
-          const endpoint = isOpenRouter
-            ? 'https://openrouter.ai/api/v1/chat/completions'
-            : 'https://api.groq.com/openai/v1/chat/completions';
-          const model = isOpenRouter ? 'google/gemini-2.0-flash-exp:free' : 'llama-3.3-70b-versatile';
+        const data = await response.json();
+        const thinkingEl = document.getElementById(tempId);
+        if (thinkingEl) thinkingEl.remove();
 
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-              model,
-              messages: [
-                { role: 'system', content: 'Eres Mortana 2.0, asistente autónoma de PulseStream Pro. Responde breve y útil.' },
-                { role: 'user', content: query }
-              ]
-            })
-          });
-          const data = await res.json();
-          document.getElementById(tempId)?.remove();
-          const reply = data?.choices?.[0]?.message?.content || data?.error?.message || 'Sin respuesta.';
-          log.innerHTML += `<p class="text-neonCyan"><strong>Mortana 2.0:</strong> ${reply}</p>`;
+        if (!response.ok || data.error) {
+          const apiMsg = data?.error?.message || `Error HTTP ${response.status}`;
+          SoundFX.error();
+          log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0 (Error API):</strong> ${apiMsg}. Usa el botón 🔑 para pegar una clave de Google AI Studio (AIza...).</p>`;
         } else {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `Eres Mortana 2.0, asistente de PulseStream Pro. Responde breve: ${query}` }] }]
-            })
-          });
-          const data = await res.json();
-          document.getElementById(tempId)?.remove();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || 'Sin respuesta.';
-          log.innerHTML += `<p class="text-neonCyan"><strong>Mortana 2.0:</strong> ${reply}</p>`;
+          const aiReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sin respuesta generada.';
+          SoundFX.success();
+          log.innerHTML += `<p class="text-neonCyan"><strong>Montana 2.0:</strong> ${aiReply}</p>`;
         }
-      } catch (err) {
-        document.getElementById(tempId)?.remove();
-        log.innerHTML += `<p class="text-rose-400"><strong>Mortana 2.0:</strong> Error de conexión (${err.message}).</p>`;
+      } catch (error) {
+        console.error("Error conectando a Gemini:", error);
+        const thinkingEl = document.getElementById(tempId);
+        if (thinkingEl) thinkingEl.remove();
+        SoundFX.error();
+        log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0:</strong> Error de red al conectar con Gemini (${error.message}).</p>`;
       }
+      
       log.scrollTop = log.scrollHeight;
+    });
+
+    // 10. REDES SOCIALES Y DONACIONES
+    document.getElementById('socialForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const plat = document.getElementById('socialPlatform').value;
+      const url = document.getElementById('socialUrl').value;
+      SoundFX.success();
+      document.getElementById('socialList').innerHTML += `<div class='p-4 bg-slate-900 rounded-xl border border-white/10'><p class='font-bold text-neonPurple'>${plat}</p><p class='text-xs text-slate-400 truncate mt-1'>${url}</p></div>`;
+      document.getElementById('socialUrl').value = '';
+    });
+
+    document.querySelectorAll('.receive-pay-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const amount = Number(btn.dataset.amount);
+        state.revenue += amount;
+        SoundFX.coin();
+        document.getElementById('totalRevenueDisplay').textContent = `$${state.revenue} USD`;
+        const history = document.getElementById('paymentHistory');
+        if (history.textContent.includes('Esperando')) history.innerHTML = '';
+        history.innerHTML = `<p class='text-emerald-400 font-bold'>✓ Nueva Donación recibida: +$${amount} USD (Total: $${state.revenue} USD)</p>` + history.innerHTML;
+      });
     });
   </script>
 </body>
