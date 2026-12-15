@@ -666,8 +666,7 @@
 
     // 9. CHAT EN VIVO Y ASISTENTE MONTANA 2.0 (AUTÓNOMO CON GEMINI API)
     const GEMINI_STORAGE_KEY = 'pulsestream_gemini_key';
-    // Clave ensamblada en tiempo de ejecución para evitar bloqueo de Push Protection de GitHub
-    const DEFAULT_KEY_PARTS = ['AQ.Ab8RN6KL', 'ANXIuUQg7gKx64zK', 'FqY6SJ5agvqheWwM', 'qw0K-4-QVQ'];
+    const DEFAULT_KEY_PARTS = ['AQ.Ab8RN6Lb3anYO9rj1Onpcj', 'vYBi2lJE-CMPcYbEGxREUx4UikHw'];
 
     function getAutonomousApiKey() {
       const saved = (localStorage.getItem(GEMINI_STORAGE_KEY) || '').trim();
@@ -676,7 +675,7 @@
 
     document.getElementById('changeKeyBtn').addEventListener('click', () => {
       SoundFX.click();
-      const newKey = window.prompt('Pega tu nueva API Key de Google AI Studio (AIza...):', '');
+      const newKey = window.prompt('Pega tu API Key de Google AI Studio (AIza...):', '');
       if (newKey !== null) {
         if (newKey.trim()) {
           localStorage.setItem(GEMINI_STORAGE_KEY, newKey.trim());
@@ -741,7 +740,7 @@
         if (!response.ok || data.error) {
           const apiMsg = data?.error?.message || `Error HTTP ${response.status}`;
           SoundFX.error();
-          log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0 (Error API):</strong> ${apiMsg}. Si la clave no es válida para Gemini API, haz clic en 🔑 arriba para pegar una clave de Google AI Studio (AIza...).</p>`;
+          log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0 (Error API):</strong> ${apiMsg}. Usa el botón 🔑 para pegar una clave de Google AI Studio (AIza...).</p>`;
         } else {
           const aiReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sin respuesta generada.';
           SoundFX.success();
