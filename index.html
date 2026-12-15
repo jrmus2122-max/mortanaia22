@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JR Music | Actividad Stream, Podcast, Trofeos & Mortana IA</title>
+  <title>PulseStream Pro | Plataforma Gamer, Streaming & Mortana IA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -35,16 +35,16 @@
     <div class="glass w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-neonCyan/30 my-8">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h1 class="text-2xl font-extrabold tracking-wider text-white">JR <span class="text-neonCyan">MUSIC</span> <span class="text-sm font-bold text-neonPurple block sm:inline">• ACTIVIDAD STREAM</span></h1>
+          <h1 class="text-2xl font-extrabold tracking-wider text-white">PULSE<span class="text-neonCyan">STREAM</span> PRO</h1>
           <p class="text-xs text-slate-400">Acceso rápido + Protección autónoma Mortana IA</p>
         </div>
-        <span class="px-2.5 py-1 text-xs rounded-full bg-neonPurple/20 text-neonPurple border border-neonPurple/40 font-semibold">STREAM</span>
+        <span class="px-2.5 py-1 text-xs rounded-full bg-neonPurple/20 text-neonPurple border border-neonPurple/40 font-semibold">v2.5</span>
       </div>
 
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Alias o Usuario</label>
-          <input id="usernameInput" type="text" placeholder="Ej: JR_Session_21" required
+          <input id="usernameInput" type="text" placeholder="Ej: NovaGamer_99" required
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white focus:outline-none focus:border-neonCyan" />
         </div>
 
@@ -74,7 +74,7 @@
 
         <button type="submit"
           class="w-full py-3 rounded-xl font-bold text-black bg-gradient-to-r from-neonCyan to-cyan-300 hover:opacity-95 transition shadow-lg shadow-neonCyan/20">
-          Entrar a JR Music Stream
+          Entrar a la Plataforma
         </button>
       </form>
     </div>
@@ -85,7 +85,7 @@
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-3 h-3 rounded-full bg-neonCyan animate-pulse"></div>
-        <span class="font-extrabold text-lg tracking-wide text-white">JR <span class="text-neonCyan">MUSIC</span> <span class="hidden md:inline text-xs font-semibold text-slate-400">/ Actividad Stream</span></span>
+        <span class="font-extrabold text-lg tracking-wide text-white">PULSE<span class="text-neonCyan">STREAM</span></span>
         <span id="shieldStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
           🛡️ Mortana IA: Escudo Activo
         </span>
@@ -94,7 +94,7 @@
       <!-- NAVEGACIÓN DE APARTADOS -->
       <nav class="flex items-center gap-2 bg-slate-900/90 p-1 rounded-xl border border-white/10">
         <button data-tab="streamTab" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-neonCyan text-black transition">
-          🎛️ Actividad Stream
+          🎥 Estudio Streaming
         </button>
         <button data-tab="socialTab" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
           🏆 Jugadas y Trofeos
@@ -130,7 +130,7 @@
       </button>
     </div>
 
-    <!-- APARTADO 1: ACTIVIDAD STREAM JR MUSIC -->
+    <!-- APARTADO 1: ESTUDIO DE STREAMING AMPLIADO -->
     <section id="streamTab" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- COLUMNA IZQUIERDA: ESCENAS + PREVIEW + CÁMARAS -->
       <div class="lg:col-span-8 space-y-4">
@@ -139,7 +139,7 @@
           <div class="px-4 py-2.5 bg-slate-950/80 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-rose-600 text-white">EN VIVO</span>
-              <span id="activeSceneLabel" class="text-xs font-semibold text-neonCyan">Escena: JR Music Live + Cámara</span>
+              <span id="activeSceneLabel" class="text-xs font-semibold text-neonCyan">Escena: Juego Principal + Webcam</span>
             </div>
             <div class="flex items-center gap-2">
               <select id="cameraSourceSelect" class="text-xs bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1 text-slate-200 focus:outline-none">
@@ -157,14 +157,14 @@
           <div class="relative aspect-video bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex items-center justify-center overflow-hidden">
             <video id="streamPreviewVideo" autoplay playsinline muted class="w-full h-full object-cover mirror-camera hidden"></video>
             <div id="streamOverlayInfo" class="text-center p-6 space-y-2">
-              <p id="streamCanvasTitle" class="text-xl font-extrabold text-white">Escena: JR Music Live + Cámara</p>
-              <p id="streamSourceDesc" class="text-xs text-slate-400">JR Music • Actividad Stream • Fuente activa: Webcam USB / Integrada</p>
+              <p id="streamCanvasTitle" class="text-xl font-extrabold text-white">Escena: Juego Principal + Webcam</p>
+              <p id="streamSourceDesc" class="text-xs text-slate-400">Fuente activa: Webcam USB / Integrada • Audio multicanal listo</p>
             </div>
 
-            <!-- ENLACE CÁMARA DE TELÉFONO -->
+            <!-- MODAL QR PARA INTEGRAR TELÉFONO -->
             <div id="phoneCamBridge" class="hidden absolute bottom-3 right-3 glass p-3 rounded-xl border border-neonCyan/40 max-w-xs text-xs space-y-1.5">
               <p class="font-bold text-neonCyan">📱 Enlace Cámara de Teléfono</p>
-              <p class="text-slate-300">Conecta tu móvil en la misma red Wi-Fi usando el código de sala: <span class="font-mono font-bold text-white">JR-CAM-804</span></p>
+              <p class="text-slate-300">Conecta tu móvil en la misma red Wi-Fi usando el código de sala: <span class="font-mono font-bold text-white">PS-CAM-804</span></p>
             </div>
           </div>
         </div>
@@ -174,14 +174,14 @@
           <!-- ESCENAS -->
           <div class="glass rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-white uppercase tracking-wider">🎬 Escenas de Actividad Stream</h2>
+              <h2 class="text-sm font-bold text-white uppercase tracking-wider">🎬 Escenas de Transmisión</h2>
               <button id="addSceneBtn" class="text-xs px-2.5 py-1 rounded-lg bg-neonCyan/20 text-neonCyan hover:bg-neonCyan/30 font-semibold">
                 + Nueva Escena
               </button>
             </div>
             <div id="sceneList" class="grid grid-cols-2 gap-2">
-              <button class="scene-item p-2.5 rounded-xl bg-neonCyan/20 border border-neonCyan text-left text-xs font-semibold text-white" data-scene="JR Music Live + Cámara">
-                🎶 JR Music Live
+              <button class="scene-item p-2.5 rounded-xl bg-neonCyan/20 border border-neonCyan text-left text-xs font-semibold text-white" data-scene="Juego Principal + Webcam">
+                🎮 Juego + Cam
               </button>
               <button class="scene-item p-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-left text-xs font-semibold text-slate-300 hover:border-white/30" data-scene="Mesa Podcast (2 Cámaras)">
                 🎙️ Mesa Podcast
@@ -221,7 +221,7 @@
 
               <div>
                 <div class="flex justify-between mb-1">
-                  <span>🎵 Música / Audio Juego</span>
+                  <span>🎮 Audio Juego / Consola</span>
                   <span id="valGame" class="text-neonCyan font-mono">60%</span>
                 </div>
                 <input type="range" min="0" max="100" value="60" oninput="document.getElementById('valGame').textContent=this.value+'%'" class="w-full accent-neonCyan" />
@@ -230,7 +230,7 @@
               <!-- BOTONERA DE EFECTOS PODCAST -->
               <div class="pt-1 flex flex-wrap gap-1.5">
                 <button type="button" onclick="triggerPad('Aplausos Podcast')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/10 hover:border-neonCyan text-[11px]">👏 Aplausos</button>
-                <button type="button" onclick="triggerPad('Intro JR Music')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/10 hover:border-neonCyan text-[11px]">🎵 Intro</button>
+                <button type="button" onclick="triggerPad('Intro Musical')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/10 hover:border-neonCyan text-[11px]">🎵 Intro</button>
                 <button type="button" onclick="triggerPad('Silenciar Todo')" class="px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-300 text-[11px]">🔇 Mute</button>
               </div>
             </div>
@@ -247,7 +247,7 @@
 
         <div id="chatMessages" class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs">
           <div class="p-3 rounded-xl bg-slate-900/90 border border-white/5">
-            <span class="text-neonCyan font-bold">JR Music:</span> Bienvenidos a la actividad stream. Mortana IA supervisa el chat para mantener una comunidad segura.
+            <span class="text-neonCyan font-bold">Sistema:</span> Bienvenidos al directo. Mortana IA supervisa el chat para mantener una comunidad segura.
           </div>
         </div>
 
@@ -282,7 +282,7 @@
               class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-neonCyan" />
           </div>
 
-          <textarea id="postDescription" rows="2" placeholder="Describe tu partida, sesión o pega el enlace de tu clip..." required
+          <textarea id="postDescription" rows="2" placeholder="Describe tu partida, récord o pega el enlace de tu clip..." required
             class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-neonCyan"></textarea>
 
           <div class="flex items-center justify-between">
@@ -323,7 +323,7 @@
         <button id="closeCortanaBtn" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <div id="cortanaLog" class="p-3.5 h-64 overflow-y-auto space-y-2.5 text-xs">
-        <p class="text-neonCyan"><strong>Mortana 2.0:</strong> Hola. Estoy lista para ayudarte con JR Music Actividad Stream, tus escenas o moderar la seguridad de la comunidad.</p>
+        <p class="text-neonCyan"><strong>Mortana 2.0:</strong> Hola. Estoy lista para ayudarte con la plataforma, tus escenas o moderar la seguridad de la comunidad.</p>
       </div>
       <form id="cortanaForm" class="p-2.5 bg-slate-950/90 border-t border-white/10 flex gap-2">
         <input id="cortanaInput" type="text" placeholder="Pregúntale a Mortana..."
@@ -338,9 +338,9 @@
     </button>
   </div>
 
-  <!-- PIE DE PÁGINA NEUTRO -->
+  <!-- PIE DE PÁGINA NEUTRO (SIN TU USUARIO) -->
   <footer class="border-t border-white/10 py-4 px-4 text-center text-xs text-slate-500">
-    JR Music • Actividad Stream • Comunidad, Audio/Podcast y Protección Autónoma Mortana IA
+    PulseStream Pro © 2026 • Comunidad Gamer, Streaming Multicanal y Protección Autónoma Mortana IA
   </footer>
 
   <script>
@@ -421,11 +421,11 @@
       const rawName = document.getElementById('usernameInput').value.trim();
       const anon = document.getElementById('anonToggle').checked;
       state.isAnonymous = anon;
-      state.currentUser = anon ? `Anon_${Math.floor(1000 + Math.random() * 9000)}` : (rawName || 'JR_Invitado');
+      state.currentUser = anon ? `Anon_${Math.floor(1000 + Math.random() * 9000)}` : (rawName || 'Jugador_X');
 
       document.getElementById('currentUserBadge').textContent = state.isAnonymous
         ? `🕵️ ${state.currentUser}`
-        : `🎧 ${state.currentUser}`;
+        : `🎮 ${state.currentUser}`;
 
       if (verifyStream) {
         verifyStream.getTracks().forEach(t => t.stop());
@@ -434,7 +434,7 @@
       renderFeed('ALL');
     });
 
-    // 2. CAMBIO DE PESTAÑAS (ACTIVIDAD STREAM / RED SOCIAL)
+    // 2. CAMBIO DE PESTAÑAS (STREAMING / RED SOCIAL)
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => {
@@ -450,7 +450,7 @@
       });
     });
 
-    // 3. ACTIVIDAD STREAM: ESCENAS, CÁMARAS Y TELÉFONO
+    // 3. ESTUDIO DE STREAMING: ESCENAS, CÁMARAS Y TELÉFONO
     function bindSceneButtons() {
       document.querySelectorAll('.scene-item').forEach(btn => {
         btn.onclick = () => {
@@ -470,7 +470,7 @@
     bindSceneButtons();
 
     document.getElementById('addSceneBtn').addEventListener('click', () => {
-      const name = prompt('Nombre de la nueva escena (ej: Sesión Musical, Entrevista Podcast, Cámara Móvil 2):');
+      const name = prompt('Nombre de la nueva escena (ej: Entrevista Podcast, Cámara Móvil 2):');
       if (!name || !name.trim()) return;
       const list = document.getElementById('sceneList');
       const btn = document.createElement('button');
@@ -487,9 +487,9 @@
       const phoneBox = document.getElementById('phoneCamBridge');
       phoneBox.classList.toggle('hidden', val !== 'phone');
 
-      if (val === 'webcam') desc.textContent = 'JR Music • Actividad Stream • Fuente activa: Webcam USB / Integrada';
-      if (val === 'phone') desc.textContent = 'JR Music • Actividad Stream • Fuente activa: Cámara de Teléfono por Wi-Fi';
-      if (val === 'capture') desc.textContent = 'JR Music • Actividad Stream • Fuente activa: Capturadora HDMI';
+      if (val === 'webcam') desc.textContent = 'Fuente activa: Webcam USB / Integrada • Audio multicanal listo';
+      if (val === 'phone') desc.textContent = 'Fuente activa: Cámara de Teléfono vinculada por Wi-Fi';
+      if (val === 'capture') desc.textContent = 'Fuente activa: Capturadora HDMI (PlayStation / Xbox)';
     });
 
     let liveCamStream = null;
@@ -622,7 +622,7 @@
     });
 
     // 6. ASISTENTE AUTÓNOMO MORTANA 2.0
-    const STORAGE_KEY = 'jrmusic_stream_ai_key';
+    const STORAGE_KEY = 'pulsestream_ai_key';
     document.getElementById('changeKeyBtn').addEventListener('click', () => {
       const current = localStorage.getItem(STORAGE_KEY) || '';
       const key = prompt('Pega tu API Key (OpenRouter sk-or-... / Groq gsk_... / Gemini):', current);
@@ -654,7 +654,7 @@
 
       const apiKey = (localStorage.getItem(STORAGE_KEY) || '').trim();
       if (!apiKey) {
-        log.innerHTML += `<p class="text-neonCyan"><strong>Mortana 2.0:</strong> Escudo de seguridad activo y JR Music Actividad Stream listo. Si deseas respuestas generativas avanzadas, configura tu clave con el botón 🔑 arriba a la derecha.</p>`;
+        log.innerHTML += `<p class="text-neonCyan"><strong>Mortana 2.0:</strong> Escudo de seguridad activo y estudio listo. Si deseas respuestas generativas avanzadas, configura tu clave con el botón 🔑 arriba a la derecha.</p>`;
         log.scrollTop = log.scrollHeight;
         return;
       }
@@ -682,7 +682,7 @@
             body: JSON.stringify({
               model,
               messages: [
-                { role: 'system', content: 'Eres Mortana 2.0, asistente autónoma de JR Music Actividad Stream. Responde breve y útil.' },
+                { role: 'system', content: 'Eres Mortana 2.0, asistente autónoma de PulseStream Pro. Responde breve y útil.' },
                 { role: 'user', content: query }
               ]
             })
@@ -697,7 +697,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `Eres Mortana 2.0, asistente de JR Music Actividad Stream. Responde breve: ${query}` }] }]
+              contents: [{ parts: [{ text: `Eres Mortana 2.0, asistente de PulseStream Pro. Responde breve: ${query}` }] }]
             })
           });
           const data = await res.json();
