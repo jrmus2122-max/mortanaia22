@@ -580,7 +580,7 @@
         return;
       }
       SoundFX.success();
-      msg.className = 'text-xs font-semibold text-emerald-400';
+      msg.className = 'text-xs text-semibold text-emerald-400';
       msg.textContent = `✓ Cuenta protegida vinculada bajo supervisión de ${parent}.`;
     });
 
@@ -622,7 +622,7 @@
       }
     });
 
-    // 9. CHAT EN VIVO Y ASISTENTE MONTANA 2.0
+    // 9. CHAT EN VIVO Y ASISTENTE MONTANA 2.0 (INTEGRADO CON GEMINI API)
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
@@ -644,7 +644,7 @@
       document.getElementById('cortanaChatWindow').classList.add('hidden');
     });
 
-    document.getElementById('cortanaForm').addEventListener('submit', (e) => {
+    document.getElementById('cortanaForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = document.getElementById('cortanaInput');
       const query = input.value.trim();
@@ -652,24 +652,41 @@
       SoundFX.scan();
       const log = document.getElementById('cortanaLog');
       log.innerHTML += `<p class="text-slate-300"><strong class="text-white">Tú:</strong> ${query}</p>`;
-
-      let reply = 'Procesando solicitud en consola de producción.';
-      const q = query.toLowerCase();
-      if (q.includes('stream') || q.includes('obs')) {
-        reply = 'Todos los canales de OBS están calibrados y listos para emitir.';
-      } else if (q.includes('seguridad') || q.includes('clave') || q.includes('hola')) {
-        reply = state.currentUser
-          ? `Hola ${state.currentUser}, tu sesión está protegida con doble autenticación IA.`
-          : 'Por seguridad, inicia sesión con tu Tag y Clave para habilitar comandos avanzados.';
-      } else if (q.includes('sonido') || q.includes('audio')) {
-        reply = `Motor de audio sintetizado: ${SoundFX.enabled ? 'Activo' : 'Silenciado'}.`;
-      }
-
-      setTimeout(() => {
-        log.innerHTML += `<p class="text-neonCyan"><strong>Montana 2.0:</strong> ${reply}</p>`;
-        log.scrollTop = log.scrollHeight;
-      }, 280);
       input.value = '';
+
+      // Mostrar indicador de IA pensando
+      const tempId = 'ai-thinking-' + Date.now();
+      log.innerHTML += `<p id="${tempId}" class="text-neonPurple italic">Montana 2.0 está pensando...</p>`;
+      log.scrollTop = log.scrollHeight;
+
+      try {
+        const apiKey = 'AQ.Ab8RN6KLANXIuUQg7gKx64zKFqY6SJ5agvqheWwMqw0K-4-QVQ';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Actúa como Montana 2.0, una asistente de producción y seguridad IA para streamers. Responde de forma concisa y profesional a esto: ${query}` }] }]
+          })
+        });
+
+        const data = await response.json();
+        const aiReply = data.candidates[0].content.parts[0].text;
+
+        // Eliminar el mensaje de "pensando" y poner la respuesta
+        const thinkingEl = document.getElementById(tempId);
+        if (thinkingEl) thinkingEl.remove();
+
+        log.innerHTML += `<p class="text-neonCyan"><strong>Montana 2.0:</strong> ${aiReply}</p>`;
+      } catch (error) {
+        console.error("Error conectando a Gemini:", error);
+        const thinkingEl = document.getElementById(tempId);
+        if (thinkingEl) thinkingEl.remove();
+        log.innerHTML += `<p class="text-rose-400"><strong>Montana 2.0:</strong> Hubo un error al procesar la respuesta.</p>`;
+      }
+      
+      log.scrollTop = log.scrollHeight;
     });
 
     // 10. REDES SOCIALES Y DONACIONES
@@ -695,4 +712,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
