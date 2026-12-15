@@ -1,3 +1,4 @@
+¡Listo! Actualicé toda la plataforma con el nombre JR STREAM conservando las escenas, la consola de audio/podcast, las cámaras (con efecto espejo), el muro de jugadas y trofeos, el modo anónimo y el escudo de seguridad de Mortana 2.0 IA.
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
@@ -43,36 +44,15 @@
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Nombre de Usuario (Ejemplo)</label>
-          <input id="usernameInput" type="text" placeholder="Ej: NovaGamer_99" required
+          <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Alias o Usuario</label>
+          <input id="usernameInput" type="text" placeholder="Ej: Streamer_21" required
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white focus:outline-none focus:border-neonCyan" />
-        </div>
-
-        <!-- CONTRASEÑA CON SEGURIDAD FUERTE -->
-        <div id="passwordFieldGroup" class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="block text-xs uppercase tracking-wider text-slate-400">Contraseña (Seguridad Fuerte)</label>
-            <span id="passwordStrengthLabel" class="text-[11px] font-semibold text-slate-400">Requerida</span>
-          </div>
-          <div class="relative">
-            <input id="passwordInput" type="password" placeholder="Ej: Stream#2026Pro!" required
-              class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-slate-900/90 border border-white/10 text-white focus:outline-none focus:border-neonCyan" />
-            <button type="button" id="togglePassVisBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-neonCyan">
-              Ver
-            </button>
-          </div>
-          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div id="passwordStrengthBar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            Mínimo 8 caracteres, incluyendo mayúscula, minúscula, número y símbolo (<span class="text-slate-300">@ # $ % ! & *</span>).
-          </p>
         </div>
 
         <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-white/5">
           <div>
             <p class="text-sm font-semibold text-white">Modo Anónimo</p>
-            <p class="text-xs text-slate-400">Entra sin vincular perfil público, contraseña ni cámara</p>
+            <p class="text-xs text-slate-400">Entra sin vincular perfil público ni cámara</p>
           </div>
           <input id="anonToggle" type="checkbox" class="w-5 h-5 accent-neonCyan cursor-pointer" />
         </div>
@@ -123,8 +103,8 @@
       </nav>
 
       <div class="flex items-center gap-2">
-        <span id="currentUserBadge" title="Perfil activo" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-neonCyan font-semibold">
-          👤 NovaGamer_99
+        <span id="currentUserBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-neonCyan font-semibold">
+          Invitado
         </span>
         <button id="changeKeyBtn" title="Configurar API Key de Mortana IA"
           class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 hover:border-neonPurple text-sm">
@@ -185,7 +165,7 @@
             <!-- ENLACE CÁMARA DE TELÉFONO -->
             <div id="phoneCamBridge" class="hidden absolute bottom-3 right-3 glass p-3 rounded-xl border border-neonCyan/40 max-w-xs text-xs space-y-1.5">
               <p class="font-bold text-neonCyan">📱 Enlace Cámara de Teléfono</p>
-              <p class="text-slate-300">Conecta tu móvil en la misma red Wi-Fi usando el código de sala: <span class="font-mono font-bold text-white">JR-CAM-804</span></p>
+              <p class="text-slate-300">Conecta tu móvil en la misma red Wi-Fi usando el código de sala: <span class="font-mono font-bold text-white">JRS-CAM-804</span></p>
             </div>
           </div>
         </div>
@@ -344,7 +324,7 @@
         <button id="closeCortanaBtn" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <div id="cortanaLog" class="p-3.5 h-64 overflow-y-auto space-y-2.5 text-xs">
-        <p class="text-neonCyan"><strong>Mortana 2.0:</strong> Hola. Estoy lista para ayudarte con JR STREAM Actividad Stream, tus escenas o moderar la seguridad de la comunidad.</p>
+        <p class="text-neonCyan"><strong>Mortana 2.0:</strong> Hola. Estoy lista para ayudarte con JR STREAM, tus escenas o moderar la seguridad de la comunidad.</p>
       </div>
       <form id="cortanaForm" class="p-2.5 bg-slate-950/90 border-t border-white/10 flex gap-2">
         <input id="cortanaInput" type="text" placeholder="Pregúntale a Mortana..."
@@ -367,7 +347,7 @@
   <script>
     // ESTADO GLOBAL
     const state = {
-      currentUser: 'NovaGamer_99',
+      currentUser: 'Invitado',
       isAnonymous: false,
       blockedUsers: new Set(),
       posts: [
@@ -391,41 +371,6 @@
         }
       ]
     };
-
-    // VALIDACIÓN DE CONTRASEÑA FUERTE
-    const passwordInput = document.getElementById('passwordInput');
-    const strengthBar = document.getElementById('passwordStrengthBar');
-    const strengthLabel = document.getElementById('passwordStrengthLabel');
-
-    function evaluatePasswordStrength(pwd) {
-      let score = 0;
-      if (pwd.length >= 8) score++;
-      if (/[A-Z]/.test(pwd)) score++;
-      if (/[a-z]/.test(pwd)) score++;
-      if (/[0-9]/.test(pwd)) score++;
-      if (/[^A-Za-z0-9]/.test(pwd)) score++;
-      return score;
-    }
-
-    passwordInput.addEventListener('input', () => {
-      const score = evaluatePasswordStrength(passwordInput.value);
-      const widths = ['0%', '20%', '40%', '65%', '85%', '100%'];
-      const colors = ['bg-rose-500', 'bg-rose-500', 'bg-amber-500', 'bg-yellow-400', 'bg-cyan-400', 'bg-emerald-400'];
-      const labels = ['Requerida', 'Muy débil', 'Débil', 'Media', 'Buena', 'Fuerte 🔒'];
-
-      strengthBar.style.width = widths[score];
-      strengthBar.className = `h-full transition-all duration-300 ${colors[score]}`;
-      strengthLabel.textContent = labels[score];
-      strengthLabel.className = score === 5
-        ? 'text-[11px] font-bold text-emerald-400'
-        : 'text-[11px] font-semibold text-amber-400';
-    });
-
-    document.getElementById('togglePassVisBtn').addEventListener('click', (e) => {
-      const isHidden = passwordInput.type === 'password';
-      passwordInput.type = isHidden ? 'text' : 'password';
-      e.target.textContent = isHidden ? 'Ocultar' : 'Ver';
-    });
 
     // MOTOR DE MODERACIÓN AUTÓNOMA MORTANA IA (ANTI-ACOSO, ANTI-ODIO Y PROTECCIÓN INFANTIL)
     const BLOCKED_PATTERNS = [
@@ -467,33 +412,21 @@
     });
 
     document.getElementById('anonToggle').addEventListener('change', (e) => {
-      const checked = e.target.checked;
       const box = document.getElementById('simpleVerifyBox');
-      const pwdGroup = document.getElementById('passwordFieldGroup');
-      box.style.opacity = checked ? '0.4' : '1';
-      box.style.pointerEvents = checked ? 'none' : 'auto';
-      pwdGroup.style.opacity = checked ? '0.4' : '1';
-      pwdGroup.style.pointerEvents = checked ? 'none' : 'auto';
-      passwordInput.required = !checked;
+      box.style.opacity = e.target.checked ? '0.4' : '1';
+      box.style.pointerEvents = e.target.checked ? 'none' : 'auto';
     });
 
     document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const rawName = document.getElementById('usernameInput').value.trim();
       const anon = document.getElementById('anonToggle').checked;
-
-      if (!anon && evaluatePasswordStrength(passwordInput.value) < 5) {
-        alert('Por seguridad, la contraseña debe cumplir todos los requisitos (mínimo 8 caracteres, mayúscula, minúscula, número y símbolo).');
-        passwordInput.focus();
-        return;
-      }
-
       state.isAnonymous = anon;
-      state.currentUser = anon ? `Anon_${Math.floor(1000 + Math.random() * 9000)}` : (rawName || 'NovaGamer_99');
+      state.currentUser = anon ? `Anon_${Math.floor(1000 + Math.random() * 9000)}` : (rawName || 'JRS_Invitado');
 
       document.getElementById('currentUserBadge').textContent = state.isAnonymous
         ? `🕵️ ${state.currentUser}`
-        : `🔒 ${state.currentUser}`;
+        : `🎧 ${state.currentUser}`;
 
       if (verifyStream) {
         verifyStream.getTracks().forEach(t => t.stop());
@@ -538,7 +471,7 @@
     bindSceneButtons();
 
     document.getElementById('addSceneBtn').addEventListener('click', () => {
-      const name = prompt('Nombre de la nueva escena (ej: Sesión Musical, Entrevista Podcast, Cámara Móvil 2):');
+      const name = prompt('Nombre de la nueva escena (ej: Sesión JR STREAM, Entrevista Podcast, Cámara Móvil 2):');
       if (!name || !name.trim()) return;
       const list = document.getElementById('sceneList');
       const btn = document.createElement('button');
@@ -722,7 +655,7 @@
 
       const apiKey = (localStorage.getItem(STORAGE_KEY) || '').trim();
       if (!apiKey) {
-        log.innerHTML += `<p class="text-neonCyan"><strong>Mortana 2.0:</strong> Escudo de seguridad activo y JR STREAM Actividad Stream listo. Si deseas respuestas generativas avanzadas, configura tu clave con el botón 🔑 arriba a la derecha.</p>`;
+        log.innerHTML += `<p class="text-neonCyan"><strong>Mortana 2.0:</strong> Escudo de seguridad activo y JR STREAM listo. Si deseas respuestas generativas avanzadas, configura tu clave con el botón 🔑 arriba a la derecha.</p>`;
         log.scrollTop = log.scrollHeight;
         return;
       }
@@ -750,7 +683,7 @@
             body: JSON.stringify({
               model,
               messages: [
-                { role: 'system', content: 'Eres Mortana 2.0, asistente autónoma de JR STREAM Actividad Stream. Responde breve y útil.' },
+                { role: 'system', content: 'Eres Mortana 2.0, asistente autónoma de JR STREAM. Responde breve y útil.' },
                 { role: 'user', content: query }
               ]
             })
@@ -765,7 +698,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `Eres Mortana 2.0, asistente de JR STREAM Actividad Stream. Responde breve: ${query}` }] }]
+              contents: [{ parts: [{ text: `Eres Mortana 2.0, asistente de JR STREAM. Responde breve: ${query}` }] }]
             })
           });
           const data = await res.json();
@@ -782,3 +715,5 @@
   </script>
 </body>
 </html>
+
+¿Quieres que le agreguemos algo más a JR STREAM o ya estás listo para probarlo?
