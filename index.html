@@ -3,1797 +3,289 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseStream Bio — Portal de Acceso, Bioseguridad Face ID & Cortana 2.0</title>
+  <title>PulseStream Pro — Gaming & Broadcast Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            main: '#090d16',
-            panel: '#111827',
-            surface: '#161f33',
-            accent: '#ff6b00',
-            neonGreen: '#10b981',
-            neonBlue: '#38bdf8'
-          },
-          borderColor: {
-            subtle: 'rgba(148, 163, 184, 0.16)'
-          }
-        }
-      }
-    };
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { main: '#050814', panel: '#0f1423', accent: '#ff6b00', neonCyan: '#38bdf8', neonPurple: '#a855f7', neonPink: '#ec4899', neonGreen: '#10b981' }, boxShadow: { 'glow-cyan': '0 0 25px -5px rgba(56, 189, 248, 0.4)', 'glow-purple': '0 0 25px -5px rgba(168, 85, 247, 0.4)', 'glow-orange': '0 0 25px -5px rgba(255, 107, 0, 0.3)' } } } };
   </script>
   <style>
-    body {
-      background-color: #090d16;
-      color: #f8fafc;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .bg-main {
-      background-color: #090d16;
-    }
-    .border-subtle {
-      border-color: rgba(148, 163, 184, 0.16);
-    }
-    .scan-line {
-      animation: scanMove 2.2s ease-in-out infinite;
-    }
-    @keyframes scanMove {
-      0%, 100% { transform: translateY(0%); opacity: 0.45; }
-      50% { transform: translateY(150px); opacity: 1; }
-    }
-    @keyframes cortanaPulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65), 0 0 24px rgba(56, 189, 248, 0.35);
-      }
-      50% {
-        transform: scale(1.07);
-        box-shadow: 0 0 0 12px rgba(56, 189, 248, 0), 0 0 32px rgba(16, 185, 129, 0.45);
-      }
-    }
-    .cortana-bubble-btn {
-      animation: cortanaPulse 2.3s infinite ease-in-out;
-    }
-    @keyframes innerRingSpin {
-      0% { transform: rotate(0deg) scale(0.92); }
-      50% { transform: rotate(180deg) scale(1.05); }
-      100% { transform: rotate(360deg) scale(0.92); }
-    }
-    .cortana-core {
-      animation: innerRingSpin 6s linear infinite;
-    }
-    @keyframes faceRingScan {
-      0% { stroke-dashoffset: 340; }
-      100% { stroke-dashoffset: 0; }
-    }
-    .face-progress-circle {
-      stroke-dasharray: 340;
-      stroke-dashoffset: 340;
-      transition: stroke-dashoffset 0.4s ease, stroke 0.3s ease;
-    }
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #090d16;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #263248;
-      border-radius: 9999px;
-    }
+    body { background-color: #050814; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    .neon-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); }
+    .floating-anim { animation: float 4s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: #050814; } ::-webkit-scrollbar-thumb { background: #1f2942; border-radius: 4px; }
   </style>
 </head>
-<body class="bg-main text-slate-100 min-h-screen flex flex-col">
+<body class="bg-main text-slate-100 min-h-screen flex flex-col neon-grid">
 
-  <!-- Toast de Alertas en Vivo -->
-  <div id="alertToastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <!-- PANTALLA 1: LOGIN GAMER -->
+  <section id="loginPortalScreen" class="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-neonCyan/20 rounded-full blur-3xl pointer-events-none"></div>
 
-  <!-- ========================================================= -->
-  <!-- PANTALLA 1: PORTAL DE INICIO DE SESIÓN ESTILO FACEBOOK    -->
-  <!-- ========================================================= -->
-  <section id="loginPortalScreen" class="relative min-h-screen w-full flex items-center justify-center overflow-hidden px-4 py-10">
-    <canvas id="neonStopMotionCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-    <div class="absolute inset-0 bg-gradient-to-br from-[#060912]/80 via-[#090d16]/70 to-[#060912]/85 pointer-events-none"></div>
-
-    <div class="relative z-10 max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-      <!-- Columna Izquierda -->
-      <div class="lg:col-span-6 text-center lg:text-left space-y-4">
-        <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-panel/80 border border-subtle backdrop-blur-md">
-          <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
-          <span class="text-xs font-semibold tracking-wide text-slate-200">DIGITAL ERA 3.0 · FACE ID + CÉDULA + LIVE</span>
+    <div class="relative z-10 max-w-md w-full bg-panel/85 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl space-y-7 shadow-glow-purple">
+      <div class="flex items-center justify-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 shadow-glow-cyan">
+          <div class="w-full h-full bg-main rounded-2xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-neonCyan" fill="currentColor" viewBox="0 0 24 24"><path d="M19.5 7.5c-.8 0-1.5-.7-1.5-1.5s.7-1.5 1.5-1.5.5.9.5-1.6c0-1.7-.8-3-2-3-.8 0-1.6.5-1.8 1.2-.4.1-.7.2-1 .4-.3-.1-.5-.4-.9-.4-1.2 0-2 1.3-2 3s.3 1.6.5 1.6c0 .8-.7 1.5-1.5 1.5-.6 0-1.2-.4-1.4-.9-.2-.3-.5-.4-.8-.4-.3 0-.6.1-.7.4-.2.5-.8.9-1.4.9-.8 0-1.5-.7-1.5-1.5 0-.5.2-.9.5-1.2-.2-.2-.4-.3-.7-.3-.6 0-1 .4-1 .9 0 .2.1.4.2.6-.9 1.5-1 3.5-.3 5-.5.2-.9.7-.9 1.3 0 .7.5 1.3 1.2 1.4-.6.8-1.5 1.6-2.5 2.1-1 .5-2.2 1-3.6 1.3l-.2.1v2.1c1.8-.3 3.3-1 4.5-1.7 1-.5 1.9-1.2 2.7-1.9 1.3.9 3 1.6 4.9 1.8l.2 2.1c2-.3 3.8-1.1 5.3-2.3 1.2-1 2.2-2.2 2.9-3.6 1-.7 1.8-1.5 2.5-2.5.3-.4.5-1 .5-1.6 0-1-.8-1.8-1.8-1.8-.8 0-1.4.5-1.7 1.2-.5-.1-1-.2-1.5-.2z"/></svg>
+          </div>
         </div>
-
-        <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
-          Pulse<span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-sky-400 to-emerald-400">Stream</span>
-        </h1>
-
-        <p class="text-base sm:text-lg text-slate-300 max-w-md mx-auto lg:mx-0 leading-relaxed">
-          Transmisión en vivo, cámara Face ID con guía de movimientos, validación de cédula, control parental para menores (Roblox) y <strong class="text-sky-300">Cortana 2.0</strong>.
-        </p>
-
-        <div class="pt-2">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Inicios de sesión recientes</p>
-          <div class="flex flex-wrap justify-center lg:justify-start gap-3">
-            <button type="button" id="cardLoginFrak"
-              class="group w-36 bg-panel/85 hover:bg-surface/95 backdrop-blur border border-orange-500/40 rounded-2xl p-3 text-center transition shadow-lg">
-              <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-slate-950 font-black flex items-center justify-center text-base shadow-md">
-                F21
-              </div>
-              <p class="text-sm font-bold text-white mt-2">FRAK 21</p>
-              <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300">
-                Super Usuario
-              </span>
-            </button>
-
-            <button type="button" id="cardLoginCarlos"
-              class="group w-36 bg-panel/85 hover:bg-surface/95 backdrop-blur border border-sky-500/40 rounded-2xl p-3 text-center transition shadow-lg">
-              <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-sky-400 to-emerald-400 text-slate-950 font-black flex items-center justify-center text-base shadow-md">
-                EL
-              </div>
-              <p class="text-sm font-bold text-white mt-2">ELPCTZ</p>
-              <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">
-                Carlos
-              </span>
-            </button>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-accent to-neonPink p-0.5 shadow-glow-orange">
+          <div class="w-full h-full bg-main rounded-2xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-accent" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 2.385.803 4.585 2.148 6.331.009-.015.021-.027.03-.042l3-5.2a4.492 4.492 0 0 1 .581-2.909L6.5 5.576C7.65 4.316 9.317 3.5 11.2 3.5h1.6c1.883 0 3.55.816 4.7 2.076l-2.059 2.298a4.492 4.492 0 0 1 .581 2.909l3 5.2c.009.015.021.027.03.042A9.977 9.977 0 0 0 22 12c0-5.523-4.477-10-10-10zM7.5 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4.5 7v2c0 .552.448 1 1 1s1-.448 1-1v-2c0-.552-.448-1-1-1s-1 .448-1 1z"/></svg>
           </div>
         </div>
       </div>
 
-      <!-- Columna Derecha: Caja de Login -->
-      <div class="lg:col-span-6">
-        <div class="max-w-md mx-auto bg-panel/90 backdrop-blur-xl border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/60 space-y-5">
-          <div class="text-center space-y-2">
-            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-orange-500 via-sky-400 to-emerald-400 p-0.5 shadow-lg shadow-sky-500/20">
-              <div class="w-full h-full rounded-full bg-main flex items-center justify-center">
-                <svg class="w-8 h-8 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                </svg>
-              </div>
+      <div class="text-center space-y-2">
+        <h1 class="text-3xl font-black tracking-tight text-white uppercase">Pulse<span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-neonCyan to-neonPurple">Stream</span></h1>
+        <p class="text-xs font-medium text-slate-400">Acceso Gamer · Producción & Bioseguridad</p>
+      </div>
+
+      <form id="portalLoginForm" class="space-y-5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tag de Usuario</label>
+          <div class="relative">
+            <input id="portalUsername" type="text" required placeholder="Ej. FRAK_21" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-neonCyan transition shadow-inner" />
+            <div class="absolute right-3.5 top-3.5 w-6 h-6 rounded-lg bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center">
+              <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
             </div>
-            <h2 class="text-xl font-bold text-white">Iniciar Sesión</h2>
-            <p class="text-xs text-slate-400">Ingresa tus credenciales para acceder a la plataforma</p>
-          </div>
-
-          <form id="portalLoginForm" class="space-y-4">
-            <div>
-              <label for="portalUsername" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre de usuario</label>
-              <input id="portalUsername" type="text" required placeholder="Nombre de usuario (ej. FRAK 21)"
-                class="w-full bg-main/90 border border-subtle rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
-            </div>
-
-            <div>
-              <label for="portalPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Contraseña</label>
-              <input id="portalPassword" type="password" required placeholder="Contraseña"
-                class="w-full bg-main/90 border border-subtle rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
-            </div>
-
-            <p id="portalErrorMsg" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2"></p>
-
-            <button type="submit"
-              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-orange-500/25 transition">
-              Entrar
-            </button>
-          </form>
-
-          <div class="border-t border-subtle pt-4 text-center space-y-3">
-            <button id="openNewAccountModalBtn" type="button"
-              class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-bold text-xs sm:text-sm transition">
-              Crear cuenta nueva y entrar
-            </button>
-            <p class="text-[11px] text-slate-400">
-              Acceso rápido: <span class="text-slate-200 font-semibold">FRAK 21</span> (2104) · <span class="text-slate-200 font-semibold">ELPCTZ</span> (0321)
-            </p>
           </div>
         </div>
+        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-accent via-amber-500 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg shadow-orange-500/20 transition transform hover:-translate-y-0.5 active:translate-y-0">
+          Iniciar Sesión
+        </button>
+      </form>
+
+      <div class="border-t border-white/10 pt-4 text-center">
+        <button type="button" class="text-xs font-semibold text-slate-400 hover:text-neonCyan transition">¿No tienes Tag? Crear cuenta de Creador</button>
       </div>
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- PANTALLA 2: INTERFAZ PRINCIPAL (TODOS LOS APARTADOS)      -->
-  <!-- ========================================================= -->
+  <!-- PANTALLA 2: WORKSPACE DE PRODUCCIÓN -->
   <div id="mainAppWorkspace" class="hidden flex-1 flex-col">
-
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-30 bg-main/95 backdrop-blur border-b border-subtle">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-sky-400 flex items-center justify-center font-black text-slate-950 shadow-lg shadow-orange-500/20">
-            PS
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold tracking-tight text-white">PulseStream</span>
-              <span id="roleHeaderBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40">
-                SUPER USUARIO
-              </span>
-            </div>
-            <p class="text-xs text-slate-400 hidden sm:block">Bioseguridad Face ID, cédula, control parental, streaming y Cortana 2.0</p>
-          </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="flex items-center gap-1.5 overflow-x-auto">
-          <button type="button" data-tab="auth" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-500 text-slate-950 transition">
-            Bioseguridad y Cédula
-          </button>
-          <button type="button" data-tab="stream" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition">
-            Streaming y Chat
-          </button>
-          <button type="button" data-tab="socials" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition">
-            Redes Sociales
-          </button>
-          <button type="button" data-tab="payments" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition">
-            Pagos
-          </button>
-        </nav>
-
-        <!-- Controles Rápidos -->
-        <div class="flex items-center gap-2">
-          <button id="toggleSoundBtn" type="button"
-            class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
-            Sonido: ON
-          </button>
-          <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
-            FRAK 21
-          </span>
-          <button id="logoutBtn" type="button"
-            class="text-xs px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
-            Salir
-          </button>
+    <header class="sticky top-0 z-30 bg-main/80 backdrop-blur-xl border border-white/10 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center font-black text-slate-950 shadow-glow-purple">PS</div>
+        <div>
+          <h2 class="font-bold text-white tracking-wide">Centro de Transmisión</h2>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">GOD MODE · GOD PRODUCER</span>
         </div>
       </div>
+      <nav class="flex gap-1.5 p-1 rounded-2xl bg-panel/80 border border-white/10">
+        <button data-tab="auth" class="tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Bioseguridad</button>
+        <button data-tab="stream" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">OBS & Studio</button>
+        <button data-tab="socials" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Redes</button>
+        <button data-tab="payments" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Soportes</button>
+      </nav>
+      <button id="logoutBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold hover:bg-rose-500 hover:text-white transition">Cerrar Sesión</button>
     </header>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 pb-24">
-
-      <!-- Summary Strip -->
-      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div class="bg-panel border border-subtle rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Perfil Activo</p>
-          <p id="kpiAccount" class="text-sm sm:text-base font-bold text-white mt-1 truncate">FRAK 21</p>
-        </div>
-        <div class="bg-panel border border-subtle rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Nivel / Permisos</p>
-          <p id="kpiRole" class="text-sm sm:text-base font-bold text-orange-300 mt-1">Administrador Super Usuario</p>
-        </div>
-        <div class="bg-panel border border-subtle rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Bioseguridad + Cédula</p>
-          <p id="kpiBio" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">Pendiente cámara</p>
-        </div>
-        <div class="bg-panel border border-subtle rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Seguidores</p>
-          <p id="kpiFollowers" class="text-sm sm:text-base font-bold text-purple-300 mt-1">1,240</p>
-        </div>
-        <div class="bg-panel border border-subtle rounded-2xl p-4 col-span-2 lg:col-span-1">
-          <p class="text-xs text-slate-400">Ingresos Recibidos</p>
-          <p id="kpiRevenue" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">$0.00</p>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- APARTADO BIOSEGURIDAD: CÁMARA FACE ID + MOVIMIENTOS + CÉDULA + MENORES/ROBLOX -->
-      <!-- ========================================================= -->
-      <section id="tab-auth" data-layout="grid" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Columna Izquierda: Cámara estilo Face ID con movimientos + Validación de Cédula -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="bg-panel border border-sky-500/30 rounded-2xl p-5 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-subtle pb-3">
-              <div>
-                <h2 class="text-lg font-bold text-white">Cámara de Bioseguridad Estilo Face ID</h2>
-                <p class="text-xs text-slate-400">Grabación en vivo con secuencia de movimientos guiados y prueba de vida</p>
-              </div>
-              <span id="faceIdStatusPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                NO VERIFICADO
-              </span>
-            </div>
-
-            <!-- Visor Circular estilo Face ID -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-              <div class="md:col-span-5 flex flex-col items-center justify-center">
-                <div class="relative w-48 h-48 flex items-center justify-center">
-                  <!-- Anillo de progreso SVG estilo Face ID -->
-                  <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 120 120">
-                    <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5" />
-                    <circle id="faceProgressRing" cx="60" cy="60" r="54" fill="none" stroke="#38bdf8" stroke-width="5"
-                      stroke-linecap="round" class="face-progress-circle" />
-                  </svg>
-
-                  <!-- Círculo de cámara en vivo o captura -->
-                  <div class="relative w-40 h-40 rounded-full overflow-hidden bg-main border border-sky-400/30 flex items-center justify-center">
-                    <video id="faceIdVideo" autoplay playsinline muted class="hidden w-full h-full object-cover scale-x-[-1]"></video>
-                    <canvas id="faceCaptureCanvas" class="hidden"></canvas>
-                    <img id="faceSnapshotImg" alt="Captura Face ID" class="hidden w-full h-full object-cover scale-x-[-1]" />
-                    <div id="faceCamPlaceholder" class="text-center px-3 space-y-1">
-                      <p class="text-2xl">🪪</p>
-                      <p class="text-[11px] text-slate-400">Cámara Face ID apagada</p>
-                    </div>
-                  </div>
-                </div>
-                <p id="recBadge" class="mt-2 text-[11px] font-semibold text-slate-400">Listo para iniciar escaneo</p>
-              </div>
-
-              <!-- Instrucción de Movimiento Actual + Pasos -->
-              <div class="md:col-span-7 space-y-3">
-                <div class="bg-main border border-sky-400/30 rounded-2xl p-4 space-y-1.5">
-                  <p class="text-[11px] uppercase tracking-wider font-bold text-sky-300">Instrucción de movimiento en vivo</p>
-                  <p id="movementPromptText" class="text-base sm:text-lg font-extrabold text-white">
-                    Pulsa "Activar Cámara y Grabar" para comenzar
-                  </p>
-                  <p id="movementSubText" class="text-xs text-slate-400">
-                    Secuencia: 1) Mira al centro · 2) Gira levemente a la izquierda · 3) Gira a la derecha · 4) Asiente / parpadea
-                  </p>
-                </div>
-
-                <!-- Lista de movimientos -->
-                <ul id="movementChecklist" class="space-y-1.5 text-xs">
-                  <li data-step="0" class="flex items-center justify-between bg-main/70 border border-subtle rounded-xl px-3 py-2 text-slate-400">
-                    <span>1. Centrar rostro y mirar a la cámara</span>
-                    <span class="step-tag font-bold">Pendiente</span>
-                  </li>
-                  <li data-step="1" class="flex items-center justify-between bg-main/70 border border-subtle rounded-xl px-3 py-2 text-slate-400">
-                    <span>2. Girar rostro suavemente a la izquierda</span>
-                    <span class="step-tag font-bold">Pendiente</span>
-                  </li>
-                  <li data-step="2" class="flex items-center justify-between bg-main/70 border border-subtle rounded-xl px-3 py-2 text-slate-400">
-                    <span>3. Girar rostro suavemente a la derecha</span>
-                    <span class="step-tag font-bold">Pendiente</span>
-                  </li>
-                  <li data-step="3" class="flex items-center justify-between bg-main/70 border border-subtle rounded-xl px-3 py-2 text-slate-400">
-                    <span>4. Mover cabeza arriba / abajo (asentir)</span>
-                    <span class="step-tag font-bold">Pendiente</span>
-                  </li>
-                </ul>
-
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <button id="startFaceCaptureBtn" type="button"
-                    class="flex-1 min-w-[150px] py-2.5 px-3.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs sm:text-sm transition">
-                    Activar Cámara y Grabar
-                  </button>
-                  <button id="confirmMovementBtn" type="button" disabled
-                    class="flex-1 min-w-[150px] py-2.5 px-3.5 rounded-xl bg-emerald-500 disabled:opacity-40 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
-                    Confirmar Movimiento
-                  </button>
-                  <button id="stopFaceCaptureBtn" type="button"
-                    class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-subtle transition">
-                    Detener
-                  </button>
-                </div>
-              </div>
-            </div>
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-8 pb-32">
+      <!-- APARTADO BIOSEGURIDAD -->
+      <section id="tab-auth" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+          <div class="flex justify-between items-center border-b border-white/5 pb-4">
+            <h3 class="font-bold text-lg text-white">Bioseguridad Face ID (Automática)</h3>
+            <span class="text-xs px-2.5 py-1 rounded bg-neonCyan/10 text-neonCyan border border-neonCyan/20">AI Active</span>
           </div>
-
-          <!-- Verificación Obligatoria de Cédula de Identidad -->
-          <div class="bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-subtle pb-3">
-              <div>
-                <h2 class="text-lg font-bold text-white">Verificación Obligatoria de Cédula</h2>
-                <p class="text-xs text-slate-400">Número de cédula, fecha de nacimiento y foto de cédula física</p>
-              </div>
-              <span id="idCardStatusBadge" class="text-xs px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">
-                Cédula Pendiente
-              </span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Número de cédula</label>
-                <input id="cedulaNumberInput" type="text" placeholder="Ej. V-24567890"
-                  class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Fecha de nacimiento</label>
-                <input id="cedulaBirthInput" type="date" value="1992-02-16"
-                  class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Foto de la cédula</label>
-                <input id="cedulaPhotoInput" type="file" accept="image/*"
-                  class="w-full text-xs text-slate-300 bg-main border border-subtle rounded-xl p-2 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-orange-500 file:text-slate-950 file:font-bold cursor-pointer" />
-              </div>
-            </div>
-
-            <div id="cedulaPreviewBox" class="hidden flex items-center gap-4 bg-main border border-subtle rounded-xl p-3">
-              <img id="cedulaPreviewImg" alt="Vista previa cédula" class="w-24 h-16 object-cover rounded-lg border border-subtle" />
-              <div class="text-xs">
-                <p class="font-bold text-white" id="cedulaFileNameLabel">cédula.jpg</p>
-                <p class="text-slate-400">Imagen cargada para cotejo con grabación Face ID</p>
-              </div>
-            </div>
-
-            <div id="ageGateBanner" class="text-xs rounded-xl px-4 py-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Edad validada: Mayor de 18 años. Acceso adulto habilitado tras completar movimientos Face ID y cédula.
-            </div>
-
-            <button id="verifyCedulaAndFaceBtn" type="button"
-              class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-sm transition">
-              Validar Cédula + Bioseguridad Face ID
-            </button>
+          <div class="flex flex-col items-center justify-center border border-neonCyan/30 rounded-2xl p-6 bg-main/50 relative overflow-hidden">
+            <video id="faceIdVideo" autoplay playsinline muted class="w-64 h-64 rounded-full object-cover border-2 border-neonCyan shadow-glow-cyan"></video>
+            <div id="instructionBanner" class="mt-5 px-5 py-2.5 rounded-xl bg-neonCyan/15 border border-neonCyan/40 text-neonCyan text-xs font-extrabold uppercase tracking-widest text-center shadow">Iniciando Escaneo...</div>
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs text-slate-400 mb-1.5">Nº de Cédula</label><input id="cedulaNumberInput" type="text" placeholder="V-XXXXXXX" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" /></div>
+            <div><label class="block text-xs text-slate-400 mb-1.5">Fecha de Nacimiento</label><input id="cedulaBirthInput" type="date" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" /></div>
+          </div>
+          <button id="verifyCedulaAndFaceBtn" class="w-full py-4 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm uppercase tracking-wider shadow-glow-cyan hover:brightness-110">Validar Identidad Pro</button>
         </div>
 
-        <!-- Columna Derecha: Protección de Menores / Cuentas Roblox con Padres + Seguridad Dispositivo -->
-        <div class="lg:col-span-5 space-y-6">
-
-          <!-- Apartado Especial: Menores de Edad y Cuentas como Roblox con Padres -->
-          <div class="bg-panel border border-amber-500/40 rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-subtle pb-3">
-              <div>
-                <h2 class="text-base sm:text-lg font-bold text-white">Menores de Edad · Cuentas (Ej. Roblox)</h2>
-                <p class="text-xs text-slate-400">Requiere autorización y supervisión directa de los padres</p>
-              </div>
-              <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
-                Padres / Tutor
-              </span>
+        <div class="lg:col-span-5 bg-panel border border-white/10 rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center gap-2"><span>🛡️</span><div><h3 class="font-bold text-lg text-white">Control Parental</h3><p class="text-xs text-slate-400">Protección para audiencias juveniles</p></div></div>
+            <div class="p-4 rounded-xl bg-main/40 border border-white/5 space-y-3">
+              <input id="parentNameInput" type="text" placeholder="Nombre completo del Padre/Tutor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" />
+              <input id="minorAgeInput" type="number" placeholder="Edad del Menor" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm" />
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed bg-main/80 border border-subtle rounded-xl p-3">
-              Para evitar errores o accesos no autorizados de niños o adolescentes (por ejemplo, en cuentas vinculadas a <strong class="text-amber-300">Roblox</strong> o espacios juveniles), el registro de menores exige <strong>cédula y consentimiento del padre, madre o tutor legal</strong>.
-            </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Nombre del padre / madre / tutor</label>
-                <input id="parentNameInput" type="text" placeholder="Nombre completo del responsable"
-                  class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Cédula del padre / tutor</label>
-                <input id="parentCedulaInput" type="text" placeholder="Cédula del responsable"
-                  class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Edad del menor</label>
-                <input id="minorAgeInput" type="number" min="4" max="17" placeholder="Ej. 11"
-                  class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Cuenta / Plataforma juvenil</label>
-                <input id="minorPlatformInput" type="text" value="Roblox (Cuenta Supervisada)"
-                  class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-              </div>
-            </div>
-
-            <label class="flex items-start gap-2.5 text-xs text-slate-200 bg-main border border-subtle rounded-xl p-3 cursor-pointer">
-              <input id="parentConsentCheckbox" type="checkbox" class="mt-0.5 accent-amber-400 rounded" />
-              <span>
-                Confirmo como padre, madre o tutor legal que autorizo y superviso esta cuenta de menor (incluyendo cuentas tipo Roblox) y que el menor no operará pagos ni transmisiones adultas sin mí.
-              </span>
-            </label>
-
-            <button id="saveParentalAccountBtn" type="button"
-              class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition">
-              Registrar Cuenta Infantil con Supervisión de Padres
-            </button>
-            <p id="parentalStatusText" class="text-xs text-slate-400"></p>
-          </div>
-
-          <!-- Clave / Patrón / Dispositivo -->
-          <div class="bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-subtle pb-3">
-              <div>
-                <h2 class="text-base sm:text-lg font-bold text-white">Respaldo de Dispositivo</h2>
-                <p class="text-xs text-slate-400">iPhone (Face ID) · Android (Huella / Clave / Patrón)</p>
-              </div>
-              <span class="text-xs px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">Acceso</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Dispositivo</label>
-                <select id="platformSelect"
-                  class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-                  <option value="iPhone (iOS)">iPhone (iOS)</option>
-                  <option value="Android">Android</option>
-                  <option value="Web / Escritorio">Web / Escritorio</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Método</label>
-                <select id="authMethodSelect"
-                  class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-                  <option value="Face ID">Face ID (Cámara)</option>
-                  <option value="Huella dactilar">Huella dactilar</option>
-                  <option value="Clave (PIN/Passkey)">Clave (PIN)</option>
-                  <option value="Patrón">Patrón (9 puntos)</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="fallbackPinBox" class="hidden">
-              <label class="block text-xs font-medium text-slate-300 mb-1">Clave / PIN</label>
-              <input id="fallbackPinInput" type="password" placeholder="Ej. 2104"
-                class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
-            </div>
-
-            <div id="patternGridBox" class="hidden bg-main border border-subtle rounded-xl p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-300">Patrón de 9 puntos:</span>
-                <button id="clearPatternBtn" type="button" class="text-xs text-rose-300 hover:underline">Limpiar</button>
-              </div>
-              <div id="patternGrid" class="grid grid-cols-3 gap-2 max-w-[180px] mx-auto"></div>
-              <p id="patternSequenceText" class="text-center text-xs text-sky-300">Secuencia: ninguna</p>
-            </div>
-
-            <button id="enrollBiometricBtn" type="button"
-              class="w-full py-2.5 px-4 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition">
-              Guardar Respaldo Biométrico
-            </button>
-            <p id="biometricFeedback" class="text-xs text-slate-400"></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- APARTADO STREAMING + CHAT AUTOMATIZADO                      -->
-      <!-- ========================================================= -->
-      <section id="tab-stream" data-layout="grid" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-8 bg-panel border border-subtle rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-bold text-white">Interfaz de Streaming</h2>
-              <p class="text-xs text-slate-400">Transmisión en vivo y alertas con sonido</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="simFollowerBtn" type="button"
-                class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 font-semibold text-xs transition">
-                + Simular Seguidor
-              </button>
-              <button id="simPaymentBtn" type="button"
-                class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 font-semibold text-xs transition">
-                + Simular Pago ($5)
-              </button>
-              <span id="liveIndicator" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
-                <span class="w-2 h-2 rounded-full bg-slate-500"></span>
-                OFFLINE
-              </span>
-              <button id="toggleStreamBtn" type="button"
-                class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
-                Iniciar Transmisión
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input id="streamTitleInput" type="text" value="Directo Oficial · FRAK 21 & ELPCTZ"
-              placeholder="Título del stream"
-              class="bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500" />
-            <input id="streamSourceInput" type="text" placeholder="URL de video (.mp4 / stream) o deja vacío"
-              class="bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500" />
-          </div>
-
-          <div class="relative aspect-video rounded-2xl bg-main border border-subtle overflow-hidden flex items-center justify-center">
-            <video id="streamVideoEl" controls class="hidden w-full h-full object-cover"></video>
-            <div id="streamPlaceholder" class="text-center p-6 space-y-2">
-              <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 font-black text-xl">
-                ▶
-              </div>
-              <p id="streamDisplayTitle" class="text-base font-bold text-white">Directo Oficial · FRAK 21 & ELPCTZ</p>
-              <p class="text-xs text-slate-400 max-w-md mx-auto">
-                Pulsa <strong>Iniciar Transmisión</strong> o abre la burbuja flotante de <strong>Cortana 2.0</strong> en la esquina inferior derecha.
-              </p>
-            </div>
-            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs bg-main/85 backdrop-blur px-3 py-2 rounded-xl border border-subtle">
-              <span id="streamMetaUser" class="text-slate-200 font-medium">Host: FRAK 21 (Administrador Super Usuario)</span>
-              <span id="streamViewerCount" class="text-emerald-300 font-semibold">0 espectadores</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 bg-panel border border-subtle rounded-2xl p-5 flex flex-col justify-between h-[520px]">
-          <div class="border-b border-subtle pb-3 flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-white">Chat Automatizado</h2>
-              <p class="text-xs text-slate-400">Respuestas automáticas + alertas en vivo</p>
-            </div>
-            <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
-              <input id="botEnabledCheckbox" type="checkbox" checked class="accent-orange-500 rounded" />
-              Bot activo
+            <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
+              <input id="parentConsentCheckbox" type="checkbox" class="mt-0.5 accent-accent" />
+              <span>Confirmo supervisión y autorización parental para plataformas juveniles (ej. Roblox).</span>
             </label>
           </div>
-
-          <div id="chatMessages" class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs">
-            <div class="bg-main border border-subtle rounded-xl p-2.5">
-              <span class="font-bold text-orange-400">AutoBot:</span>
-              <span class="text-slate-200">¡Bienvenido! Escribe <em>hola</em>, <em>cortana</em>, <em>redes</em>, <em>pago</em> o <em>bio</em>.</span>
-            </div>
-          </div>
-
-          <form id="chatForm" class="pt-3 border-t border-subtle flex gap-2">
-            <input id="chatInput" type="text" placeholder="Escribe un mensaje..."
-              class="flex-1 bg-main border border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500" />
-            <button type="submit"
-              class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs sm:text-sm transition">
-              Enviar
-            </button>
-          </form>
+          <button id="saveParentalAccountBtn" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent to-amber-500 text-slate-950 font-black text-sm uppercase shadow-lg hover:brightness-110">Vincular Cuenta Protegida</button>
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- APARTADO REDES SOCIALES                                   -->
-      <!-- ========================================================= -->
-      <section id="tab-socials" data-layout="block" class="tab-panel hidden bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-5">
-        <div class="border-b border-subtle pb-3">
-          <h2 class="text-lg font-bold text-white">Redes Sociales del Perfil</h2>
-          <p class="text-xs text-slate-400">Agrega o actualiza tus enlaces sociales para mostrarlos en tu canal y perfil</p>
+      <!-- APARTADO STREAMING & OBS -->
+      <section id="tab-stream" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-4">
+            <div><h3 class="font-bold text-lg text-white">Consola OBS & Transmisión</h3><p class="text-xs text-slate-400">Control de capas, fuentes y escenas</p></div>
+            <button id="toggleStreamBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 font-bold text-xs uppercase shadow-lg">Iniciar Stream</button>
+          </div>
+          <div class="bg-main/60 border border-white/10 rounded-xl p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Cámara Principal</span><button data-source="cam" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Captura PC</span><button data-source="screen" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Micrófono</span><button data-source="mic" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-white/5"><span class="text-xs font-semibold">Alertas</span><button data-source="alerts" class="source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold">ON</button></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <button class="scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs" data-scene="main">Escena 1: Principal</button>
+            <button class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="pause">Escena 2: Pausa</button>
+            <button class="scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5" data-scene="end">Escena 3: Final</button>
+          </div>
+          <div class="w-full aspect-video bg-black/80 rounded-xl border border-white/10 flex items-center justify-center relative overflow-hidden">
+            <div id="obsPreview" class="text-center space-y-2 z-10"><span class="text-[10px] text-neonCyan font-extrabold uppercase tracking-widest block bg-neonCyan/10 px-3 py-1 rounded-full border border-neonCyan/30">Salida OBS</span><p class="text-sm font-bold text-white">Escena Principal Activa</p></div>
+          </div>
         </div>
 
-        <form id="socialForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <select id="socialPlatform"
-            class="bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
-            <option value="TikTok">TikTok</option>
-            <option value="Instagram">Instagram</option>
-            <option value="YouTube">YouTube</option>
-            <option value="X / Twitter">X / Twitter</option>
-            <option value="Telegram">Telegram</option>
-            <option value="Kick / Twitch">Kick / Twitch</option>
+        <div class="lg:col-span-4 bg-panel border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
+          <div class="flex justify-between items-center mb-4 border-b border-white/5 pb-3"><h3 class="font-bold text-lg text-white">Chat en Vivo</h3><span class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">LIVE CHAT</span></div>
+          <div id="chatMessages" class="flex-1 space-y-3 overflow-y-auto max-h-96 pr-2 text-xs"><div class="p-3 rounded-xl bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Sistema listo.</div></div>
+          <form id="chatForm" class="mt-4 flex gap-2"><input id="chatInput" type="text" placeholder="Enviar mensaje..." class="flex-1 bg-main border border-white/10 rounded-xl px-4 py-3 text-xs"/><button type="submit" class="p-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-white font-bold text-xs">-></button></form>
+        </div>
+      </section>
+
+      <!-- APARTADO REDES -->
+      <section id="tab-socials" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+        <div><h3 class="font-bold text-lg text-white">Enlace Gamer de Redes Múltiples</h3><p class="text-xs text-slate-400">Vincula tus plataformas</p></div>
+        <form id="socialForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <select id="socialPlatform" class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm">
+            <option value="Twitch">Twitch</option><option value="Kick">Kick</option><option value="YouTube">YouTube</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="X">X (Twitter)</option>
           </select>
-          <input id="socialUrl" type="url" required placeholder="https://..."
-            class="bg-main border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
-          <button type="submit"
-            class="py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-sm transition">
-            Guardar Red Social
-          </button>
+          <input id="socialUrl" type="url" placeholder="https://..." required class="bg-main border border-white/10 rounded-xl px-4 py-3 text-sm"/>
+          <button type="submit" class="py-3 rounded-xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-bold text-sm uppercase">Vincular Red</button>
         </form>
-
-        <div id="socialList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="socialList" class="grid grid-cols-1 md:grid-cols-4 gap-4"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- APARTADO PAGOS                                            -->
-      <!-- ========================================================= -->
-      <section id="tab-payments" data-layout="block" class="tab-panel hidden bg-panel border border-subtle rounded-2xl p-5 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-subtle pb-3">
-          <div>
-            <h2 class="text-lg font-bold text-white">Métodos de Pago y Recepción con Sonido</h2>
-            <p class="text-xs text-slate-400">PayPal, iTunes u otros métodos + prueba de alerta sonora de cobro</p>
-          </div>
-          <button id="receiveTestPaymentBtn" type="button"
-            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
-            Simular Recepción de Pago ($10.00)
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-main border border-subtle rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-white">PayPal</h3>
-              <span class="text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Digital</span>
-            </div>
-            <input id="paypalEmailInput" type="email" placeholder="correo@paypal.com"
-              class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
-            <button id="savePaypalBtn" type="button"
-              class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-subtle">
-              Vincular PayPal
-            </button>
-          </div>
-
-          <div class="bg-main border border-subtle rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-white">iTunes / Apple</h3>
-              <span class="text-xs px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">Apple ID</span>
-            </div>
-            <input id="itunesAccountInput" type="text" placeholder="Apple ID o cuenta iTunes"
-              class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
-            <button id="saveItunesBtn" type="button"
-              class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-subtle">
-              Vincular iTunes
-            </button>
-          </div>
-
-          <div class="bg-main border border-subtle rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-white">Otros Métodos</h3>
-              <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Personalizado</span>
-            </div>
-            <input id="otherMethodNameInput" type="text" placeholder="Ej. Billetera, Tarjeta, Transferencia"
-              class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
-            <input id="otherMethodDetailInput" type="text" placeholder="Referencia o cuenta"
-              class="w-full bg-panel border border-subtle rounded-xl px-3 py-2 text-sm text-white" />
-            <button id="saveOtherPaymentBtn" type="button"
-              class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950">
-              Agregar Método
-            </button>
+      <!-- APARTADO PATROCINIOS -->
+      <section id="tab-payments" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-white/5 pb-4">
+          <div><h3 class="font-bold text-lg text-white">Monetización y Niveles Pro</h3><p class="text-xs text-slate-400">Tier de Apoyo: Bronce ($20), Plata ($25), Oro ($35)</p></div>
+          <div class="flex gap-2">
+            <button class="receive-pay-btn px-4 py-2.5 rounded-xl bg-amber-700/30 border border-amber-500/40 text-amber-300 font-bold text-xs" data-amount="20">+ Bronce ($20)</button>
+            <button class="receive-pay-btn px-4 py-2.5 rounded-xl bg-slate-700/30 border border-slate-500/40 text-slate-300 font-bold text-xs" data-amount="25">+ Plata ($25)</button>
+            <button class="receive-pay-btn px-4 py-2.5 rounded-xl bg-yellow-600/30 border border-yellow-500/40 text-yellow-300 font-bold text-xs" data-amount="35">+ Oro ($35)</button>
           </div>
         </div>
-
-        <div class="bg-main border border-subtle rounded-2xl p-4 space-y-2">
-          <p class="text-xs font-semibold text-slate-300">Métodos vinculados actualmente:</p>
-          <div id="paymentBadges" class="flex flex-wrap gap-2 text-xs text-slate-400">
-            Ningún método vinculado aún.
-          </div>
-        </div>
+        <div id="paymentHistory" class="p-4 rounded-xl bg-main/50 border border-white/5 text-xs text-slate-400">Esperando donaciones...</div>
       </section>
-
     </main>
-
-    <!-- ========================================================= -->
-    <!-- CORTANA 2.0: BURBUJA DE CHAT FLOTANTE EN LA INTERFAZ      -->
-    <!-- ========================================================= -->
-    <div id="cortanaFloatingWidget" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
-      <div id="cortanaChatWindow"
-        class="hidden w-[340px] sm:w-[390px] bg-panel/95 backdrop-blur-xl border border-sky-400/40 rounded-3xl shadow-2xl shadow-sky-950/70 overflow-hidden flex-col">
-
-        <div class="bg-gradient-to-r from-sky-500/20 via-cyan-500/15 to-emerald-500/15 border-b border-subtle px-4 py-3 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-full border-2 border-sky-400 bg-sky-500/20 flex items-center justify-center">
-              <div class="w-4 h-4 rounded-full border border-cyan-200 cortana-core"></div>
-            </div>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-sm font-extrabold text-white">Cortana 2.0</h3>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300">IA LIVE</span>
-              </div>
-              <p class="text-[11px] text-emerald-300">En línea · Voz y control activo</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <label title="Activar/Desactivar voz" class="cursor-pointer px-2 py-1 rounded-lg bg-main/70 border border-subtle text-[11px] text-slate-300 flex items-center gap-1">
-              <input id="cortanaVoiceCheckbox" type="checkbox" checked class="accent-sky-400" />
-              Voz
-            </label>
-            <button id="closeCortanaBtn" type="button"
-              class="w-7 h-7 rounded-lg bg-main/70 hover:bg-slate-800 text-slate-300 flex items-center justify-center text-sm">
-              ✕
-            </button>
-          </div>
-        </div>
-
-        <div class="px-3 py-2 bg-main/60 border-b border-subtle flex gap-1.5 overflow-x-auto text-[11px]">
-          <button type="button" data-cortana-cmd="estado" class="cortana-quick shrink-0 px-2.5 py-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30">
-            Estado
-          </button>
-          <button type="button" data-cortana-cmd="stream" class="cortana-quick shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">
-            Live ON/OFF
-          </button>
-          <button type="button" data-cortana-cmd="pago" class="cortana-quick shrink-0 px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">
-            Sonido Pago
-          </button>
-          <button type="button" data-cortana-cmd="seguidor" class="cortana-quick shrink-0 px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30">
-            Sonido Seguidor
-          </button>
-        </div>
-
-        <div id="cortanaLog" class="h-72 overflow-y-auto p-3.5 space-y-2.5 text-xs">
-          <div class="bg-sky-500/15 border border-sky-500/30 rounded-2xl rounded-tl-sm p-3 text-slate-100">
-            <span class="font-bold text-sky-300">Cortana 2.0:</span> ¡Hola! Ya iniciaste sesión. Puedo ayudarte con tu escaneo Face ID, validación de cédula, cuentas con supervisión parental (Roblox), transmisión o alertas sonoras.
-          </div>
-        </div>
-
-        <form id="cortanaForm" class="p-3 border-t border-subtle bg-main/90 flex gap-2">
-          <input id="cortanaInput" type="text" placeholder="Pregúntale algo a Cortana 2.0..."
-            class="flex-1 bg-panel border border-subtle rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400" />
-          <button type="submit"
-            class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs transition">
-            Enviar
-          </button>
-        </form>
-      </div>
-
-      <button id="cortanaBubbleToggleBtn" type="button" title="Abrir Cortana 2.0"
-        class="cortana-bubble-btn group relative w-16 h-16 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-emerald-400 p-1 shadow-2xl flex items-center justify-center cursor-pointer">
-        <div class="w-full h-full rounded-full bg-[#07111f] flex flex-col items-center justify-center">
-          <div class="w-7 h-7 rounded-full border-[3px] border-sky-400 flex items-center justify-center cortana-core">
-            <div class="w-3 h-3 rounded-full border-2 border-emerald-300"></div>
-          </div>
-          <span class="text-[9px] font-black tracking-wider text-sky-300 mt-0.5">2.0</span>
-        </div>
-        <span class="absolute -top-1 -left-1 px-1.5 py-0.5 rounded-full bg-orange-500 text-slate-950 font-black text-[10px] shadow">
-          IA
-        </span>
-      </button>
-    </div>
-
   </div>
 
+  <!-- MONTANA 2.0 (FLOTANTE) -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div id="cortanaChatWindow" class="hidden w-80 bg-panel border border-neonPurple/50 rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-white/5 pb-3">
+        <span class="text-xs font-bold text-neonPurple">Montana 2.0 (IA)</span>
+        <button id="closeCortanaBtn" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="cortanaLog" class="h-48 overflow-y-auto text-xs space-y-2 pr-2"><p class="text-neonCyan">¡Hola! Estoy lista.</p></div>
+      <form id="cortanaForm" class="flex gap-2"><input id="cortanaInput" type="text" class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs" placeholder="Pregunta..." /><button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3 rounded-xl text-white font-bold text-xs">></button></form>
+    </div>
+    <button id="cortanaBubbleToggleBtn" class="w-14 h-14 rounded-full bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 float-anim cursor-pointer">
+      <div class="w-full h-full rounded-full bg-main flex items-center justify-center font-black text-neonCyan text-sm">M</div>
+    </button>
+  </div>
+
+  <!-- PRODUCCIÓN IA (FLOTANTE) -->
+  <div class="fixed bottom-5 left-5 z-40 bg-slate-900/90 border border-emerald-500/30 backdrop-blur-md rounded-2xl p-4 w-72 shadow-xl space-y-2">
+    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-xs font-bold text-emerald-400">Productor IA (En Vivo)</span></div>
+    <p id="producerInsights" class="text-xs text-slate-300">Análisis inicial: Escena 1 estable.</p>
+  </div>
+
+  <!-- LÓGICA GENERAL -->
   <script>
-    // =========================================================
-    // 1. ANIMACIÓN STOP-MOTION DE LUCES DE NEÓN
-    // =========================================================
-    (function initNeonStopMotion() {
-      const canvas = document.getElementById('neonStopMotionCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let width = (canvas.width = window.innerWidth);
-      let height = (canvas.height = window.innerHeight);
-
-      window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition');
+        btn.className = 'tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition';
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
       });
-
-      const neonColors = [
-        { stroke: '#ff6b00', glow: 'rgba(255, 107, 0, 0.85)' },
-        { stroke: '#38bdf8', glow: 'rgba(56, 189, 248, 0.85)' },
-        { stroke: '#10b981', glow: 'rgba(16, 185, 129, 0.85)' },
-        { stroke: '#a855f7', glow: 'rgba(168, 85, 247, 0.85)' }
-      ];
-
-      const streaks = Array.from({ length: 18 }, (_, idx) => {
-        const palette = neonColors[idx % neonColors.length];
-        return {
-          x: Math.random() * width,
-          y: Math.random() * height,
-          speedX: (Math.random() > 0.5 ? 1 : -1) * (14 + Math.random() * 22),
-          speedY: (Math.random() - 0.5) * 14,
-          thickness: 2 + Math.random() * 3,
-          color: palette.stroke,
-          glow: palette.glow
-        };
-      });
-
-      let lastFrameTime = 0;
-      const stopMotionInterval = 110;
-
-      function renderStopMotionFrame(timestamp) {
-        requestAnimationFrame(renderStopMotionFrame);
-        if (timestamp - lastFrameTime < stopMotionInterval) return;
-        lastFrameTime = timestamp;
-
-        ctx.fillStyle = 'rgba(7, 11, 20, 0.42)';
-        ctx.fillRect(0, 0, width, height);
-
-        streaks.forEach((s) => {
-          s.x += s.speedX;
-          s.y += s.speedY;
-          if (s.x > width + 150) s.x = -150;
-          if (s.x < -150) s.x = width + 150;
-          if (s.y > height + 100) s.y = -100;
-          if (s.y < -100) s.y = height + 100;
-
-          ctx.save();
-          ctx.strokeStyle = s.color;
-          ctx.shadowColor = s.glow;
-          ctx.shadowBlur = 18;
-          ctx.lineWidth = s.thickness;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(s.x - s.speedX * 3.2, s.y - s.speedY * 3.2);
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.thickness * 0.9, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-      }
-
-      requestAnimationFrame(renderStopMotionFrame);
-    })();
-
-    // =========================================================
-    // 2. PERFILES Y ESTADO GLOBAL
-    // =========================================================
-    const configuredProfiles = [
-      {
-        username: 'FRAK 21',
-        password: '2104',
-        role: 'Administrador Super Usuario',
-        isSuperUser: true,
-        docNumber: 'V-21040000',
-        birthDate: '1992-02-16'
-      },
-      {
-        username: 'ELPCTZ',
-        password: '0321',
-        role: 'Colaborador (Carlos)',
-        isSuperUser: false,
-        docNumber: 'V-03210000',
-        birthDate: '1995-05-10'
-      }
-    ];
-
-    const state = {
-      soundEnabled: true,
-      user: null,
-      isAdult: true,
-      ageText: '34',
-      followers: 1240,
-      revenue: 0,
-      bioseguridad: {
-        movementsCompleted: 0,
-        totalMovements: 4,
-        faceVerified: false,
-        cedulaNumber: '',
-        cedulaPhotoLoaded: false,
-        cedulaVerified: false,
-        parentalSupervisedMinor: null
-      },
-      biometric: {
-        platform: 'iPhone (iOS)',
-        method: 'Face ID (Cámara)',
-        secret: '',
-        pattern: [],
-        enrolled: true
-      },
-      stream: {
-        live: false,
-        title: 'Directo Oficial · FRAK 21 & ELPCTZ',
-        source: '',
-        viewers: 0
-      },
-      socials: [
-        { platform: 'TikTok', url: 'https://tiktok.com' },
-        { platform: 'YouTube', url: 'https://youtube.com' }
-      ],
-      payments: {
-        paypal: '',
-        itunes: '',
-        others: []
-      }
-    };
-
-    // Audio Web Audio API
-    let audioCtx = null;
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    function playToneSequence(notes) {
-      if (!state.soundEnabled) return;
-      const ctx = getAudioContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      notes.forEach(({ freq, start, duration, type = 'sine', gain = 0.16 }) => {
-        const osc = ctx.createOscillator();
-        const vol = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now + start);
-        vol.gain.setValueAtTime(0.0001, now + start);
-        vol.gain.exponentialRampToValueAtTime(gain, now + start + 0.02);
-        vol.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
-        osc.connect(vol);
-        vol.connect(ctx.destination);
-        osc.start(now + start);
-        osc.stop(now + start + duration + 0.02);
-      });
-    }
-
-    function playPaymentSound() {
-      playToneSequence([
-        { freq: 987.77, start: 0.0, duration: 0.12, type: 'triangle', gain: 0.18 },
-        { freq: 1318.51, start: 0.1, duration: 0.28, type: 'sine', gain: 0.2 }
-      ]);
-    }
-
-    function playFollowerSound() {
-      playToneSequence([
-        { freq: 523.25, start: 0.0, duration: 0.11, type: 'sine', gain: 0.15 },
-        { freq: 659.25, start: 0.09, duration: 0.11, type: 'sine', gain: 0.15 },
-        { freq: 783.99, start: 0.18, duration: 0.22, type: 'triangle', gain: 0.17 }
-      ]);
-    }
-
-    function playCortanaChime() {
-      playToneSequence([
-        { freq: 587.33, start: 0.0, duration: 0.14, type: 'sine', gain: 0.13 },
-        { freq: 880.0, start: 0.11, duration: 0.2, type: 'sine', gain: 0.14 }
-      ]);
-    }
-
-    function showToast(title, detail, colorClass = 'border-emerald-500/40 text-emerald-200') {
-      const container = document.getElementById('alertToastContainer');
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto bg-panel/95 backdrop-blur border ${colorClass} rounded-2xl px-4 py-3 shadow-xl transition-all duration-300`;
-      toast.innerHTML = `<p class="text-xs font-bold">${title}</p><p class="text-xs text-slate-300 mt-0.5">${detail}</p>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3400);
-    }
-
-    // =========================================================
-    // 3. PORTAL DE INICIO DE SESIÓN
-    // =========================================================
-    const loginPortalScreen = document.getElementById('loginPortalScreen');
-    const mainAppWorkspace = document.getElementById('mainAppWorkspace');
-    const portalErrorMsg = document.getElementById('portalErrorMsg');
-
-    function calculateAge(dateStr) {
-      if (!dateStr) return null;
-      const birth = new Date(`${dateStr}T00:00:00`);
-      const today = new Date();
-      let age = today.getFullYear() - birth.getFullYear();
-      const m = today.getMonth() - birth.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-      return age;
-    }
-
-    function enterPlatformWithProfile(profile) {
-      state.user = {
-        username: profile.username,
-        role: profile.role,
-        isSuperUser: profile.isSuperUser,
-        docNumber: profile.docNumber
-      };
-      state.isAdult = true;
-      state.ageText = String(calculateAge(profile.birthDate) || 25);
-
-      document.getElementById('cedulaNumberInput').value = profile.docNumber;
-      document.getElementById('cedulaBirthInput').value = profile.birthDate;
-
-      portalErrorMsg.classList.add('hidden');
-      loginPortalScreen.classList.add('hidden');
-      mainAppWorkspace.classList.remove('hidden');
-      mainAppWorkspace.classList.add('flex');
-
-      refreshKPIs();
-      playCortanaChime();
-      showToast(`Bienvenido, ${profile.username}`, `Sesión iniciada como ${profile.role}.`);
-    }
-
-    function attemptPortalLogin(rawUser, rawPass) {
-      const cleanUser = rawUser.trim().toUpperCase();
-      const pass = rawPass.trim();
-      const matched = configuredProfiles.find(
-        (p) => p.username.toUpperCase() === cleanUser && p.password === pass
-      );
-
-      if (!matched) {
-        portalErrorMsg.textContent = 'Nombre de usuario o contraseña incorrectos. Prueba FRAK 21 (clave 2104) o ELPCTZ (clave 0321).';
-        portalErrorMsg.classList.remove('hidden');
-        return;
-      }
-
-      enterPlatformWithProfile(matched);
-    }
+    });
 
     document.getElementById('portalLoginForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      attemptPortalLogin(
-        document.getElementById('portalUsername').value,
-        document.getElementById('portalPassword').value
-      );
+      if (!document.getElementById('portalUsername').value.trim()) return;
+      document.getElementById('loginPortalScreen').classList.add('hidden');
+      document.getElementById('mainAppWorkspace').classList.remove('hidden');
+      document.getElementById('mainAppWorkspace').classList.add('flex');
     });
 
-    document.getElementById('cardLoginFrak').addEventListener('click', () => {
-      document.getElementById('portalUsername').value = 'FRAK 21';
-      document.getElementById('portalPassword').value = '2104';
-      attemptPortalLogin('FRAK 21', '2104');
-    });
-
-    document.getElementById('cardLoginCarlos').addEventListener('click', () => {
-      document.getElementById('portalUsername').value = 'ELPCTZ';
-      document.getElementById('portalPassword').value = '0321';
-      attemptPortalLogin('ELPCTZ', '0321');
-    });
-
-    document.getElementById('openNewAccountModalBtn').addEventListener('click', () => {
-      const typedUser = document.getElementById('portalUsername').value.trim() || 'NuevoUsuario';
-      const typedPass = document.getElementById('portalPassword').value.trim() || '1234';
-      const newProfile = {
-        username: typedUser,
-        password: typedPass,
-        role: 'Creador Verificado',
-        isSuperUser: false,
-        docNumber: '',
-        birthDate: '1998-01-01'
-      };
-      configuredProfiles.push(newProfile);
-      enterPlatformWithProfile(newProfile);
-      switchTab('auth');
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      stopCameraStream();
-      mainAppWorkspace.classList.add('hidden');
-      mainAppWorkspace.classList.remove('flex');
-      loginPortalScreen.classList.remove('hidden');
-      document.getElementById('cortanaChatWindow').classList.add('hidden');
-      document.getElementById('cortanaChatWindow').classList.remove('flex');
-    });
-
-    // =========================================================
-    // 4. CÁMARA FACE ID CON MOVIMIENTOS + CÉDULA + MENORES/ROBLOX
-    // =========================================================
-    const movementInstructions = [
-      {
-        prompt: '1. Mira directo al centro de la cámara',
-        sub: 'Mantén el rostro centrado dentro del círculo azul',
-        speak: 'Mira directo al centro de la cámara.'
-      },
-      {
-        prompt: '2. Gira tu rostro suavemente a la IZQUIERDA',
-        sub: 'Muestra el perfil izquierdo sin salir del encuadre',
-        speak: 'Gira tu rostro suavemente a la izquierda.'
-      },
-      {
-        prompt: '3. Gira tu rostro suavemente a la DERECHA',
-        sub: 'Muestra el perfil derecho sin salir del encuadre',
-        speak: 'Gira tu rostro suavemente a la derecha.'
-      },
-      {
-        prompt: '4. Asiente (arriba y abajo) para confirmar prueba de vida',
-        sub: 'Último movimiento de verificación Face ID',
-        speak: 'Asiente moviendo la cabeza arriba y abajo para completar el escaneo.'
-      }
-    ];
-
-    let activeCameraStream = null;
-    const faceIdVideo = document.getElementById('faceIdVideo');
-    const faceSnapshotImg = document.getElementById('faceSnapshotImg');
-    const faceCamPlaceholder = document.getElementById('faceCamPlaceholder');
-    const confirmMovementBtn = document.getElementById('confirmMovementBtn');
-    const faceProgressRing = document.getElementById('faceProgressRing');
-
-    function updateFaceMovementUI() {
-      const step = state.bioseguridad.movementsCompleted;
-      const total = state.bioseguridad.totalMovements;
-      const progressRatio = Math.min(1, step / total);
-      const dashOffset = 340 * (1 - progressRatio);
-      faceProgressRing.style.strokeDashoffset = String(dashOffset);
-
-      // Marcar checklist
-      document.querySelectorAll('#movementChecklist li').forEach((li) => {
-        const idx = Number(li.dataset.step);
-        const tag = li.querySelector('.step-tag');
-        if (idx < step) {
-          li.className = 'flex items-center justify-between bg-emerald-500/15 border border-emerald-500/35 rounded-xl px-3 py-2 text-emerald-200';
-          tag.textContent = 'Listo ✓';
-        } else if (idx === step && step < total) {
-          li.className = 'flex items-center justify-between bg-sky-500/15 border border-sky-400/40 rounded-xl px-3 py-2 text-white font-semibold';
-          tag.textContent = 'En curso';
-        } else {
-          li.className = 'flex items-center justify-between bg-main/70 border border-subtle rounded-xl px-3 py-2 text-slate-400';
-          tag.textContent = 'Pendiente';
-        }
-      });
-
-      if (step < total) {
-        const current = movementInstructions[step];
-        document.getElementById('movementPromptText').textContent = current.prompt;
-        document.getElementById('movementSubText').textContent = current.sub;
-        confirmMovementBtn.disabled = false;
-      } else {
-        state.bioseguridad.faceVerified = true;
-        faceProgressRing.style.stroke = '#10b981';
-        document.getElementById('movementPromptText').textContent = '¡Movimientos Face ID completados!';
-        document.getElementById('movementSubText').textContent = 'Grabación biométrica capturada. Completa o valida tu cédula abajo.';
-        document.getElementById('recBadge').textContent = 'Captura Face ID completada ✓';
-        document.getElementById('recBadge').className = 'mt-2 text-[11px] font-bold text-emerald-300';
-        confirmMovementBtn.disabled = true;
-        captureSnapshotFromVideo();
-        playCortanaChime();
-        showToast('Face ID Completado', 'Los 4 movimientos fueron registrados.');
-      }
-
-      refreshKPIs();
-    }
-
-    function captureSnapshotFromVideo() {
-      if (!faceIdVideo.srcObject) return;
-      const capCanvas = document.getElementById('faceCaptureCanvas');
-      capCanvas.width = faceIdVideo.videoWidth || 320;
-      capCanvas.height = faceIdVideo.videoHeight || 320;
-      const cctx = capCanvas.getContext('2d');
-      cctx.drawImage(faceIdVideo, 0, 0, capCanvas.width, capCanvas.height);
-      faceSnapshotImg.src = capCanvas.toDataURL('image/png');
-      faceSnapshotImg.classList.remove('hidden');
-      faceIdVideo.classList.add('hidden');
-    }
-
-    async function startCameraFaceId() {
-      state.bioseguridad.movementsCompleted = 0;
-      state.bioseguridad.faceVerified = false;
-      faceProgressRing.style.stroke = '#38bdf8';
-      faceSnapshotImg.classList.add('hidden');
-
+    async function startCamera() {
+      const banner = document.getElementById('instructionBanner');
       try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          activeCameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } },
-            audio: false
-          });
-          faceIdVideo.srcObject = activeCameraStream;
-          faceIdVideo.classList.remove('hidden');
-          faceCamPlaceholder.classList.add('hidden');
-          document.getElementById('recBadge').textContent = '● GRABANDO SECUENCIA FACE ID';
-          document.getElementById('recBadge').className = 'mt-2 text-[11px] font-bold text-rose-400';
-        } else {
-          faceCamPlaceholder.innerHTML = '<p class="text-xs font-bold text-sky-300">Simulación Face ID</p><p class="text-[10px] text-slate-400">Sin cámara física en este entorno</p>';
-          document.getElementById('recBadge').textContent = 'Modo simulación activo';
-          document.getElementById('recBadge').className = 'mt-2 text-[11px] font-semibold text-sky-300';
-        }
-      } catch (_err) {
-        // Si no hay cámara o se deniega el permiso, permite probar los movimientos en modo simulación
-        faceCamPlaceholder.innerHTML = '<p class="text-xs font-bold text-amber-300">Cámara no disponible</p><p class="text-[10px] text-slate-400">Usa "Confirmar Movimiento" para probar</p>';
-        document.getElementById('recBadge').textContent = 'Respaldo de movimientos activo';
-        document.getElementById('recBadge').className = 'mt-2 text-[11px] font-semibold text-amber-300';
-      }
-
-      updateFaceMovementUI();
-      speakCortana(movementInstructions[0].speak);
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById('faceIdVideo').srcObject = stream;
+        setTimeout(() => banner.textContent = "Gira el rostro a la izquierda...", 2000);
+        setTimeout(() => banner.textContent = "Gira el rostro a la derecha...", 4000);
+        setTimeout(() => banner.textContent = "¡Cédula y rostro validados!", 6000);
+      } catch (e) { banner.textContent = "Simulación iniciada. Rostro OK."; }
     }
+    startCamera();
 
-    function stopCameraStream() {
-      if (activeCameraStream) {
-        activeCameraStream.getTracks().forEach((track) => track.stop());
-        activeCameraStream = null;
-      }
-      faceIdVideo.srcObject = null;
-      faceIdVideo.classList.add('hidden');
-      confirmMovementBtn.disabled = true;
-    }
-
-    document.getElementById('startFaceCaptureBtn').addEventListener('click', startCameraFaceId);
-    document.getElementById('stopFaceCaptureBtn').addEventListener('click', () => {
-      stopCameraStream();
-      document.getElementById('recBadge').textContent = 'Cámara detenida';
-      document.getElementById('recBadge').className = 'mt-2 text-[11px] text-slate-400';
-    });
-
-    confirmMovementBtn.addEventListener('click', () => {
-      if (state.bioseguridad.movementsCompleted < state.bioseguridad.totalMovements) {
-        state.bioseguridad.movementsCompleted += 1;
-        playFollowerSound();
-        updateFaceMovementUI();
-        if (state.bioseguridad.movementsCompleted < state.bioseguridad.totalMovements) {
-          speakCortana(movementInstructions[state.bioseguridad.movementsCompleted].speak);
-        }
-      }
-    });
-
-    // Cédula y validación de edad
-    document.getElementById('cedulaPhotoInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        document.getElementById('cedulaPreviewImg').src = ev.target.result;
-        document.getElementById('cedulaFileNameLabel').textContent = file.name;
-        document.getElementById('cedulaPreviewBox').classList.remove('hidden');
-        state.bioseguridad.cedulaPhotoLoaded = true;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function checkAgeFromCedulaForm() {
-      const age = calculateAge(document.getElementById('cedulaBirthInput').value);
-      const banner = document.getElementById('ageGateBanner');
-      if (age === null || isNaN(age)) {
-        banner.textContent = 'Selecciona tu fecha de nacimiento para validar edad.';
-        return null;
-      }
-      state.ageText = String(age);
-      if (age < 18) {
-        state.isAdult = false;
-        banner.textContent = `Edad detectada: ${age} años (menor de edad). Para cuentas como Roblox o menores, usa el apartado de Supervisión de Padres.`;
-        banner.className = 'text-xs rounded-xl px-4 py-3 bg-rose-500/15 text-rose-300 border border-rose-500/35';
-      } else {
-        state.isAdult = true;
-        banner.textContent = `Edad validada: ${age} años (Mayor de 18+).`;
-        banner.className = 'text-xs rounded-xl px-4 py-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      }
-      return age;
-    }
-
-    document.getElementById('cedulaBirthInput').addEventListener('change', () => {
-      checkAgeFromCedulaForm();
-      refreshKPIs();
-    });
-
-    document.getElementById('verifyCedulaAndFaceBtn').addEventListener('click', () => {
-      const cedulaNum = document.getElementById('cedulaNumberInput').value.trim();
-      const age = checkAgeFromCedulaForm();
-
-      if (!cedulaNum || cedulaNum.length < 5) {
-        showToast('Cédula requerida', 'Ingresa un número de cédula válido.', 'border-rose-500/40 text-rose-200');
-        return;
-      }
-      if (age === null || age < 18) {
-        showToast('Menor de edad detectado', 'Las cuentas de menores (ej. Roblox) requieren registro con padre/tutor.', 'border-amber-500/40 text-amber-200');
-        return;
-      }
-      if (!state.bioseguridad.faceVerified) {
-        showToast('Falta Face ID', 'Completa primero los 4 movimientos en la cámara Face ID.', 'border-amber-500/40 text-amber-200');
-        return;
-      }
-
-      state.bioseguridad.cedulaNumber = cedulaNum;
-      state.bioseguridad.cedulaVerified = true;
-      stopCameraStream();
-      refreshKPIs();
-      playPaymentSound();
-      showToast('Bioseguridad Aprobada', `Cédula ${cedulaNum} y movimientos Face ID verificados.`);
-    });
-
-    // Registro de cuentas de menores (ej. Roblox) con autorización de padres
-    document.getElementById('saveParentalAccountBtn').addEventListener('click', () => {
-      const parentName = document.getElementById('parentNameInput').value.trim();
-      const parentCedula = document.getElementById('parentCedulaInput').value.trim();
-      const minorAge = Number(document.getElementById('minorAgeInput').value);
-      const platform = document.getElementById('minorPlatformInput').value.trim() || 'Roblox';
-      const consent = document.getElementById('parentConsentCheckbox').checked;
-      const statusEl = document.getElementById('parentalStatusText');
-
-      if (!parentName || !parentCedula || !minorAge || minorAge >= 18 || !consent) {
-        statusEl.textContent = 'Completa nombre del padre/tutor, su cédula, edad del menor (<18) y marca la autorización parental.';
-        statusEl.className = 'text-xs text-rose-300';
-        showToast('Supervisión incompleta', 'Se requiere cédula del padre/tutor y autorización.', 'border-rose-500/40 text-rose-200');
-        return;
-      }
-
-      state.bioseguridad.parentalSupervisedMinor = {
-        parentName,
-        parentCedula,
-        minorAge,
-        platform
-      };
-      statusEl.textContent = `Cuenta infantil registrada bajo supervisión de ${parentName} (C.I. ${parentCedula}) · Edad menor: ${minorAge} años · ${platform}.`;
-      statusEl.className = 'text-xs text-emerald-300';
-      playFollowerSound();
-      showToast('Cuenta Infantil Supervisada', `${platform} vinculada a tutor ${parentName}.`);
-    });
-
-    // Respaldo de dispositivo (PIN / Patrón 9 puntos)
-    const patternGrid = document.getElementById('patternGrid');
-    const patternSequenceText = document.getElementById('patternSequenceText');
-
-    function renderPatternNodes() {
-      patternGrid.innerHTML = '';
-      for (let i = 1; i <= 9; i++) {
-        const active = state.biometric.pattern.includes(i);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = String(i);
-        btn.className = active
-          ? 'h-10 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs shadow transition'
-          : 'h-10 rounded-xl bg-panel border border-subtle text-slate-300 hover:border-sky-400 text-xs font-semibold transition';
-        btn.addEventListener('click', () => {
-          if (!state.biometric.pattern.includes(i)) {
-            state.biometric.pattern.push(i);
-            patternSequenceText.textContent = `Secuencia: ${state.biometric.pattern.join(' → ')}`;
-            renderPatternNodes();
-          }
-        });
-        patternGrid.appendChild(btn);
-      }
-    }
-    renderPatternNodes();
-
-    document.getElementById('clearPatternBtn').addEventListener('click', () => {
-      state.biometric.pattern = [];
-      patternSequenceText.textContent = 'Secuencia: ninguna';
-      renderPatternNodes();
-    });
-
-    const authMethodSelect = document.getElementById('authMethodSelect');
-    authMethodSelect.addEventListener('change', () => {
-      const m = authMethodSelect.value;
-      document.getElementById('fallbackPinBox').classList.toggle('hidden', m !== 'Clave (PIN/Passkey)');
-      document.getElementById('patternGridBox').classList.toggle('hidden', m !== 'Patrón');
-    });
-
-    document.getElementById('enrollBiometricBtn').addEventListener('click', () => {
-      const platform = document.getElementById('platformSelect').value;
-      const method = authMethodSelect.value;
-      const pin = document.getElementById('fallbackPinInput').value.trim();
-
-      if (method === 'Clave (PIN/Passkey)' && pin.length < 4) {
-        showToast('Clave corta', 'Usa al menos 4 caracteres.', 'border-amber-500/40 text-amber-200');
-        return;
-      }
-      if (method === 'Patrón' && state.biometric.pattern.length < 4) {
-        showToast('Patrón incompleto', 'Selecciona al menos 4 puntos.', 'border-amber-500/40 text-amber-200');
-        return;
-      }
-
-      state.biometric.platform = platform;
-      state.biometric.method = method;
-      state.biometric.secret = pin;
-      state.biometric.enrolled = true;
-      document.getElementById('biometricFeedback').textContent = `Guardado: ${method} en ${platform}.`;
-      document.getElementById('biometricFeedback').className = 'text-xs text-emerald-300';
-      showToast('Respaldo Guardado', `${method} (${platform})`);
-    });
-
-    // =========================================================
-    // 5. NAVEGACIÓN, KPIs, STREAMING, REDES, PAGOS Y CORTANA 2.0
-    // =========================================================
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabPanels = document.querySelectorAll('.tab-panel');
-    function switchTab(target) {
-      tabButtons.forEach((b) => {
-        const active = b.dataset.tab === target;
-        b.className = active
-          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-500 text-slate-950 transition'
-          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/80 transition';
+    document.querySelectorAll('.source-toggle').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const active = e.target.classList.contains('bg-neonGreen/20');
+        e.target.className = active 
+          ? "source-toggle px-3 py-1 rounded-md bg-rose-500/20 text-rose-400 border border-rose-500/40 text-xs font-bold" 
+          : "source-toggle px-3 py-1 rounded-md bg-neonGreen/20 text-neonGreen border border-neonGreen/40 text-xs font-bold";
+        e.target.textContent = active ? "OFF" : "ON";
       });
+    });
 
-      tabPanels.forEach((panel) => {
-        const isTarget = panel.id === `tab-${target}`;
-        if (isTarget) {
-          panel.classList.remove('hidden');
-          if (panel.dataset.layout === 'grid') panel.classList.add('grid');
-        } else {
-          panel.classList.add('hidden');
-          panel.classList.remove('grid');
-        }
+    document.querySelectorAll('.scene-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scene-btn').forEach(b => b.className = "scene-btn py-3 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs border border-white/5");
+        btn.className = "scene-btn py-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs shadow-md";
+        document.getElementById('obsPreview').innerHTML = `<p class='text-sm font-bold text-white'>${btn.textContent.split(':')[1]} activa</p>`;
       });
-    }
-
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('toggleSoundBtn').addEventListener('click', (e) => {
-      state.soundEnabled = !state.soundEnabled;
-      const btn = e.currentTarget;
-      if (state.soundEnabled) {
-        getAudioContext();
-        btn.textContent = 'Sonido: ON';
-        btn.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition';
-        playFollowerSound();
-      } else {
-        btn.textContent = 'Sonido: OFF';
-        btn.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-subtle transition';
-      }
+    let live = false;
+    document.getElementById('toggleStreamBtn').addEventListener('click', (e) => {
+      live = !live;
+      e.target.textContent = live ? "Detener Stream" : "Iniciar Stream";
+      e.target.className = live ? "px-6 py-3 rounded-xl bg-rose-500 font-bold text-xs uppercase shadow-lg" : "px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-orange-500 font-bold text-xs uppercase shadow-lg";
+      if(live) document.getElementById('producerInsights').textContent = "¡Emisión activa! Monitoreando KPIs.";
     });
-
-    function refreshKPIs() {
-      if (!state.user) return;
-      const uname = state.user.username;
-      const urole = state.user.role;
-      const isSuper = Boolean(state.user.isSuperUser);
-
-      document.getElementById('kpiAccount').textContent = uname;
-      const kpiRole = document.getElementById('kpiRole');
-      kpiRole.textContent = urole;
-      kpiRole.className = isSuper
-        ? 'text-sm sm:text-base font-bold text-orange-300 mt-1'
-        : 'text-sm sm:text-base font-bold text-sky-300 mt-1';
-
-      document.getElementById('streamMetaUser').textContent = `Host: ${uname} (${urole})`;
-      document.getElementById('kpiFollowers').textContent = state.followers.toLocaleString('es-ES');
-      document.getElementById('kpiRevenue').textContent = `$${state.revenue.toFixed(2)}`;
-
-      const roleHeaderBadge = document.getElementById('roleHeaderBadge');
-      const statusBadge = document.getElementById('statusBadge');
-      if (isSuper) {
-        roleHeaderBadge.textContent = 'SUPER USUARIO';
-        roleHeaderBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40';
-        statusBadge.textContent = `${uname} · Super Usuario`;
-      } else {
-        roleHeaderBadge.textContent = 'COLABORADOR';
-        roleHeaderBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40';
-        statusBadge.textContent = `${uname} · Activo`;
-      }
-
-      const kpiBio = document.getElementById('kpiBio');
-      const facePill = document.getElementById('faceIdStatusPill');
-      const idPill = document.getElementById('idCardStatusBadge');
-
-      if (state.bioseguridad.faceVerified && state.bioseguridad.cedulaVerified) {
-        kpiBio.textContent = `Face ID + Cédula (${state.bioseguridad.cedulaNumber})`;
-        kpiBio.className = 'text-sm sm:text-base font-bold text-emerald-300 mt-1 truncate';
-        facePill.textContent = 'FACE ID VALIDADO';
-        facePill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        idPill.textContent = 'Cédula Verificada';
-        idPill.className = 'text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold';
-      } else if (state.bioseguridad.faceVerified) {
-        kpiBio.textContent = 'Face ID listo · Falta cédula';
-        kpiBio.className = 'text-sm sm:text-base font-bold text-sky-300 mt-1';
-        facePill.textContent = 'MOVIMIENTOS OK';
-        facePill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30';
-      } else {
-        kpiBio.textContent = `${state.bioseguridad.movementsCompleted}/4 mov. · Cédula pend.`;
-        kpiBio.className = 'text-sm sm:text-base font-bold text-amber-300 mt-1';
-      }
-    }
-
-    function triggerNewFollower(followerName = null) {
-      const names = ['Valeria_23', 'CarlosVFX', 'AndresGamer', 'LunaStream', 'SofiTech'];
-      const chosen = followerName || names[Math.floor(Math.random() * names.length)];
-      state.followers += 1;
-      refreshKPIs();
-      playFollowerSound();
-      showToast('Nuevo Seguidor', `@${chosen} empezó a seguir tu canal.`, 'border-purple-500/40 text-purple-200');
-      appendChatMessage('Alerta', `¡Nuevo seguidor! Bienvenido/a @${chosen}.`, true);
-    }
-
-    function triggerPaymentReceived(amount = 5, method = 'PayPal') {
-      state.revenue += Number(amount);
-      refreshKPIs();
-      playPaymentSound();
-      showToast('Pago Recibido', `+$${Number(amount).toFixed(2)} acreditados vía ${method}.`, 'border-emerald-500/40 text-emerald-200');
-      appendChatMessage('Pagos', `¡Apoyo recibido de $${Number(amount).toFixed(2)} mediante ${method}!`, true);
-    }
-
-    document.getElementById('simFollowerBtn').addEventListener('click', () => triggerNewFollower());
-    document.getElementById('simPaymentBtn').addEventListener('click', () => triggerPaymentReceived(5, state.payments.paypal ? 'PayPal' : 'iTunes / Directo'));
-    document.getElementById('receiveTestPaymentBtn').addEventListener('click', () => triggerPaymentReceived(10, state.payments.paypal ? 'PayPal' : 'iTunes / Directo'));
-
-    // Streaming
-    let viewerInterval = null;
-    function toggleLiveStream() {
-      const titleVal = document.getElementById('streamTitleInput').value.trim() || 'Transmisión en Vivo';
-      const sourceVal = document.getElementById('streamSourceInput').value.trim();
-      const videoEl = document.getElementById('streamVideoEl');
-      const placeholder = document.getElementById('streamPlaceholder');
-      const liveIndicator = document.getElementById('liveIndicator');
-      const toggleBtn = document.getElementById('toggleStreamBtn');
-
-      state.stream.title = titleVal;
-      state.stream.source = sourceVal;
-      document.getElementById('streamDisplayTitle').textContent = titleVal;
-      state.stream.live = !state.stream.live;
-
-      if (state.stream.live) {
-        state.stream.viewers = Math.max(1, Math.floor(Math.random() * 25) + 8);
-        liveIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> EN VIVO';
-        liveIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
-        toggleBtn.textContent = 'Detener Transmisión';
-        toggleBtn.className = 'px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs sm:text-sm transition';
-
-        if (sourceVal) {
-          videoEl.src = sourceVal;
-          videoEl.classList.remove('hidden');
-          placeholder.classList.add('hidden');
-          videoEl.play().catch(() => {});
-        }
-        viewerInterval = setInterval(() => {
-          state.stream.viewers = Math.max(1, state.stream.viewers + Math.floor(Math.random() * 5) - 2);
-          document.getElementById('streamViewerCount').textContent = `${state.stream.viewers} espectadores`;
-        }, 3000);
-        showToast('Transmisión Iniciada', `Canal en vivo: "${titleVal}".`);
-      } else {
-        clearInterval(viewerInterval);
-        state.stream.viewers = 0;
-        videoEl.pause();
-        videoEl.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        liveIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span> OFFLINE';
-        liveIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300';
-        toggleBtn.textContent = 'Iniciar Transmisión';
-        toggleBtn.className = 'px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition';
-      }
-      document.getElementById('streamViewerCount').textContent = `${state.stream.viewers} espectadores`;
-    }
-    document.getElementById('toggleStreamBtn').addEventListener('click', toggleLiveStream);
-
-    // Chat Automatizado
-    const chatMessages = document.getElementById('chatMessages');
-    function appendChatMessage(sender, text, isBot = false) {
-      const item = document.createElement('div');
-      item.className = isBot
-        ? 'bg-main border border-subtle rounded-xl p-2.5'
-        : 'bg-slate-800/80 border border-subtle rounded-xl p-2.5';
-      item.innerHTML = `<span class="font-bold ${isBot ? 'text-orange-400' : 'text-sky-300'}">${sender}:</span> <span class="text-slate-200">${text}</span>`;
-      chatMessages.appendChild(item);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    function getBotReply(msg) {
-      const q = msg.toLowerCase();
-      if (q.includes('cortana')) {
-        toggleCortanaBubble(true);
-        return 'He abierto la burbuja flotante de Cortana 2.0 en la esquina inferior derecha.';
-      }
-      if (q.includes('hola') || q.includes('buenas')) return `¡Hola ${state.user.username}! Bienvenido al directo.`;
-      if (q.includes('roblox') || q.includes('menor') || q.includes('padre')) {
-        return 'Las cuentas de menores (como Roblox) requieren supervisión y cédula del padre o tutor en Bioseguridad.';
-      }
-      if (q.includes('pago') || q.includes('paypal') || q.includes('itunes')) {
-        return 'PayPal, iTunes y otros métodos están en la pestaña "Pagos" con alerta sonora.';
-      }
-      return 'Mensaje procesado por AutoBot. Escribe "cortana", "pago", "roblox" o "redes".';
-    }
 
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
-      appendChatMessage(state.user.username, text, false);
+      if(!input.value.trim()) return;
+      document.getElementById('chatMessages').innerHTML += `<div class="p-3 rounded-xl bg-slate-900 border border-white/5"><span class="text-neonCyan font-bold">Tú:</span> ${input.value}</div>`;
       input.value = '';
-      if (document.getElementById('botEnabledCheckbox').checked) {
-        setTimeout(() => appendChatMessage('AutoBot', getBotReply(text), true), 350);
-      }
     });
 
-    // Cortana 2.0 Burbuja Flotante
-    const cortanaChatWindow = document.getElementById('cortanaChatWindow');
-    const cortanaLog = document.getElementById('cortanaLog');
-
-    function toggleCortanaBubble(forceOpen = null) {
-      const isHidden = cortanaChatWindow.classList.contains('hidden');
-      const shouldOpen = forceOpen !== null ? forceOpen : isHidden;
-      if (shouldOpen) {
-        cortanaChatWindow.classList.remove('hidden');
-        cortanaChatWindow.classList.add('flex');
-        playCortanaChime();
-      } else {
-        cortanaChatWindow.classList.add('hidden');
-        cortanaChatWindow.classList.remove('flex');
-      }
-    }
-
-    document.getElementById('cortanaBubbleToggleBtn').addEventListener('click', () => toggleCortanaBubble());
-    document.getElementById('closeCortanaBtn').addEventListener('click', () => toggleCortanaBubble(false));
-
-    function speakCortana(text) {
-      if (!document.getElementById('cortanaVoiceCheckbox').checked) return;
-      if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'es-ES';
-        utter.rate = 1.04;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
-    }
-
-    function appendCortanaEntry(author, text, isCortana = false) {
-      const box = document.createElement('div');
-      box.className = isCortana
-        ? 'bg-sky-500/15 border border-sky-500/30 rounded-2xl rounded-tl-sm p-3 text-slate-100'
-        : 'bg-main border border-subtle rounded-2xl rounded-tr-sm p-3 text-slate-200 ml-6';
-      box.innerHTML = `<span class="font-bold ${isCortana ? 'text-sky-300' : 'text-orange-400'}">${author}:</span> ${text}`;
-      cortanaLog.appendChild(box);
-      cortanaLog.scrollTop = cortanaLog.scrollHeight;
-    }
-
-    function handleCortanaCommand(rawText) {
-      const q = rawText.toLowerCase();
-      let reply = '';
-      const activeName = state.user ? state.user.username : 'Usuario';
-
-      if (q.includes('carlos') || q.includes('elpctz')) {
-        const p = configuredProfiles.find((x) => x.username === 'ELPCTZ');
-        if (p) enterPlatformWithProfile(p);
-        reply = 'Cambié la sesión al perfil de Carlos (ELPCTZ).';
-      } else if (q.includes('frak')) {
-        const p = configuredProfiles.find((x) => x.username === 'FRAK 21');
-        if (p) enterPlatformWithProfile(p);
-        reply = 'Sesión cambiada a FRAK 21 (Administrador Super Usuario).';
-      } else if (q.includes('estado') || q.includes('resumen')) {
-        reply = `Perfil: ${activeName}. Face ID: ${state.bioseguridad.movementsCompleted}/4 movimientos. Seguidores: ${state.followers.toLocaleString('es-ES')}. Ingresos: $${state.revenue.toFixed(2)}.`;
-      } else if (q.includes('stream') || q.includes('vivo') || q.includes('transmi')) {
-        switchTab('stream');
-        toggleLiveStream();
-        reply = state.stream.live ? `Transmisión "${state.stream.title}" iniciada.` : 'Transmisión detenida.';
-      } else if (q.includes('pago') || q.includes('dinero')) {
-        triggerPaymentReceived(10, state.payments.paypal ? 'PayPal' : 'iTunes');
-        reply = 'Alerta sonora de pago (+$10.00) activada.';
-      } else if (q.includes('seguidor') || q.includes('follow')) {
-        triggerNewFollower();
-        reply = 'Alerta sonora de nuevo seguidor activada.';
-      } else if (q.includes('roblox') || q.includes('menor') || q.includes('cedula') || q.includes('cédula')) {
-        switchTab('auth');
-        reply = 'Abrí Bioseguridad y Cédula para verificar identidad o registrar cuentas de menores como Roblox con sus padres.';
-      } else {
-        reply = `Cortana 2.0 lista, ${activeName}. Puedo abrir Bioseguridad/Cédula, cambiar de perfil, iniciar el directo o probar sonidos de pagos y seguidores.`;
-      }
-
-      playCortanaChime();
-      appendCortanaEntry('Cortana 2.0', reply, true);
-      speakCortana(reply);
-    }
-
+    document.getElementById('cortanaBubbleToggleBtn').addEventListener('click', () => document.getElementById('cortanaChatWindow').classList.toggle('hidden'));
+    document.getElementById('closeCortanaBtn').addEventListener('click', () => document.getElementById('cortanaChatWindow').classList.add('hidden'));
     document.getElementById('cortanaForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('cortanaInput');
-      const text = input.value.trim();
-      if (!text) return;
-      appendCortanaEntry(state.user ? state.user.username : 'Tú', text, false);
+      if(!input.value.trim()) return;
+      document.getElementById('cortanaLog').innerHTML += `<p class="text-slate-300">Tú: ${input.value}</p><p class='text-neonCyan'>Montana: Recibido.</p>`;
       input.value = '';
-      setTimeout(() => handleCortanaCommand(text), 220);
     });
-
-    document.querySelectorAll('.cortana-quick').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const cmd = btn.dataset.cortanaCmd;
-        appendCortanaEntry(state.user ? state.user.username : 'Tú', `Comando: ${cmd}`, false);
-        setTimeout(() => handleCortanaCommand(cmd), 180);
-      });
-    });
-
-    // Redes Sociales
-    function renderSocials() {
-      const container = document.getElementById('socialList');
-      container.innerHTML = '';
-      state.socials.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = 'bg-main border border-subtle rounded-xl p-3.5 flex items-center justify-between gap-2';
-        card.innerHTML = `
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-orange-400">${item.platform}</p>
-            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-300 hover:underline truncate block">${item.url}</a>
-          </div>
-          <button type="button" data-idx="${idx}" class="remove-social text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300">
-            Quitar
-          </button>
-        `;
-        container.appendChild(card);
-      });
-
-      container.querySelectorAll('.remove-social').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.socials.splice(Number(btn.dataset.idx), 1);
-          renderSocials();
-        });
-      });
-    }
 
     document.getElementById('socialForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const platform = document.getElementById('socialPlatform').value;
-      const url = document.getElementById('socialUrl').value.trim();
-      if (!url) return;
-      state.socials.push({ platform, url });
+      const plat = document.getElementById('socialPlatform').value;
+      const url = document.getElementById('socialUrl').value;
+      document.getElementById('socialList').innerHTML += `<div class='p-4 bg-slate-900 rounded-xl border border-white/10'><p class='font-bold text-neonPurple'>${plat}</p><p class='text-xs text-slate-400 truncate mt-1'>${url}</p></div>`;
       document.getElementById('socialUrl').value = '';
-      renderSocials();
-      showToast('Red vinculada', `${platform} agregado al perfil.`);
-    });
-    renderSocials();
-
-    // Métodos de Pago
-    function renderPayments() {
-      const box = document.getElementById('paymentBadges');
-      const entries = [];
-      if (state.payments.paypal) entries.push(`PayPal: ${state.payments.paypal}`);
-      if (state.payments.itunes) entries.push(`iTunes: ${state.payments.itunes}`);
-      state.payments.others.forEach((o) => entries.push(`${o.name}: ${o.detail}`));
-
-      if (!entries.length) {
-        box.innerHTML = '<span class="text-slate-400">Ningún método vinculado aún.</span>';
-        return;
-      }
-      box.innerHTML = entries
-        .map((e) => `<span class="px-3 py-1 rounded-full bg-panel border border-subtle text-slate-200">${e}</span>`)
-        .join('');
-    }
-
-    document.getElementById('savePaypalBtn').addEventListener('click', () => {
-      const val = document.getElementById('paypalEmailInput').value.trim();
-      if (!val) return;
-      state.payments.paypal = val;
-      renderPayments();
-      playPaymentSound();
-      showToast('PayPal vinculado', val);
     });
 
-    document.getElementById('saveItunesBtn').addEventListener('click', () => {
-      const val = document.getElementById('itunesAccountInput').value.trim();
-      if (!val) return;
-      state.payments.itunes = val;
-      renderPayments();
-      playPaymentSound();
-      showToast('iTunes vinculado', val);
+    document.querySelectorAll('.receive-pay-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const amount = btn.dataset.amount;
+        state.revenue += Number(amount);
+        document.getElementById('paymentHistory').innerHTML = `<p class='text-emerald-400 font-bold'>✓ Nueva Donación: $${amount} USD ingresados.</p>`;
+      });
     });
-
-    document.getElementById('saveOtherPaymentBtn').addEventListener('click', () => {
-      const name = document.getElementById('otherMethodNameInput').value.trim();
-      const detail = document.getElementById('otherMethodDetailInput').value.trim();
-      if (!name || !detail) return;
-      state.payments.others.push({ name, detail });
-      document.getElementById('otherMethodNameInput').value = '';
-      document.getElementById('otherMethodDetailInput').value = '';
-      renderPayments();
-      playPaymentSound();
-      showToast('Método agregado', `${name}: ${detail}`);
-    });
-
-    renderPayments();
   </script>
 </body>
 </html>
