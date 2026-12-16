@@ -37,6 +37,30 @@
     .mirror-video { transform: scaleX(-1); }
     @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     .animate-live { animation: pulse-live 1.3s infinite; }
+
+    /* Animación de fondo exclusiva de la pantalla de inicio de sesión */
+    @keyframes loginOrbFloatA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(45px, -35px) scale(1.15); }
+    }
+    @keyframes loginOrbFloatB {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-45px, 30px) scale(1.18); }
+    }
+    @keyframes loginGridDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
+    .login-bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 210, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 107, 0, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: loginGridDrift 12s linear infinite;
+    }
+    .login-orb-a { animation: loginOrbFloatA 9s ease-in-out infinite; }
+    .login-orb-b { animation: loginOrbFloatB 11s ease-in-out infinite; }
+
     .whitespace-nowrap { white-space: nowrap; }
     .kbd-mac {
       display: inline-flex;
@@ -72,11 +96,14 @@
   <!-- =========================================================
        PANTALLA DE INICIO DE SESIÓN (PORTAL INICIAL)
   ========================================================== -->
-  <div id="login-screen" class="fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-panel border border-borderDark rounded-2xl p-6 shadow-2xl space-y-5 relative overflow-hidden">
-      <div class="absolute -top-24 -right-24 w-48 h-48 bg-neonBlue/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-neonOrange/10 rounded-full blur-3xl pointer-events-none"></div>
+  <div id="login-screen" class="fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <!-- Capa de animación de fondo -->
+    <div class="fixed inset-0 login-bg-grid pointer-events-none"></div>
+    <div class="fixed -top-24 -right-24 w-72 h-72 bg-neonBlue/15 rounded-full blur-3xl pointer-events-none login-orb-a"></div>
+    <div class="fixed -bottom-24 -left-24 w-72 h-72 bg-neonOrange/15 rounded-full blur-3xl pointer-events-none login-orb-b"></div>
+    <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-discord/10 rounded-full blur-3xl pointer-events-none"></div>
 
+    <div class="w-full max-w-md bg-panel/95 border border-borderDark rounded-2xl p-6 shadow-2xl space-y-5 relative overflow-hidden my-auto">
       <div class="flex items-center gap-3 relative">
         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-neonOrange via-pink-600 to-discord flex items-center justify-center shadow-lg shadow-neonOrange/25">
           <i class="fa-solid fa-broadcast-tower text-white text-xl"></i>
@@ -92,20 +119,59 @@
           <label class="block text-slate-300 font-semibold mb-1">Usuario o Canal</label>
           <div class="relative">
             <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-500"></i>
-            <input type="text" id="login-username" placeholder="Ej: JR_STREAM o Francisco" required class="w-full bg-obsidian border border-borderDark rounded-xl pl-9 pr-3.5 py-2.5 text-white focus:outline-none focus:border-neonBlue" />
+            <input type="text" id="login-username" required class="w-full bg-obsidian border border-borderDark rounded-xl pl-9 pr-3.5 py-2.5 text-white focus:outline-none focus:border-neonBlue" />
           </div>
         </div>
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Código / Clave de Acceso (opcional)</label>
+          <label class="block text-slate-300 font-semibold mb-1">Clave de Acceso</label>
           <div class="relative">
             <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500"></i>
-            <input type="password" id="login-passcode" placeholder="••••••" class="w-full bg-obsidian border border-borderDark rounded-xl pl-9 pr-3.5 py-2.5 text-white focus:outline-none focus:border-neonBlue" />
+            <input type="password" id="login-passcode" class="w-full bg-obsidian border border-borderDark rounded-xl pl-9 pr-3.5 py-2.5 text-white focus:outline-none focus:border-neonBlue" />
           </div>
         </div>
+
+        <div class="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+          <button type="button" onclick="openRecoveryBox('password')" class="text-neonBlue hover:underline font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-key"></i> Olvidé contraseña
+          </button>
+          <button type="button" onclick="openRecoveryBox('user')" class="text-neonOrange hover:underline font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-user-magnifying-glass"></i> Recuperar usuario
+          </button>
+        </div>
+
         <button type="submit" class="w-full py-2.5 rounded-xl bg-neonBlue hover:bg-cyan-400 text-black font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-neonBlue/20">
           <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
         </button>
       </form>
+
+      <!-- Panel de Recuperación de Usuario / Contraseña -->
+      <div id="recovery-panel" class="hidden bg-obsidian border border-neonBlue/40 rounded-xl p-3.5 space-y-2.5 text-xs relative">
+        <div class="flex items-center justify-between border-b border-borderDark pb-1.5">
+          <span id="recovery-title" class="font-bold text-neonBlue flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved"></i> Recuperar Acceso
+          </span>
+          <button type="button" onclick="closeRecoveryBox()" class="text-slate-400 hover:text-white text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p id="recovery-desc" class="text-[11px] text-slate-400"></p>
+        <div id="recovery-user-field">
+          <label class="block text-[11px] text-slate-300 mb-1">Usuario registrado</label>
+          <input type="text" id="recovery-username-input" class="w-full bg-card border border-borderDark rounded-lg px-3 py-2 text-white focus:outline-none focus:border-neonBlue" />
+        </div>
+        <div id="recovery-newpass-field" class="hidden">
+          <label class="block text-[11px] text-slate-300 mb-1">Nueva contraseña</label>
+          <input type="password" id="recovery-newpass-input" class="w-full bg-card border border-borderDark rounded-lg px-3 py-2 text-white focus:outline-none focus:border-neonBlue" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeRecoveryBox()" class="px-3 py-1.5 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-[11px] font-semibold">
+            Cancelar
+          </button>
+          <button type="button" onclick="submitRecoveryAction()" class="px-3 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black text-[11px] font-bold">
+            Aplicar Recuperación
+          </button>
+        </div>
+      </div>
 
       <div class="pt-3 border-t border-borderDark flex items-center justify-between text-[11px] text-slate-400 relative">
         <span><i class="fa-solid fa-shield-halved text-neonGreen mr-1"></i>Sesión local en navegador</span>
@@ -395,21 +461,28 @@
             <button type="button" onclick="switchTab('security')" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5" title="Ver y configurar comandos de teclado Final Cut Pro en Configuración">
               <i class="fa-solid fa-keyboard text-neonBlue"></i> Atajos Mac
             </button>
-            <button type="button" onclick="exportEditedVideo()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5 shadow-md shadow-neonGreen/20">
-              <i class="fa-solid fa-file-export"></i> Exportar .WEBM
+            <button type="button" onclick="exportEditedVideo()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5 shadow-md shadow-neonGreen/20" title="Exportar rango I-O o timeline completo (⌘E)">
+              <i class="fa-solid fa-file-export"></i> <span id="btn-export-label">Exportar .WEBM</span>
             </button>
           </div>
         </div>
 
         <!-- Zona Central: Medios | Monitor | Inspector CapCut -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[360px]">
-          <!-- Panel Izquierdo: Medios & Pistas (Con Drag & Drop real) -->
+          <!-- Panel Izquierdo: Medios & Pistas (Con Drag & Drop real + Borrar Medio) -->
           <div id="media-dropzone" class="lg:col-span-3 bg-panel border-2 border-dashed border-borderDark rounded-xl p-3 flex flex-col justify-between transition">
             <div class="flex-1 flex flex-col">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
-                <span><i class="fa-solid fa-folder-tree text-neonOrange mr-1"></i> Medios Importados</span>
-                <span id="media-count" class="text-[11px] text-neonBlue font-semibold">0 medios</span>
-              </h3>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <i class="fa-solid fa-folder-tree text-neonOrange"></i> Medios Importados
+                </h3>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="btn-clear-all-media" onclick="clearAllMedia()" class="hidden px-1.5 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-[10px] font-bold transition" title="Borrar todos los medios importados">
+                    Borrar todo
+                  </button>
+                  <span id="media-count" class="text-[11px] text-neonBlue font-semibold">0 medios</span>
+                </div>
+              </div>
               <div id="media-bin" class="space-y-1.5 flex-1 max-h-60 overflow-y-auto text-xs">
                 <div class="border border-borderDark/70 bg-obsidian/50 rounded-xl p-4 text-center space-y-2">
                   <i class="fa-solid fa-cloud-arrow-up text-2xl text-neonOrange"></i>
@@ -430,8 +503,9 @@
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="font-mono text-neonOrange font-bold text-sm" id="editor-timecode">00:00:00:00</span>
               <div class="flex items-center gap-2 text-[11px] text-slate-400">
-                <span>In: <strong id="in-point-label" class="text-neonGreen">--:--</strong></span>
-                <span>Out: <strong id="out-point-label" class="text-neonGreen">--:--</strong></span>
+                <span>Inicio (I): <strong id="in-point-label" class="text-neonGreen">--:--</strong></span>
+                <span>Fin (O): <strong id="out-point-label" class="text-neonOrange">--:--</strong></span>
+                <button type="button" id="btn-clear-io" onclick="clearInOutPoints()" class="hidden px-1.5 py-0.5 rounded bg-card hover:bg-slate-800 text-slate-300 text-[10px]" title="Limpiar rango I/O (⌥X)">✕ I/O</button>
                 <span id="playback-speed-badge" class="px-1.5 py-0.5 rounded bg-card text-neonBlue font-bold">1.0x</span>
               </div>
             </div>
@@ -443,7 +517,7 @@
               <div id="editor-empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
                 <i class="fa-solid fa-clapperboard text-3xl text-slate-600 mb-2"></i>
                 <p class="text-xs text-slate-300 font-semibold">Monitor de Programa</p>
-                <p class="text-[11px] text-slate-500 mt-1">Importa un video o pulsa "Demo IA" · Usa Espacio/K o J/K/L</p>
+                <p class="text-[11px] text-slate-500 mt-1">Usa <span class="text-neonGreen font-bold">I</span> para iniciar y <span class="text-neonOrange font-bold">O</span> para finalizar el rango a exportar (<span class="text-neonBlue font-bold">⌘E</span>).</p>
               </div>
               <div id="ai-listening-hud" class="hidden absolute top-3 left-3 bg-obsidian/90 border border-neonGreen/60 px-3 py-1.5 rounded-lg flex items-center gap-2 text-[11px]">
                 <span class="w-2 h-2 rounded-full bg-neonGreen animate-live"></span>
@@ -453,7 +527,7 @@
             </div>
 
             <div class="flex items-center justify-center gap-2.5 mt-2.5">
-              <button type="button" onclick="setInPoint()" title="Marcar Entrada (I)" class="px-2 py-1 rounded bg-card hover:bg-slate-800 text-[11px] text-neonGreen font-bold border border-borderDark">I</button>
+              <button type="button" onclick="setInPoint()" title="Marcar Inicio / Start (I)" class="px-2.5 py-1 rounded bg-neonGreen/15 hover:bg-neonGreen/25 text-[11px] text-neonGreen font-bold border border-neonGreen/40">I · Inicio</button>
               <button type="button" onclick="stepFrame(-1)" title="Fotograma anterior (←)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-backward-step"></i></button>
               <button type="button" onclick="shuttleReverse()" title="Rebobinar (J)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">J</button>
               <button type="button" onclick="toggleEditorPlay()" id="btn-editor-play" title="Play/Pausa (Espacio / K)" class="w-10 h-10 rounded-full bg-neonOrange hover:bg-orange-500 text-black font-bold text-sm flex items-center justify-center shadow-lg shadow-neonOrange/20">
@@ -461,7 +535,7 @@
               </button>
               <button type="button" onclick="shuttleForward()" title="Avance rápido (L)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">L</button>
               <button type="button" onclick="stepFrame(1)" title="Fotograma siguiente (→)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-forward-step"></i></button>
-              <button type="button" onclick="setOutPoint()" title="Marcar Salida (O)" class="px-2 py-1 rounded bg-card hover:bg-slate-800 text-[11px] text-neonGreen font-bold border border-borderDark">O</button>
+              <button type="button" onclick="setOutPoint()" title="Marcar Fin / End (O)" class="px-2.5 py-1 rounded bg-neonOrange/15 hover:bg-neonOrange/25 text-[11px] text-neonOrange font-bold border border-neonOrange/40">O · Fin</button>
             </div>
           </div>
 
@@ -516,12 +590,15 @@
         <!-- LÍNEA DE TIEMPO MAGNÉTICA (FCP / CAPCUT TIMELINE) -->
         <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderDark pb-2">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setEditorTool('select')" id="tool-btn-select" class="px-2.5 py-1 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue text-xs font-bold flex items-center gap-1.5" title="Herramienta Selección (A)">
                 <i class="fa-solid fa-arrow-pointer"></i> Selección (A)
               </button>
               <button type="button" onclick="setEditorTool('blade')" id="tool-btn-blade" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1.5" title="Herramienta Cuchilla / Blade (B)">
                 <i class="fa-solid fa-scissors text-neonOrange"></i> Cuchilla (B)
+              </button>
+              <button type="button" onclick="selectClipAtPlayhead()" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-semibold" title="Seleccionar Clip en Cabezal (X)">
+                Sel. Clip (X)
               </button>
               <button type="button" onclick="trimClipStartToPlayhead()" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-semibold" title="Recortar Inicio al Cabezal (⌥[)">
                 Trim Inicio (⌥[)
@@ -552,6 +629,11 @@
           <!-- Contenedor Scrolleable del Timeline -->
           <div id="timeline-scroll-area" class="relative overflow-x-auto bg-obsidian border border-borderDark rounded-lg p-2 min-h-[168px]" ondragover="handleTimelineDragOver(event)" ondrop="handleTimelineDrop(event)">
             <div id="timeline-canvas-inner" class="relative min-w-full" style="width: 1200px;">
+              <!-- Rango marcado por I y O -->
+              <div id="timeline-io-range" class="hidden absolute top-0 bottom-0 bg-neonGreen/10 border-x-2 border-neonGreen/70 z-10 pointer-events-none">
+                <span id="io-range-badge" class="absolute top-0.5 left-1.5 px-1.5 py-0.2 rounded bg-neonGreen text-black text-[9px] font-extrabold">I–O</span>
+              </div>
+
               <!-- Regla de tiempo -->
               <div id="timeline-ruler" onclick="scrubTimelineClick(event)" class="h-6 border-b border-borderDark relative cursor-pointer text-[10px] font-mono text-slate-500 select-none"></div>
 
@@ -598,12 +680,12 @@
           <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-2">
             <span class="px-2 py-0.5 rounded bg-neonOrange/20 text-neonOrange font-bold text-[10px]">RETO ACTIVO</span>
             <h3 class="font-bold text-white text-sm">Mejor Highlight 9:16 con Auto-Corte IA</h3>
-            <p class="text-slate-400">Importa tu partida, usa cortes rápidos con <span class="kbd-mac">⌘B</span> y exporta en vertical.</p>
+            <p class="text-slate-400">Marca inicio con <span class="kbd-mac">I</span>, fin con <span class="kbd-mac">O</span> y exporta con <span class="kbd-mac">⌘E</span>.</p>
           </div>
           <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-2">
             <span class="px-2 py-0.5 rounded bg-neonBlue/20 text-neonBlue font-bold text-[10px]">PLANTILLA FCP</span>
-            <h3 class="font-bold text-white text-sm">Flujo Rápido J-K-L + Blade</h3>
-            <p class="text-slate-400">Todos los comandos estándar de Final Cut Pro para Mac están activos y personalizables en Configuración.</p>
+            <h3 class="font-bold text-white text-sm">Flujo Rápido J-K-L + I/O + Blade</h3>
+            <p class="text-slate-400">Todos los comandos estándar de Final Cut Pro para Mac están activos en Configuración.</p>
           </div>
           <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-2">
             <span class="px-2 py-0.5 rounded bg-neonGreen/20 text-neonGreen font-bold text-[10px]">MONTANA 2.0 IA</span>
@@ -660,7 +742,7 @@
               <h3 class="text-xs font-bold uppercase tracking-wider text-neonBlue flex items-center gap-1.5">
                 <i class="fa-brands fa-apple text-white text-sm"></i> Probador de Atajos Mac en Vivo
               </h3>
-              <p class="text-[11px] text-slate-400">Pulsa cualquier combinación (ej. <span class="kbd-mac">⌘B</span>, <span class="kbd-mac">J</span>, <span class="kbd-mac">K</span>, <span class="kbd-mac">L</span>, <span class="kbd-mac">⌥[</span>) para verificar su detección:</p>
+              <p class="text-[11px] text-slate-400">Pulsa cualquier combinación (ej. <span class="kbd-mac">I</span>, <span class="kbd-mac">O</span>, <span class="kbd-mac">⌘E</span>, <span class="kbd-mac">⌘B</span>, <span class="kbd-mac">J</span>, <span class="kbd-mac">K</span>, <span class="kbd-mac">L</span>) para verificar su detección:</p>
               <div id="mac-shortcut-tester" tabindex="0" class="bg-obsidian border border-borderDark focus:border-neonBlue rounded-xl p-3 text-center cursor-pointer outline-none">
                 <p id="tester-combo" class="font-mono font-bold text-neonGreen text-sm">Haz clic aquí y pulsa una tecla...</p>
                 <p id="tester-action" class="text-[11px] text-slate-400 mt-1">Esperando entrada de teclado macOS / FCP</p>
@@ -675,7 +757,7 @@
                 <h2 class="text-base font-bold text-white flex items-center gap-2">
                   <i class="fa-solid fa-keyboard text-neonBlue"></i> Comandos de Teclado Final Cut Pro (macOS)
                 </h2>
-                <p class="text-xs text-slate-400 mt-0.5">Atajos oficiales de Final Cut Pro X integrados en el Editor IA (compatibles con ⌘ Command, ⌥ Option y ⇧ Shift).</p>
+                <p class="text-xs text-slate-400 mt-0.5">Atajos oficiales de Final Cut Pro integrados en el Editor IA (incluye <span class="text-neonGreen font-semibold">I</span> Inicio, <span class="text-neonOrange font-semibold">O</span> Fin y <span class="text-neonBlue font-semibold">⌘E</span> Exportar).</p>
               </div>
               <label class="flex items-center gap-2 bg-obsidian border border-borderDark px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer">
                 <input type="checkbox" id="fcp-shortcuts-enabled" checked onchange="toggleFcpShortcuts(this.checked)" class="accent-neonGreen" />
@@ -687,14 +769,14 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="relative flex-1 min-w-[200px]">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
-                <input type="text" id="fcp-shortcut-search" oninput="renderFcpShortcutsTable()" placeholder="Buscar comando (ej: cuchilla, trim, rebobinar, marcador)..." class="w-full bg-obsidian border border-borderDark rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-neonBlue" />
+                <input type="text" id="fcp-shortcut-search" oninput="renderFcpShortcutsTable()" placeholder="Buscar comando (ej: inicio, fin, exportar, cuchilla, trim)..." class="w-full bg-obsidian border border-borderDark rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-neonBlue" />
               </div>
               <div class="flex flex-wrap items-center gap-1 text-[11px]" id="fcp-category-filters">
                 <button type="button" onclick="setFcpCategory('all', this)" class="fcp-cat-btn px-2.5 py-1 rounded-lg bg-neonBlue/20 text-neonBlue border border-neonBlue/40 font-semibold">Todos</button>
                 <button type="button" onclick="setFcpCategory('playback', this)" class="fcp-cat-btn px-2.5 py-1 rounded-lg bg-card text-slate-300 hover:text-white">Reproducción JKL</button>
                 <button type="button" onclick="setFcpCategory('tools', this)" class="fcp-cat-btn px-2.5 py-1 rounded-lg bg-card text-slate-300 hover:text-white">Herramientas</button>
-                <button type="button" onclick="setFcpCategory('trim', this)" class="fcp-cat-btn px-2.5 py-1 rounded-lg bg-card text-slate-300 hover:text-white">Cortes y Trim</button>
-                <button type="button" onclick="setFcpCategory('timeline', this)" class="fcp-cat-btn px-2.5 py-1 rounded-lg bg-card text-slate-300 hover:text-white">Línea de Tiempo</button>
+                <button type="button" onclick="setFcpCategory('trim', this)" class="fcp-cat-btn px-2.5 py-1 rounded-lg bg-card text-slate-300 hover:text-white">Rango I/O y Trim</button>
+                <button type="button" onclick="setFcpCategory('timeline', this)" class="fcp-cat-btn px-2.5 py-1 rounded-lg bg-card text-slate-300 hover:text-white">Timeline y Exportar</button>
               </div>
             </div>
 
@@ -722,6 +804,102 @@
 
   <script>
     const SESSION_KEY = 'jr_stream_session_v1';
+    const ACCOUNTS_KEY = 'jr_stream_accounts_v1';
+    let recoveryMode = 'password';
+
+    function getSavedAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAccountCredential(username, passcode) {
+      const accounts = getSavedAccounts();
+      const cleanUser = (username || '').trim();
+      if (!cleanUser) return;
+      accounts[cleanUser] = {
+        username: cleanUser,
+        passcode: passcode || '',
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      localStorage.setItem('jr_last_username', cleanUser);
+    }
+
+    function openRecoveryBox(mode) {
+      recoveryMode = mode;
+      const panel = document.getElementById('recovery-panel');
+      const title = document.getElementById('recovery-title');
+      const desc = document.getElementById('recovery-desc');
+      const userField = document.getElementById('recovery-user-field');
+      const newPassField = document.getElementById('recovery-newpass-field');
+      const recUserInput = document.getElementById('recovery-username-input');
+      const recPassInput = document.getElementById('recovery-newpass-input');
+
+      panel.classList.remove('hidden');
+      recPassInput.value = '';
+
+      if (mode === 'password') {
+        title.innerHTML = '<i class="fa-solid fa-key"></i> Olvidé contraseña';
+        desc.textContent = 'Ingresa tu usuario y define una nueva contraseña para acceder.';
+        userField.classList.remove('hidden');
+        newPassField.classList.remove('hidden');
+        recUserInput.value = document.getElementById('login-username').value.trim() || localStorage.getItem('jr_last_username') || '';
+        recPassInput.focus();
+      } else {
+        title.innerHTML = '<i class="fa-solid fa-user-magnifying-glass"></i> Recuperar usuario';
+        desc.textContent = 'Indica el usuario a recuperar o restablecer para cargarlo en el acceso.';
+        userField.classList.remove('hidden');
+        newPassField.classList.add('hidden');
+        recUserInput.value = localStorage.getItem('jr_last_username') || '';
+        recUserInput.focus();
+      }
+    }
+
+    function closeRecoveryBox() {
+      document.getElementById('recovery-panel').classList.add('hidden');
+    }
+
+    function submitRecoveryAction() {
+      const recUserInput = document.getElementById('recovery-username-input');
+      const recPassInput = document.getElementById('recovery-newpass-input');
+      const loginUserInput = document.getElementById('login-username');
+      const loginPassInput = document.getElementById('login-passcode');
+      const accounts = getSavedAccounts();
+
+      if (recoveryMode === 'password') {
+        const targetUser = (recUserInput.value || '').trim();
+        const newPass = recPassInput.value;
+        if (!targetUser) {
+          showToast('Usuario Requerido', 'Escribe el usuario cuya contraseña deseas cambiar.', 'fa-circle-exclamation', 'text-neonOrange');
+          return;
+        }
+        saveAccountCredential(targetUser, newPass);
+        loginUserInput.value = targetUser;
+        loginPassInput.value = newPass;
+        closeRecoveryBox();
+        showToast('Contraseña Actualizada', `Nueva clave guardada para ${targetUser}.`, 'fa-key', 'text-neonGreen');
+      } else {
+        const typedUser = (recUserInput.value || '').trim();
+        const savedKeys = Object.keys(accounts);
+        const foundUser = typedUser || localStorage.getItem('jr_last_username') || savedKeys[savedKeys.length - 1] || '';
+
+        if (!foundUser) {
+          showToast('Sin Usuario Guardado', 'Escribe un nombre de usuario para recuperarlo.', 'fa-user-magnifying-glass', 'text-neonOrange');
+          return;
+        }
+
+        const matchedKey = Object.keys(accounts).find(k => k.toLowerCase() === foundUser.toLowerCase()) || foundUser;
+        loginUserInput.value = matchedKey;
+        if (accounts[matchedKey] && accounts[matchedKey].passcode) {
+          loginPassInput.value = accounts[matchedKey].passcode;
+        }
+        closeRecoveryBox();
+        showToast('Usuario Recuperado', `Usuario cargado: ${matchedKey}`, 'fa-user-check', 'text-neonBlue');
+      }
+    }
 
     function initSession() {
       const saved = localStorage.getItem(SESSION_KEY);
@@ -732,7 +910,7 @@
         try {
           const data = JSON.parse(saved);
           if (data && data.loggedIn) {
-            applyUserSessionUI(data.username || 'JR_STREAM');
+            applyUserSessionUI(data.username || 'Invitado');
             loginScreen.classList.add('hidden');
             studioShell.classList.remove('hidden');
             return;
@@ -747,7 +925,7 @@
     }
 
     function applyUserSessionUI(username) {
-      const cleanName = (username || 'JR_STREAM').trim();
+      const cleanName = (username || 'Invitado').trim();
       document.getElementById('session-user-badge').textContent = cleanName;
       document.getElementById('settings-active-user').textContent = cleanName;
       document.getElementById('overlay-channel-tag').textContent = '@' + cleanName.replace(/\s+/g, '_');
@@ -758,8 +936,12 @@
     function handleLoginSubmit(event) {
       event.preventDefault();
       const userInput = document.getElementById('login-username');
-      const username = (userInput.value || 'JR_STREAM').trim();
+      const passInput = document.getElementById('login-passcode');
+      const username = (userInput.value || '').trim();
+      const passcode = passInput ? passInput.value : '';
+      if (!username) return;
 
+      saveAccountCredential(username, passcode);
       localStorage.setItem(SESSION_KEY, JSON.stringify({
         loggedIn: true,
         username: username,
@@ -767,6 +949,7 @@
       }));
 
       applyUserSessionUI(username);
+      closeRecoveryBox();
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('studio-shell').classList.remove('hidden');
       showToast('Sesión Iniciada', `Bienvenido al estudio, ${username}`, 'fa-circle-check', 'text-neonGreen');
@@ -780,6 +963,7 @@
       }));
 
       applyUserSessionUI('Invitado');
+      closeRecoveryBox();
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('studio-shell').classList.remove('hidden');
       showToast('Modo Invitado', 'Has entrado al estudio JR STREAM + Montana 2.0', 'fa-user-check', 'text-neonBlue');
@@ -798,6 +982,7 @@
       const passField = document.getElementById('login-passcode');
       if (userField) userField.value = '';
       if (passField) passField.value = '';
+      closeRecoveryBox();
 
       document.getElementById('studio-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
@@ -1085,16 +1270,19 @@
     function resetEditorProject() {
       if (editorState.isPlaying) toggleEditorPlay();
       saveUndoSnapshot();
+      editorState.mediaBin.forEach(m => {
+        if (m.url && !m.isSynthetic) {
+          try { URL.revokeObjectURL(m.url); } catch (e) {}
+        }
+      });
       editorState.mediaBin = [];
       editorState.videoClips = [];
       editorState.audioClips = [];
       editorState.markers = [];
       editorState.selectedClipId = null;
       editorState.playhead = 0;
-      editorState.inPoint = null;
-      editorState.outPoint = null;
-      document.getElementById('in-point-label').textContent = '--:--';
-      document.getElementById('out-point-label').textContent = '--:--';
+      editorState.activeVideoElementSrc = null;
+      clearInOutPoints(true);
       document.getElementById('editor-empty-state').classList.remove('hidden');
       renderMediaBin();
       renderTimeline();
@@ -1283,9 +1471,92 @@
       showToast('Proyecto Demo IA Listo', '3 clips de video y 1 pista de audio cargados en el timeline.', 'fa-wand-magic-sparkles', 'text-neonBlue');
     }
 
+    function deleteMediaItem(mediaId) {
+      const idx = editorState.mediaBin.findIndex(m => m.id === mediaId);
+      if (idx === -1) return;
+
+      saveUndoSnapshot();
+      const removed = editorState.mediaBin[idx];
+      editorState.mediaBin.splice(idx, 1);
+
+      if (removed.url && !removed.isSynthetic) {
+        try { URL.revokeObjectURL(removed.url); } catch (e) {}
+      }
+
+      if (removed.type === 'video') {
+        const removedClipIds = new Set(
+          editorState.videoClips.filter(c => c.mediaId === mediaId).map(c => c.id)
+        );
+        editorState.videoClips = editorState.videoClips.filter(c => c.mediaId !== mediaId);
+        if (removedClipIds.has(editorState.selectedClipId)) {
+          editorState.selectedClipId = editorState.videoClips[0]?.id || null;
+        }
+        repackMagneticTimeline();
+      } else {
+        editorState.audioClips = editorState.audioClips.filter(c => c.mediaId !== mediaId);
+      }
+
+      if (!editorState.videoClips.length) {
+        if (editorState.isPlaying) toggleEditorPlay();
+        editorState.playhead = 0;
+        editorState.activeVideoElementSrc = null;
+        const vid = document.getElementById('editor-source-video');
+        vid.pause();
+        vid.removeAttribute('src');
+        document.getElementById('editor-empty-state').classList.remove('hidden');
+        clearPreviewCanvas();
+      } else {
+        const maxEnd = editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0);
+        if (editorState.playhead > maxEnd) editorState.playhead = 0;
+        syncVideoFrameAtPlayhead();
+      }
+
+      updateInspectorFromSelection();
+      renderMediaBin();
+      renderTimeline();
+      showToast(
+        removed.type === 'video' ? 'Video Eliminado' : 'Audio Eliminado',
+        `"${removed.name}" eliminado de Medios Importados y del timeline.`,
+        'fa-trash-can',
+        'text-red-400'
+      );
+    }
+
+    function clearAllMedia() {
+      if (!editorState.mediaBin.length) return;
+      saveUndoSnapshot();
+      const count = editorState.mediaBin.length;
+      editorState.mediaBin.forEach(m => {
+        if (m.url && !m.isSynthetic) {
+          try { URL.revokeObjectURL(m.url); } catch (e) {}
+        }
+      });
+      if (editorState.isPlaying) toggleEditorPlay();
+      editorState.mediaBin = [];
+      editorState.videoClips = [];
+      editorState.audioClips = [];
+      editorState.selectedClipId = null;
+      editorState.playhead = 0;
+      editorState.activeVideoElementSrc = null;
+      const vid = document.getElementById('editor-source-video');
+      vid.pause();
+      vid.removeAttribute('src');
+      document.getElementById('editor-empty-state').classList.remove('hidden');
+      clearPreviewCanvas();
+      updateInspectorFromSelection();
+      renderMediaBin();
+      renderTimeline();
+      showToast('Medios Borrados', `Se eliminaron ${count} medio(s) importado(s).`, 'fa-trash-can', 'text-red-400');
+    }
+
     function renderMediaBin() {
       const bin = document.getElementById('media-bin');
+      const clearAllBtn = document.getElementById('btn-clear-all-media');
       document.getElementById('media-count').textContent = `${editorState.mediaBin.length} medios`;
+      if (clearAllBtn) {
+        clearAllBtn.classList.toggle('hidden', editorState.mediaBin.length === 0);
+      }
+
       if (!editorState.mediaBin.length) {
         bin.innerHTML = `
           <div class="border border-borderDark/70 bg-obsidian/50 rounded-xl p-4 text-center space-y-2">
@@ -1299,15 +1570,20 @@
       bin.innerHTML = editorState.mediaBin.map(item => `
         <div class="bg-obsidian border border-borderDark hover:border-neonBlue/50 rounded-lg p-2 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <i class="fa-solid ${item.type === 'video' ? 'fa-film text-neonOrange' : 'fa-music text-purple-400'}"></i>
+            <i class="fa-solid ${item.type === 'video' ? 'fa-film text-neonOrange' : 'fa-music text-purple-400'} shrink-0"></i>
             <div class="truncate">
               <p class="text-white font-semibold truncate">${escapeHtml(item.name)}</p>
-              <p class="text-[10px] text-slate-400">${item.duration.toFixed(1)}s</p>
+              <p class="text-[10px] text-slate-400">${item.duration.toFixed(1)}s · ${item.type === 'video' ? 'Video' : 'Audio'}</p>
             </div>
           </div>
-          <button type="button" onclick="addMediaById('${item.id}')" class="px-2 py-1 rounded bg-card hover:bg-neonBlue hover:text-black text-neonBlue text-[10px] font-bold shrink-0" title="Añadir otra copia a la línea de tiempo">
-            + Timeline
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="addMediaById('${item.id}')" class="px-2 py-1 rounded bg-card hover:bg-neonBlue hover:text-black text-neonBlue text-[10px] font-bold transition" title="Añadir otra copia a la línea de tiempo">
+              + Timeline
+            </button>
+            <button type="button" onclick="deleteMediaItem('${item.id}')" class="w-6 h-6 rounded bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 text-[10px] flex items-center justify-center transition" title="Borrar este medio importado">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
         </div>
       `).join('');
     }
@@ -1374,7 +1650,31 @@
     function getTotalTimelineDuration() {
       const vEnd = editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0);
       const aEnd = editorState.audioClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0);
-      return Math.max(15, vEnd + 3, aEnd + 3);
+      const ioEnd = Math.max(editorState.inPoint || 0, editorState.outPoint || 0);
+      return Math.max(15, vEnd + 3, aEnd + 3, ioEnd + 2);
+    }
+
+    function updateIoRangeVisual() {
+      const pps = getPixelsPerSecond();
+      const box = document.getElementById('timeline-io-range');
+      const clearBtn = document.getElementById('btn-clear-io');
+      const exportLabel = document.getElementById('btn-export-label');
+      const hasIn = typeof editorState.inPoint === 'number';
+      const hasOut = typeof editorState.outPoint === 'number';
+
+      if (clearBtn) clearBtn.classList.toggle('hidden', !hasIn && !hasOut);
+
+      if (hasIn && hasOut && editorState.outPoint > editorState.inPoint) {
+        const start = editorState.inPoint;
+        const end = editorState.outPoint;
+        box.style.left = (start * pps) + 'px';
+        box.style.width = Math.max(8, (end - start) * pps) + 'px';
+        box.classList.remove('hidden');
+        if (exportLabel) exportLabel.textContent = `Exportar I–O (${formatShortTime(end - start)})`;
+      } else {
+        box.classList.add('hidden');
+        if (exportLabel) exportLabel.textContent = 'Exportar .WEBM';
+      }
     }
 
     function renderTimeline() {
@@ -1391,8 +1691,14 @@
         const left = s * pps;
         rulerHtml += `<div class="absolute top-0 bottom-0 border-l border-borderDark/80 pl-1" style="left:${left}px">${formatShortTime(s)}</div>`;
       }
+      if (typeof editorState.inPoint === 'number') {
+        rulerHtml += `<div class="absolute top-0 bottom-0 w-0.5 bg-neonGreen z-10" style="left:${editorState.inPoint * pps}px" title="Inicio (I)"><span class="px-1 bg-neonGreen text-black font-bold text-[9px] rounded">I</span></div>`;
+      }
+      if (typeof editorState.outPoint === 'number') {
+        rulerHtml += `<div class="absolute top-0 bottom-0 w-0.5 bg-neonOrange z-10" style="left:${editorState.outPoint * pps}px" title="Fin (O)"><span class="px-1 bg-neonOrange text-black font-bold text-[9px] rounded">O</span></div>`;
+      }
       editorState.markers.forEach(m => {
-        rulerHtml += `<div class="absolute top-0 bottom-0 w-0.5 bg-neonGreen" style="left:${m.time * pps}px" title="Marcador: ${m.label}"><i class="fa-solid fa-bookmark text-neonGreen text-[9px] -ml-1"></i></div>`;
+        rulerHtml += `<div class="absolute top-0 bottom-0 w-0.5 bg-cyan-300" style="left:${m.time * pps}px" title="Marcador: ${m.label}"><i class="fa-solid fa-bookmark text-cyan-300 text-[9px] -ml-1"></i></div>`;
       });
       ruler.innerHTML = rulerHtml;
 
@@ -1433,6 +1739,7 @@
         `;
       }).join('');
 
+      updateIoRangeVisual();
       updatePlayheadPosition();
     }
 
@@ -1463,6 +1770,18 @@
       editorState.selectedClipId = clipId;
       updateInspectorFromSelection();
       renderTimeline();
+    }
+
+    function selectClipAtPlayhead() {
+      const clip = getActiveClipAt(editorState.playhead) || editorState.videoClips[0];
+      if (!clip) {
+        showToast('Sin Clip (X)', 'No hay ningún clip en el cabezal.', 'fa-circle-info', 'text-slate-400');
+        return;
+      }
+      editorState.selectedClipId = clip.id;
+      updateInspectorFromSelection();
+      renderTimeline();
+      showToast('Clip Seleccionado (X)', `Seleccionado: ${clip.name}`, 'fa-check', 'text-neonBlue');
     }
 
     function setEditorTool(tool) {
@@ -1659,13 +1978,39 @@
     }
 
     function setInPoint() {
-      editorState.inPoint = editorState.playhead;
+      editorState.inPoint = Number(editorState.playhead.toFixed(2));
+      if (typeof editorState.outPoint === 'number' && editorState.outPoint <= editorState.inPoint) {
+        editorState.outPoint = editorState.inPoint + 2;
+        document.getElementById('out-point-label').textContent = formatShortTime(editorState.outPoint);
+      }
       document.getElementById('in-point-label').textContent = formatShortTime(editorState.inPoint);
+      renderTimeline();
+      showToast('Inicio Marcado (I)', `Punto de inicio en ${formatShortTime(editorState.inPoint)}`, 'fa-play', 'text-neonGreen');
     }
 
     function setOutPoint() {
-      editorState.outPoint = editorState.playhead;
+      editorState.outPoint = Number(editorState.playhead.toFixed(2));
+      if (typeof editorState.inPoint !== 'number') {
+        editorState.inPoint = 0;
+        document.getElementById('in-point-label').textContent = formatShortTime(0);
+      }
+      if (editorState.outPoint <= editorState.inPoint) {
+        editorState.outPoint = Math.max(0.5, editorState.inPoint + 1);
+      }
       document.getElementById('out-point-label').textContent = formatShortTime(editorState.outPoint);
+      renderTimeline();
+      showToast('Fin Marcado (O)', `Punto de finalización en ${formatShortTime(editorState.outPoint)}`, 'fa-stop', 'text-neonOrange');
+    }
+
+    function clearInOutPoints(silent = false) {
+      editorState.inPoint = null;
+      editorState.outPoint = null;
+      document.getElementById('in-point-label').textContent = '--:--';
+      document.getElementById('out-point-label').textContent = '--:--';
+      renderTimeline();
+      if (!silent) {
+        showToast('Rango I/O Limpiado (⌥X)', 'Se exportará toda la línea de tiempo.', 'fa-eraser', 'text-slate-300');
+      }
     }
 
     function getActiveClipAt(t) {
@@ -1792,6 +2137,13 @@
         showToast('Nada que exportar', 'Añade al menos un video a la línea de tiempo.', 'fa-circle-exclamation', 'text-neonOrange');
         return;
       }
+
+      const timelineEnd = editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0);
+      const hasRange = typeof editorState.inPoint === 'number' && typeof editorState.outPoint === 'number' && editorState.outPoint > editorState.inPoint;
+      const startSec = hasRange ? Math.max(0, editorState.inPoint) : 0;
+      const endSec = hasRange ? Math.min(Math.max(timelineEnd, editorState.outPoint), editorState.outPoint) : timelineEnd;
+      const renderDur = Math.max(0.5, endSec - startSec);
+
       const canvas = document.getElementById('editor-preview-canvas');
       const stream = canvas.captureStream(30);
       const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
@@ -1803,28 +2155,48 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `JR_STREAM_EDIT_${Date.now()}.webm`;
+        a.download = `JR_STREAM_${hasRange ? 'RANGO_IO_' : ''}${Date.now()}.webm`;
         a.click();
-        showToast('Exportación Lista', 'Tu video .WEBM se descargó correctamente.', 'fa-file-export', 'text-neonGreen');
+        showToast(
+          'Exportación Lista',
+          hasRange
+            ? `Rango ${formatShortTime(startSec)} – ${formatShortTime(endSec)} exportado en .WEBM.`
+            : 'Tu video .WEBM completo se descargó correctamente.',
+          'fa-file-export',
+          'text-neonGreen'
+        );
       };
 
-      editorState.playhead = 0;
+      editorState.playhead = startSec;
+      updatePlayheadPosition();
+      await syncVideoFrameAtPlayhead();
+
       recorder.start();
       if (!editorState.isPlaying) toggleEditorPlay();
 
-      const totalDur = editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 2);
-      showToast('Renderizando Video...', `Grabando salida en tiempo real (${totalDur.toFixed(1)}s)...`, 'fa-spinner', 'text-neonBlue');
+      showToast(
+        'Exportando Video...',
+        hasRange
+          ? `Renderizando rango I–O (${renderDur.toFixed(1)}s)...`
+          : `Renderizando timeline (${renderDur.toFixed(1)}s)...`,
+        'fa-spinner',
+        'text-neonBlue'
+      );
 
       setTimeout(() => {
         if (editorState.isPlaying) toggleEditorPlay();
         if (recorder.state !== 'inactive') recorder.stop();
-      }, Math.min(15000, totalDur * 1000));
+      }, Math.min(20000, renderDur * 1000));
     }
 
     let fcpShortcutsEnabled = true;
     let activeFcpCategory = 'all';
 
     const FCP_MAC_SHORTCUTS = [
+      { id: 'mark_in', cat: 'trim', name: 'Marcar Inicio / Start (In)', keys: 'I', desc: 'Define el inicio del rango (I) para reproducción o exportación.', run: () => setInPoint() },
+      { id: 'mark_out', cat: 'trim', name: 'Marcar Fin / End (Out)', keys: 'O', desc: 'Define el final del rango (O) para reproducción o exportación.', run: () => setOutPoint() },
+      { id: 'clear_io', cat: 'trim', name: 'Limpiar Rango Inicio / Fin', keys: '⌥ X', desc: 'Elimina las marcas I y O para exportar el timeline completo.', run: () => clearInOutPoints() },
+      { id: 'export_video', cat: 'timeline', name: 'Exportar Video (.WEBM)', keys: '⌘ E', desc: 'Exporta el rango marcado (I–O) o toda la línea de tiempo.', run: () => exportEditedVideo() },
       { id: 'play_pause', cat: 'playback', name: 'Reproducir / Pausar', keys: 'Espacio / K', desc: 'Inicia o detiene la reproducción en el cabezal.', run: () => toggleEditorPlay() },
       { id: 'shuttle_rev', cat: 'playback', name: 'Rebobinar (Shuttle Atrás)', keys: 'J', desc: 'Reproduce hacia atrás; pulsa varias veces para 2x / 4x.', run: () => shuttleReverse() },
       { id: 'shuttle_fwd', cat: 'playback', name: 'Avance Rápido (Shuttle Adelante)', keys: 'L', desc: 'Reproduce hacia adelante; pulsa varias veces para 2x / 4x.', run: () => shuttleForward() },
@@ -1832,12 +2204,11 @@
       { id: 'step_next', cat: 'playback', name: 'Fotograma Siguiente', keys: '→', desc: 'Avanza exactamente 1 fotograma.', run: () => stepFrame(1) },
       { id: 'tool_select', cat: 'tools', name: 'Herramienta Selección', keys: 'A', desc: 'Activa el puntero estándar para seleccionar clips.', run: () => setEditorTool('select') },
       { id: 'tool_blade', cat: 'tools', name: 'Herramienta Cuchilla (Blade)', keys: 'B', desc: 'Cambia el cursor a cuchilla para cortar clips con clic.', run: () => setEditorTool('blade') },
+      { id: 'select_clip', cat: 'tools', name: 'Seleccionar Clip en Cabezal', keys: 'X', desc: 'Selecciona el clip ubicado bajo el cabezal de reproducción.', run: () => selectClipAtPlayhead() },
       { id: 'blade_cut', cat: 'trim', name: 'Cortar en el Cabezal', keys: '⌘ B', desc: 'Divide el clip activo justo donde está el cabezal.', run: () => splitAtPlayhead() },
       { id: 'trim_start', cat: 'trim', name: 'Recortar Inicio al Cabezal', keys: '⌥ [', desc: 'Recorta el punto de entrada del clip hasta el cabezal.', run: () => trimClipStartToPlayhead() },
       { id: 'trim_end', cat: 'trim', name: 'Recortar Fin al Cabezal', keys: '⌥ ]', desc: 'Recorta el punto de salida del clip hasta el cabezal.', run: () => trimClipEndToPlayhead() },
-      { id: 'mark_in', cat: 'trim', name: 'Marcar Punto de Entrada (In)', keys: 'I', desc: 'Define el inicio del rango de selección.', run: () => setInPoint() },
-      { id: 'mark_out', cat: 'trim', name: 'Marcar Punto de Salida (Out)', keys: 'O', desc: 'Define el final del rango de selección.', run: () => setOutPoint() },
-      { id: 'add_marker', cat: 'timeline', name: 'Añadir Marcador', keys: 'M', desc: 'Coloca un marcador verde en la regla de tiempo.', run: () => addTimelineMarker() },
+      { id: 'add_marker', cat: 'timeline', name: 'Añadir Marcador', keys: 'M', desc: 'Coloca un marcador en la regla de tiempo.', run: () => addTimelineMarker() },
       { id: 'toggle_snap', cat: 'timeline', name: 'Activar / Desactivar Magnético', keys: 'N', desc: 'Alterna el ajuste magnético (Snapping) en el timeline.', run: () => {
         const cb = document.getElementById('timeline-snapping');
         cb.checked = !cb.checked;
@@ -1889,7 +2260,7 @@
     function triggerFcpShortcutById(id) {
       const sc = FCP_MAC_SHORTCUTS.find(s => s.id === id);
       if (!sc) return;
-      switchTab('editor');
+      if (id !== 'export_video') switchTab('editor');
       sc.run();
     }
 
@@ -1934,8 +2305,10 @@
       const cmd = e.metaKey || e.ctrlKey;
       const opt = e.altKey;
 
+      if (cmd && key === 'e') return FCP_MAC_SHORTCUTS.find(s => s.id === 'export_video');
       if (cmd && key === 'b') return FCP_MAC_SHORTCUTS.find(s => s.id === 'blade_cut');
       if (cmd && key === 'z') return FCP_MAC_SHORTCUTS.find(s => s.id === 'undo_action');
+      if (opt && (key === 'x' || e.code === 'KeyX')) return FCP_MAC_SHORTCUTS.find(s => s.id === 'clear_io');
       if (opt && (key === '[' || e.code === 'BracketLeft')) return FCP_MAC_SHORTCUTS.find(s => s.id === 'trim_start');
       if (opt && (key === ']' || e.code === 'BracketRight')) return FCP_MAC_SHORTCUTS.find(s => s.id === 'trim_end');
       if (e.key === ' ' || key === 'k') return FCP_MAC_SHORTCUTS.find(s => s.id === 'play_pause');
@@ -1945,6 +2318,7 @@
       if (e.key === 'ArrowRight') return FCP_MAC_SHORTCUTS.find(s => s.id === 'step_next');
       if (key === 'a' && !cmd) return FCP_MAC_SHORTCUTS.find(s => s.id === 'tool_select');
       if (key === 'b' && !cmd) return FCP_MAC_SHORTCUTS.find(s => s.id === 'tool_blade');
+      if (key === 'x' && !cmd && !opt) return FCP_MAC_SHORTCUTS.find(s => s.id === 'select_clip');
       if (key === 'i') return FCP_MAC_SHORTCUTS.find(s => s.id === 'mark_in');
       if (key === 'o') return FCP_MAC_SHORTCUTS.find(s => s.id === 'mark_out');
       if (key === 'm') return FCP_MAC_SHORTCUTS.find(s => s.id === 'add_marker');
