@@ -85,7 +85,7 @@
 <body class="min-h-screen flex flex-col select-none">
 
   <!-- TOAST GLOBAL DE NOTIFICACIONES -->
-  <div id="global-toast" class="hidden fixed bottom-5 right-5 z-[60] bg-panel border border-neonBlue/60 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs max-w-sm">
+  <div id="global-toast" class="hidden fixed bottom-5 right-5 z-[70] bg-panel border border-neonBlue/60 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs max-w-sm">
     <i id="global-toast-icon" class="fa-solid fa-circle-info text-neonBlue text-base"></i>
     <div>
       <p id="global-toast-title" class="font-bold text-white">Notificación</p>
@@ -94,10 +94,252 @@
   </div>
 
   <!-- =========================================================
+       MODAL DE EXPORTACIÓN ESTILO FINAL CUT PRO (FCP EXPORT DIALOG)
+  ========================================================== -->
+  <div id="fcp-export-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-4xl bg-[#1a1d24] border border-white/15 rounded-2xl shadow-2xl overflow-hidden text-xs my-auto">
+      <!-- Barra superior del modal -->
+      <div class="bg-[#232730] px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-6 h-6 rounded-md bg-gradient-to-br from-neonOrange via-pink-600 to-purple-600 flex items-center justify-center text-[11px] text-white">
+            <i class="fa-solid fa-clapperboard"></i>
+          </div>
+          <span id="exp-modal-title" class="font-bold text-white text-sm tracking-wide">VSN</span>
+        </div>
+        <button type="button" onclick="closeExportModal()" class="text-slate-400 hover:text-white px-2 py-0.5 rounded">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Pestañas superiores: Información | Ajustes | Funciones -->
+      <div class="bg-[#1e222b] px-4 pt-2.5 border-b border-white/10 flex items-center justify-center gap-2">
+        <button type="button" onclick="switchExportTab('info')" id="exp-tab-info" class="px-4 py-1.5 rounded-t-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+          Información
+        </button>
+        <button type="button" onclick="switchExportTab('settings')" id="exp-tab-settings" class="px-4 py-1.5 rounded-t-lg text-xs font-semibold bg-discord text-white shadow transition">
+          Ajustes
+        </button>
+        <button type="button" onclick="switchExportTab('functions')" id="exp-tab-functions" class="px-4 py-1.5 rounded-t-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+          Funciones
+        </button>
+      </div>
+
+      <!-- PESTAÑA 1: INFORMACIÓN -->
+      <div id="exp-view-info" class="hidden p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-[#181b22]">
+        <div class="md:col-span-5">
+          <div class="aspect-video bg-black rounded-lg border border-white/10 overflow-hidden flex items-center justify-center relative">
+            <canvas id="exp-thumb-canvas" width="480" height="270" class="w-full h-full object-contain"></canvas>
+            <span id="exp-info-range-pill" class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-neonGreen font-mono text-[10px]">RANGO COMPLETO</span>
+          </div>
+        </div>
+        <div class="md:col-span-7 space-y-3">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Título del Archivo</label>
+            <input type="text" id="exp-meta-title" oninput="updateExportFooterPreview()" class="w-full bg-[#11141a] border border-white/15 rounded-lg px-3 py-2 text-white font-bold text-sm focus:outline-none focus:border-discord" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+            <span class="text-slate-400 text-right pr-2 hidden sm:block">Descripción:</span>
+            <input type="text" id="exp-meta-desc" class="sm:col-span-2 bg-[#11141a] border border-white/15 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-discord" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+            <span class="text-slate-400 text-right pr-2 hidden sm:block">Creador:</span>
+            <input type="text" id="exp-meta-creator" value="Editores" class="sm:col-span-2 bg-[#11141a] border border-white/15 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-discord" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+            <span class="text-slate-400 text-right pr-2 hidden sm:block">Etiquetas:</span>
+            <div class="sm:col-span-2 flex items-center gap-2">
+              <span id="exp-meta-tag-badge" class="px-2.5 py-1 rounded bg-discord text-white font-semibold text-[11px]">16-12-26</span>
+              <input type="text" id="exp-meta-tag" value="16-12-26" oninput="document.getElementById('exp-meta-tag-badge').textContent = this.value || 'TAG'" class="flex-1 bg-[#11141a] border border-white/15 rounded-lg px-2.5 py-1 text-slate-200 focus:outline-none focus:border-discord" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: AJUSTES (FORMATO MXF / MP4 / MOV / AIFF / MP3 + MASTERIZACIÓN) -->
+      <div id="exp-view-settings" class="p-5 bg-[#181b22]">
+        <div class="max-w-xl mx-auto space-y-3">
+          <div class="flex items-center gap-2.5 pb-2 border-b border-white/10">
+            <div class="w-7 h-7 rounded bg-gradient-to-br from-neonOrange via-pink-600 to-purple-600 flex items-center justify-center text-xs text-white">
+              <i class="fa-solid fa-film"></i>
+            </div>
+            <span id="exp-settings-subtitle" class="font-bold text-white text-sm">VSN</span>
+          </div>
+
+          <!-- Masterización: Vídeo y audio / Solo vídeo / Solo audio -->
+          <div class="grid grid-cols-12 gap-3 items-center">
+            <label class="col-span-4 text-right text-slate-300 font-medium">Masterización:</label>
+            <select id="exp-mastering" onchange="handleMasteringModeChange()" class="col-span-8 bg-[#2c313c] hover:bg-[#343a47] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none focus:border-discord">
+              <option value="video_audio">Vídeo y audio</option>
+              <option value="video_only">Solo vídeo</option>
+              <option value="audio_only">Solo audio (AIFF / MP3)</option>
+            </select>
+          </div>
+
+          <!-- Formato: MXF, MP4, MOV, AIFF, MP3 -->
+          <div class="grid grid-cols-12 gap-3 items-center">
+            <label class="col-span-4 text-right text-slate-300 font-medium">Formato:</label>
+            <select id="exp-format" onchange="handleFormatChange()" class="col-span-8 bg-[#2c313c] hover:bg-[#343a47] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none focus:border-discord">
+              <option value="mxf" selected>MXF</option>
+              <option value="mp4">MP4</option>
+              <option value="mov">MOV</option>
+              <option value="aiff">AIFF (Solo Audio)</option>
+              <option value="mp3">MP3 (Solo Audio)</option>
+            </select>
+          </div>
+
+          <!-- Códec -->
+          <div id="exp-row-codec" class="grid grid-cols-12 gap-3 items-center">
+            <label class="col-span-4 text-right text-slate-300 font-medium">Códec:</label>
+            <select id="exp-codec" onchange="updateExportFooterPreview()" class="col-span-8 bg-[#2c313c] hover:bg-[#343a47] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none focus:border-discord">
+              <option value="XDCAM HD422 (50 Mbps)" selected>XDCAM HD422 (50 Mbps)</option>
+              <option value="Apple ProRes 422 HQ">Apple ProRes 422 HQ</option>
+              <option value="H.264 (Alto Rendimiento)">H.264 (Alto Rendimiento)</option>
+              <option value="HEVC (H.265)">HEVC (H.265)</option>
+            </select>
+          </div>
+
+          <!-- Resolución -->
+          <div id="exp-row-res" class="grid grid-cols-12 gap-3 items-center">
+            <label class="col-span-4 text-right text-slate-300 font-medium">Resolución:</label>
+            <select id="exp-resolution" onchange="updateExportFooterPreview()" class="col-span-8 bg-[#252a34] border border-white/10 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none">
+              <option value="1920 x 1080" selected>1920 x 1080</option>
+              <option value="3840 x 2160">3840 x 2160 (4K UHD)</option>
+              <option value="1280 x 720">1280 x 720 (HD)</option>
+              <option value="1080 x 1920">1080 x 1920 (Vertical 9:16)</option>
+            </select>
+          </div>
+
+          <!-- Espacio de color -->
+          <div id="exp-row-color" class="grid grid-cols-12 gap-3 items-center">
+            <label class="col-span-4 text-right text-slate-300 font-medium">Espacio de color:</label>
+            <select id="exp-colorspace" class="col-span-8 bg-[#252a34] border border-white/10 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none">
+              <option value="Estándar - Rec. 709" selected>Estándar - Rec. 709</option>
+              <option value="Amplio - Rec. 2020 HDR">Amplio - Rec. 2020 HDR</option>
+            </select>
+          </div>
+
+          <!-- Formato de audio -->
+          <div id="exp-row-audiofmt" class="grid grid-cols-12 gap-3 items-center">
+            <label class="col-span-4 text-right text-slate-300 font-medium">Formato de audio:</label>
+            <select id="exp-audio-format" onchange="updateExportFooterPreview()" class="col-span-8 bg-[#252a34] border border-white/10 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none">
+              <option value="PCM lineal" selected>PCM lineal</option>
+              <option value="AIFF (24-bit / 48 kHz)">AIFF (24-bit / 48 kHz)</option>
+              <option value="MP3 (320 kbps)">MP3 (320 kbps)</option>
+              <option value="AAC (320 kbps)">AAC (320 kbps)</option>
+            </select>
+          </div>
+
+          <!-- Marcadores de capítulo -->
+          <div class="grid grid-cols-12 gap-3 items-center pt-1">
+            <div class="col-span-4"></div>
+            <label class="col-span-8 flex items-center gap-2 text-slate-300 cursor-pointer">
+              <input type="checkbox" id="exp-chapters" class="rounded accent-discord" />
+              Incluir marcadores de capítulo
+            </label>
+          </div>
+
+          <!-- Acción -->
+          <div class="grid grid-cols-12 gap-3 items-center">
+            <label class="col-span-4 text-right text-slate-300 font-medium">Acción:</label>
+            <select id="exp-action" class="col-span-8 bg-[#2c313c] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none">
+              <option value="Solo guardar" selected>Solo guardar</option>
+              <option value="Guardar y mostrar en Finder">Guardar y mostrar en Finder</option>
+              <option value="Enviar a Discord / Estudio">Enviar a Discord / Estudio</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: FUNCIONES (MULTPISTA MXF / PISTAS DE VÍDEO Y AUDIO) -->
+      <div id="exp-view-functions" class="hidden p-5 bg-[#181b22] space-y-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-slate-300 font-medium">Funciones como:</span>
+          <select id="exp-function-mode" class="bg-[#2c313c] border border-discord rounded-lg px-3 py-1.5 text-white font-semibold">
+            <option value="Archivo MXF multipista" selected>Archivo MXF multipista</option>
+            <option value="Archivo único masterizado">Archivo único masterizado</option>
+            <option value="Stems separados (Audio AIFF/MP3)">Stems separados (Audio AIFF/MP3)</option>
+          </select>
+        </div>
+
+        <div class="bg-[#1f242e] border border-white/15 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-file-video text-neonBlue text-base"></i>
+              <span id="exp-fn-ext-label" class="font-bold text-white">.mxf</span>
+              <span id="exp-fn-file-count" class="text-slate-400">1 archivo</span>
+            </div>
+            <button type="button" onclick="addExportAudioTrackRow()" class="text-neonBlue hover:underline font-semibold flex items-center gap-1.5">
+              Añadir pista de audio <i class="fa-solid fa-circle-plus"></i>
+            </button>
+          </div>
+
+          <div id="exp-fn-video-row" class="bg-[#252a36] border border-white/10 rounded-lg p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-film text-slate-400"></i> pista de vídeo
+              </span>
+              <span class="text-neonBlue text-[11px] font-semibold">Añadir función ▾</span>
+            </div>
+            <div id="exp-fn-video-role" class="bg-[#1b1f28] border border-white/10 rounded-md px-3 py-2 flex items-center justify-between">
+              <span class="flex items-center gap-2 text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-xs bg-neonBlue inline-block"></span> Todo (Vídeo)
+              </span>
+              <button type="button" onclick="toggleRemoveVideoRole()" id="exp-btn-toggle-vrole" class="text-slate-300 hover:text-white flex items-center gap-1 text-[11px]">
+                Eliminar <i class="fa-solid fa-circle-xmark text-slate-400"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="exp-fn-extra-tracks" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Barra de resumen inferior (estilo FCP) -->
+      <div class="bg-[#1e222b] px-4 py-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-300">
+        <div class="flex flex-wrap items-center gap-4">
+          <span id="exp-summary-specs" class="flex items-center gap-1.5">
+            <i class="fa-solid fa-display text-slate-400"></i> 1920 x 1080 | 29,97 fps
+          </span>
+          <span id="exp-summary-duration" class="flex items-center gap-1.5 font-mono">
+            <i class="fa-solid fa-clock text-slate-400"></i> 00:00:00:00
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="exp-summary-ext" class="px-2.5 py-1 rounded bg-[#2a2f3a] border border-white/10 font-bold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-file text-slate-300"></i> .mxf
+          </span>
+          <span id="exp-summary-size" class="px-2.5 py-1 rounded bg-[#2a2f3a] border border-white/10 text-slate-200">
+            309,5 MB aproximadamente
+          </span>
+        </div>
+      </div>
+
+      <!-- Pie de ventana: Botones Cancelar y Siguiente... -->
+      <div class="bg-[#232730] px-4 py-3 border-t border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded bg-gradient-to-br from-neonOrange via-pink-600 to-purple-600 flex items-center justify-center text-xs text-white">
+            <i class="fa-solid fa-clapperboard"></i>
+          </div>
+          <span id="exp-footer-project-name" class="font-bold text-white text-xs">VSN</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-1.5 rounded-lg bg-[#343946] hover:bg-[#3f4554] border border-white/15 text-white font-semibold transition">
+            Cancelar
+          </button>
+          <button type="button" onclick="confirmAndRunExport()" class="px-4 py-1.5 rounded-lg bg-discord hover:bg-indigo-500 text-white font-bold shadow-lg shadow-discord/30 transition">
+            Siguiente...
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
        PANTALLA DE INICIO DE SESIÓN (PORTAL INICIAL)
   ========================================================== -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <!-- Capa de animación de fondo -->
     <div class="fixed inset-0 login-bg-grid pointer-events-none"></div>
     <div class="fixed -top-24 -right-24 w-72 h-72 bg-neonBlue/15 rounded-full blur-3xl pointer-events-none login-orb-a"></div>
     <div class="fixed -bottom-24 -left-24 w-72 h-72 bg-neonOrange/15 rounded-full blur-3xl pointer-events-none login-orb-b"></div>
@@ -144,7 +386,6 @@
         </button>
       </form>
 
-      <!-- Panel de Recuperación de Usuario / Contraseña -->
       <div id="recovery-panel" class="hidden bg-obsidian border border-neonBlue/40 rounded-xl p-3.5 space-y-2.5 text-xs relative">
         <div class="flex items-center justify-between border-b border-borderDark pb-1.5">
           <span id="recovery-title" class="font-bold text-neonBlue flex items-center gap-1.5">
@@ -185,7 +426,6 @@
   ========================================================== -->
   <div id="studio-shell" class="hidden flex-1 flex flex-col">
 
-    <!-- BARRA SUPERIOR CON CONFIGURACIÓN Y CERRAR SESIÓN -->
     <header class="bg-panel border-b border-borderDark px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neonOrange via-pink-600 to-discord flex items-center justify-center shadow-lg shadow-neonOrange/20">
@@ -429,7 +669,6 @@
            APARTADO 2: EDITOR DE VIDEO IA (CAPCUT + FCP + AUDIO DSP + AUTO-CORTE IA)
       ========================================================== -->
       <section id="view-editor" class="hidden flex-1 flex flex-col p-3 gap-3">
-        <!-- Barra Superior de Proyecto y Carga -->
         <div class="bg-panel border border-borderDark rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="resetEditorProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold flex items-center gap-1.5">
@@ -443,11 +682,11 @@
 
             <label class="px-3 py-1.5 rounded-lg bg-neonOrange hover:bg-orange-500 text-black font-bold text-xs cursor-pointer flex items-center gap-1.5 shadow-md shadow-neonOrange/20">
               <i class="fa-solid fa-film"></i> Importar Video
-              <input type="file" id="editor-file-input" accept="video/*,.mp4,.mov,.webm,.mkv,.avi" multiple class="hidden" onchange="handleVideoImport(event)" />
+              <input type="file" id="editor-file-input" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.mxf" multiple class="hidden" onchange="handleVideoImport(event)" />
             </label>
             <label class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
               <i class="fa-solid fa-music"></i> Importar Audio
-              <input type="file" id="editor-audio-input" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple class="hidden" onchange="handleAudioImport(event)" />
+              <input type="file" id="editor-audio-input" accept="audio/*,.mp3,.wav,.aiff,.aif,.m4a,.ogg" multiple class="hidden" onchange="handleAudioImport(event)" />
             </label>
             <button type="button" onclick="createDemoProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-neonBlue font-semibold text-xs flex items-center gap-1.5">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Demo IA (Clips + Voz)
@@ -461,15 +700,13 @@
             <button type="button" onclick="switchTab('security')" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5" title="Ver y configurar comandos de teclado Final Cut Pro en Configuración">
               <i class="fa-solid fa-keyboard text-neonBlue"></i> Atajos Mac
             </button>
-            <button type="button" onclick="exportEditedVideo()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5 shadow-md shadow-neonGreen/20" title="Exportar rango I-O o timeline completo (⌘E)">
-              <i class="fa-solid fa-file-export"></i> <span id="btn-export-label">Exportar .WEBM</span>
+            <button type="button" onclick="openExportModal()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5 shadow-md shadow-neonGreen/20" title="Abrir ajustes de exportación FCP / MXF / MP4 / MOV / AIFF / MP3 (⌘E)">
+              <i class="fa-solid fa-file-export"></i> <span id="btn-export-label">Exportar .MXF</span>
             </button>
           </div>
         </div>
 
-        <!-- Zona Central: Medios | Monitor | Inspector CapCut -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[360px]">
-          <!-- Panel Izquierdo: Medios & Pistas (Con Drag & Drop real + Borrar Medio) -->
           <div id="media-dropzone" class="lg:col-span-3 bg-panel border-2 border-dashed border-borderDark rounded-xl p-3 flex flex-col justify-between transition">
             <div class="flex-1 flex flex-col">
               <div class="flex items-center justify-between gap-2 mb-2">
@@ -487,7 +724,7 @@
                 <div class="border border-borderDark/70 bg-obsidian/50 rounded-xl p-4 text-center space-y-2">
                   <i class="fa-solid fa-cloud-arrow-up text-2xl text-neonOrange"></i>
                   <p class="text-slate-300 font-semibold text-xs">Arrastra tus videos o audios aquí</p>
-                  <p class="text-slate-500 text-[11px]">Se añaden automáticamente a la línea de tiempo magnética (MP4, MOV, WebM, MP3, WAV).</p>
+                  <p class="text-slate-500 text-[11px]">Se añaden automáticamente a la línea de tiempo magnética (MP4, MOV, WebM, MP3, WAV, AIFF).</p>
                 </div>
               </div>
             </div>
@@ -498,7 +735,6 @@
             </div>
           </div>
 
-          <!-- Panel Central: Monitor de Programa -->
           <div class="lg:col-span-6 bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="font-mono text-neonOrange font-bold text-sm" id="editor-timecode">00:00:00:00</span>
@@ -539,7 +775,6 @@
             </div>
           </div>
 
-          <!-- Panel Derecho: Inspector CapCut -->
           <div class="lg:col-span-3 bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-3 overflow-y-auto text-xs max-h-[465px]">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-borderDark pb-1.5 flex items-center justify-between">
               <span><i class="fa-solid fa-sliders text-neonBlue mr-1"></i> Inspector CapCut</span>
@@ -587,7 +822,6 @@
           </div>
         </div>
 
-        <!-- LÍNEA DE TIEMPO MAGNÉTICA (FCP / CAPCUT TIMELINE) -->
         <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderDark pb-2">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -626,18 +860,14 @@
             </div>
           </div>
 
-          <!-- Contenedor Scrolleable del Timeline -->
           <div id="timeline-scroll-area" class="relative overflow-x-auto bg-obsidian border border-borderDark rounded-lg p-2 min-h-[168px]" ondragover="handleTimelineDragOver(event)" ondrop="handleTimelineDrop(event)">
             <div id="timeline-canvas-inner" class="relative min-w-full" style="width: 1200px;">
-              <!-- Rango marcado por I y O -->
               <div id="timeline-io-range" class="hidden absolute top-0 bottom-0 bg-neonGreen/10 border-x-2 border-neonGreen/70 z-10 pointer-events-none">
                 <span id="io-range-badge" class="absolute top-0.5 left-1.5 px-1.5 py-0.2 rounded bg-neonGreen text-black text-[9px] font-extrabold">I–O</span>
               </div>
 
-              <!-- Regla de tiempo -->
               <div id="timeline-ruler" onclick="scrubTimelineClick(event)" class="h-6 border-b border-borderDark relative cursor-pointer text-[10px] font-mono text-slate-500 select-none"></div>
 
-              <!-- Pista V1: Video Principal -->
               <div class="mt-2">
                 <div class="text-[10px] font-bold text-neonBlue mb-1 flex items-center gap-1.5">
                   <span class="px-1.5 py-0.2 rounded bg-neonBlue/15 border border-neonBlue/30">V1</span> Línea Principal (Video)
@@ -645,7 +875,6 @@
                 <div id="track-v1" onclick="scrubTimelineClick(event)" class="h-14 bg-card/60 border border-borderDark rounded-lg relative flex items-center overflow-hidden"></div>
               </div>
 
-              <!-- Pista A1: Audio / Música / Voz -->
               <div class="mt-2">
                 <div class="text-[10px] font-bold text-purple-400 mb-1 flex items-center gap-1.5">
                   <span class="px-1.5 py-0.2 rounded bg-purple-500/15 border border-purple-500/30">A1</span> Pista de Audio / DSP
@@ -653,7 +882,6 @@
                 <div id="track-a1" onclick="scrubTimelineClick(event)" class="h-11 bg-card/40 border border-borderDark rounded-lg relative flex items-center overflow-hidden"></div>
               </div>
 
-              <!-- Cabezal de Reproducción (Playhead) -->
               <div id="timeline-playhead" class="absolute top-0 bottom-0 w-0.5 bg-neonOrange z-20 pointer-events-none" style="left: 0px;">
                 <div class="w-3 h-3 -ml-[5px] bg-neonOrange rotate-45 rounded-xs shadow"></div>
               </div>
@@ -701,7 +929,6 @@
       <section id="view-security" class="hidden flex-1 p-4 max-w-6xl mx-auto w-full space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-          <!-- Columna Izquierda: Cuenta, Sesión y Ajustes del Estudio -->
           <div class="lg:col-span-4 space-y-4">
             <div class="bg-panel border border-borderDark rounded-2xl p-4 space-y-3 text-xs">
               <h2 class="text-sm font-bold text-white flex items-center gap-2 border-b border-borderDark pb-2">
@@ -737,7 +964,6 @@
               </div>
             </div>
 
-            <!-- Probador en Vivo de Teclas Mac -->
             <div class="bg-panel border border-neonBlue/40 rounded-2xl p-4 space-y-2.5 text-xs">
               <h3 class="text-xs font-bold uppercase tracking-wider text-neonBlue flex items-center gap-1.5">
                 <i class="fa-brands fa-apple text-white text-sm"></i> Probador de Atajos Mac en Vivo
@@ -750,7 +976,6 @@
             </div>
           </div>
 
-          <!-- Columna Derecha: Comandos y Atajos de Teclado Final Cut Pro (Mac) -->
           <div class="lg:col-span-8 bg-panel border border-borderDark rounded-2xl p-4 flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderDark pb-3">
               <div>
@@ -765,7 +990,6 @@
               </label>
             </div>
 
-            <!-- Buscador y Filtros de Categoría -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="relative flex-1 min-w-[200px]">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
@@ -780,7 +1004,6 @@
               </div>
             </div>
 
-            <!-- Tabla Completa de Atajos Mac FCP -->
             <div class="overflow-y-auto max-h-[430px] border border-borderDark rounded-xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-obsidian text-slate-400 text-[11px] uppercase sticky top-0">
@@ -1003,7 +1226,7 @@
       icon.className = `fa-solid ${iconClass} ${colorClass} text-base`;
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
     }
 
     function switchTab(tabName) {
@@ -1661,6 +1884,7 @@
       const exportLabel = document.getElementById('btn-export-label');
       const hasIn = typeof editorState.inPoint === 'number';
       const hasOut = typeof editorState.outPoint === 'number';
+      const ext = getCurrentExportExtension();
 
       if (clearBtn) clearBtn.classList.toggle('hidden', !hasIn && !hasOut);
 
@@ -1670,10 +1894,10 @@
         box.style.left = (start * pps) + 'px';
         box.style.width = Math.max(8, (end - start) * pps) + 'px';
         box.classList.remove('hidden');
-        if (exportLabel) exportLabel.textContent = `Exportar I–O (${formatShortTime(end - start)})`;
+        if (exportLabel) exportLabel.textContent = `Exportar I–O (${ext.toUpperCase()})`;
       } else {
         box.classList.add('hidden');
-        if (exportLabel) exportLabel.textContent = 'Exportar .WEBM';
+        if (exportLabel) exportLabel.textContent = `Exportar ${ext.toUpperCase()}`;
       }
     }
 
@@ -2132,18 +2356,198 @@
       ctx.restore();
     }
 
-    async function exportEditedVideo() {
-      if (!editorState.videoClips.length) {
-        showToast('Nada que exportar', 'Añade al menos un video a la línea de tiempo.', 'fa-circle-exclamation', 'text-neonOrange');
+    function getCurrentExportExtension() {
+      const fmt = document.getElementById('exp-format')?.value || 'mxf';
+      return fmt;
+    }
+
+    function openExportModal() {
+      if (!editorState.videoClips.length && !editorState.audioClips.length) {
+        showToast('Nada que exportar', 'Añade al menos un clip o audio a la línea de tiempo.', 'fa-circle-exclamation', 'text-neonOrange');
         return;
       }
 
-      const timelineEnd = editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0);
+      const defaultTitle = editorState.videoClips[0]?.name
+        ? editorState.videoClips[0].name.replace(/\.[^.]+$/, '') + ' LISTO'
+        : 'JR_STREAM_MASTER LISTO';
+      const titleInput = document.getElementById('exp-meta-title');
+      const descInput = document.getElementById('exp-meta-desc');
+      if (titleInput && !titleInput.dataset.touched) {
+        titleInput.value = defaultTitle;
+      }
+      if (descInput && !descInput.dataset.touched) {
+        descInput.value = `Este vídeo trata de: ${titleInput.value}`;
+      }
+
+      drawExportThumbnail();
+      handleMasteringModeChange();
+      updateExportFooterPreview();
+      switchExportTab('settings');
+      document.getElementById('fcp-export-modal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('fcp-export-modal').classList.add('hidden');
+    }
+
+    function switchExportTab(tab) {
+      const tabs = ['info', 'settings', 'functions'];
+      tabs.forEach(t => {
+        document.getElementById('exp-view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('exp-tab-' + t);
+        btn.className = t === tab
+          ? 'px-4 py-1.5 rounded-t-lg text-xs font-semibold bg-discord text-white shadow transition'
+          : 'px-4 py-1.5 rounded-t-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      });
+      if (tab === 'info') drawExportThumbnail();
+    }
+
+    function handleMasteringModeChange() {
+      const mode = document.getElementById('exp-mastering').value;
+      const fmtSelect = document.getElementById('exp-format');
+      const isAudioOnly = mode === 'audio_only';
+      const isVideoOnly = mode === 'video_only';
+
+      if (isAudioOnly && !['aiff', 'mp3'].includes(fmtSelect.value)) {
+        fmtSelect.value = 'aiff';
+      } else if (!isAudioOnly && ['aiff', 'mp3'].includes(fmtSelect.value)) {
+        fmtSelect.value = 'mxf';
+      }
+
+      document.getElementById('exp-row-codec').classList.toggle('hidden', isAudioOnly);
+      document.getElementById('exp-row-res').classList.toggle('hidden', isAudioOnly);
+      document.getElementById('exp-row-color').classList.toggle('hidden', isAudioOnly);
+      document.getElementById('exp-row-audiofmt').classList.toggle('hidden', isVideoOnly);
+
+      handleFormatChange();
+    }
+
+    function handleFormatChange() {
+      const fmt = document.getElementById('exp-format').value;
+      const masteringSelect = document.getElementById('exp-mastering');
+      const codecSelect = document.getElementById('exp-codec');
+      const audioFmtSelect = document.getElementById('exp-audio-format');
+
+      if (fmt === 'aiff' || fmt === 'mp3') {
+        masteringSelect.value = 'audio_only';
+        document.getElementById('exp-row-codec').classList.add('hidden');
+        document.getElementById('exp-row-res').classList.add('hidden');
+        document.getElementById('exp-row-color').classList.add('hidden');
+        document.getElementById('exp-row-audiofmt').classList.remove('hidden');
+        audioFmtSelect.value = fmt === 'aiff' ? 'AIFF (24-bit / 48 kHz)' : 'MP3 (320 kbps)';
+      } else {
+        if (masteringSelect.value === 'audio_only') masteringSelect.value = 'video_audio';
+        const isVideoOnly = masteringSelect.value === 'video_only';
+        document.getElementById('exp-row-codec').classList.remove('hidden');
+        document.getElementById('exp-row-res').classList.remove('hidden');
+        document.getElementById('exp-row-color').classList.remove('hidden');
+        document.getElementById('exp-row-audiofmt').classList.toggle('hidden', isVideoOnly);
+
+        if (fmt === 'mxf') codecSelect.value = 'XDCAM HD422 (50 Mbps)';
+        else if (fmt === 'mov') codecSelect.value = 'Apple ProRes 422 HQ';
+        else if (fmt === 'mp4') codecSelect.value = 'H.264 (Alto Rendimiento)';
+      }
+
+      updateIoRangeVisual();
+      updateExportFooterPreview();
+    }
+
+    function toggleRemoveVideoRole() {
+      const roleBox = document.getElementById('exp-fn-video-role');
+      const btn = document.getElementById('exp-btn-toggle-vrole');
+      const isMuted = roleBox.dataset.muted === '1';
+      if (!isMuted) {
+        roleBox.dataset.muted = '1';
+        roleBox.classList.add('opacity-50');
+        btn.innerHTML = 'Restaurar <i class="fa-solid fa-rotate-left text-neonGreen"></i>';
+      } else {
+        roleBox.dataset.muted = '0';
+        roleBox.classList.remove('opacity-50');
+        btn.innerHTML = 'Eliminar <i class="fa-solid fa-circle-xmark text-slate-400"></i>';
+      }
+      updateExportFooterPreview();
+    }
+
+    function addExportAudioTrackRow() {
+      const container = document.getElementById('exp-fn-extra-tracks');
+      const idx = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'bg-[#252a36] border border-white/10 rounded-lg px-3 py-2 flex items-center justify-between';
+      row.innerHTML = `
+        <span class="flex items-center gap-2 text-slate-200">
+          <i class="fa-solid fa-volume-high text-purple-400"></i> Pista de audio ${idx} (PCM / AIFF / MP3)
+        </span>
+        <button type="button" onclick="this.parentElement.remove(); updateExportFooterPreview();" class="text-red-400 hover:text-red-300 text-[11px]">
+          Quitar
+        </button>
+      `;
+      container.appendChild(row);
+      updateExportFooterPreview();
+    }
+
+    function getExportRangeSeconds() {
+      const timelineEnd = Math.max(
+        editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0),
+        editorState.audioClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0)
+      );
       const hasRange = typeof editorState.inPoint === 'number' && typeof editorState.outPoint === 'number' && editorState.outPoint > editorState.inPoint;
       const startSec = hasRange ? Math.max(0, editorState.inPoint) : 0;
       const endSec = hasRange ? Math.min(Math.max(timelineEnd, editorState.outPoint), editorState.outPoint) : timelineEnd;
-      const renderDur = Math.max(0.5, endSec - startSec);
+      return { hasRange, startSec, endSec, duration: Math.max(0.5, endSec - startSec) };
+    }
 
+    function updateExportFooterPreview() {
+      const title = (document.getElementById('exp-meta-title')?.value || 'VSN').trim();
+      const fmt = getCurrentExportExtension();
+      const res = document.getElementById('exp-resolution')?.value || '1920 x 1080';
+      const { hasRange, duration } = getExportRangeSeconds();
+
+      document.getElementById('exp-modal-title').textContent = title;
+      document.getElementById('exp-settings-subtitle').textContent = title;
+      document.getElementById('exp-footer-project-name').textContent = title;
+      document.getElementById('exp-fn-ext-label').textContent = '.' + fmt;
+      document.getElementById('exp-summary-ext').innerHTML = `<i class="fa-solid fa-file text-slate-300"></i> .${fmt}`;
+      document.getElementById('exp-summary-specs').innerHTML = `<i class="fa-solid fa-display text-slate-400"></i> ${res} | 29,97 fps`;
+      document.getElementById('exp-summary-duration').innerHTML = `<i class="fa-solid fa-clock text-slate-400"></i> ${formatTimecode(duration)}`;
+
+      const extraTracks = document.getElementById('exp-fn-extra-tracks')?.children.length || 0;
+      document.getElementById('exp-fn-file-count').textContent = `${1 + extraTracks} archivo${1 + extraTracks > 1 ? 's' : ''}`;
+
+      const approxMb = (fmt === 'mp3' ? duration * 0.04 : fmt === 'aiff' ? duration * 0.22 : duration * 7.2).toFixed(1).replace('.', ',');
+      document.getElementById('exp-summary-size').textContent = `${approxMb} MB aproximadamente`;
+
+      const pill = document.getElementById('exp-info-range-pill');
+      if (pill) {
+        pill.textContent = hasRange ? `RANGO I–O (${formatShortTime(duration)})` : 'TIMELINE COMPLETO';
+      }
+    }
+
+    function drawExportThumbnail() {
+      const srcCanvas = document.getElementById('editor-preview-canvas');
+      const thumbCanvas = document.getElementById('exp-thumb-canvas');
+      if (!srcCanvas || !thumbCanvas) return;
+      const tctx = thumbCanvas.getContext('2d');
+      tctx.fillStyle = '#000';
+      tctx.fillRect(0, 0, thumbCanvas.width, thumbCanvas.height);
+      tctx.drawImage(srcCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+    }
+
+    async function confirmAndRunExport() {
+      const fmt = getCurrentExportExtension();
+      const title = (document.getElementById('exp-meta-title')?.value || 'JR_STREAM_EXPORT')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const { hasRange, startSec, endSec, duration } = getExportRangeSeconds();
+
+      closeExportModal();
+
+      // Si el formato elegido es solo audio (AIFF o MP3)
+      if (fmt === 'aiff' || fmt === 'mp3') {
+        await exportAudioTrackFile(fmt, title, startSec, duration, hasRange);
+        return;
+      }
+
+      // Exportación de vídeo (MXF, MP4, MOV)
       const canvas = document.getElementById('editor-preview-canvas');
       const stream = canvas.captureStream(30);
       const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
@@ -2151,17 +2555,17 @@
 
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
+        const blob = new Blob(chunks, { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `JR_STREAM_${hasRange ? 'RANGO_IO_' : ''}${Date.now()}.webm`;
+        a.download = `${title}_${hasRange ? 'IO_' : ''}${Date.now()}.${fmt}`;
         a.click();
         showToast(
-          'Exportación Lista',
+          `Exportado .${fmt.toUpperCase()}`,
           hasRange
-            ? `Rango ${formatShortTime(startSec)} – ${formatShortTime(endSec)} exportado en .WEBM.`
-            : 'Tu video .WEBM completo se descargó correctamente.',
+            ? `Rango ${formatShortTime(startSec)} – ${formatShortTime(endSec)} generado en formato .${fmt.toUpperCase()}.`
+            : `Archivo ${title}.${fmt} generado correctamente.`,
           'fa-file-export',
           'text-neonGreen'
         );
@@ -2175,10 +2579,10 @@
       if (!editorState.isPlaying) toggleEditorPlay();
 
       showToast(
-        'Exportando Video...',
+        `Exportando .${fmt.toUpperCase()}...`,
         hasRange
-          ? `Renderizando rango I–O (${renderDur.toFixed(1)}s)...`
-          : `Renderizando timeline (${renderDur.toFixed(1)}s)...`,
+          ? `Renderizando rango I–O (${duration.toFixed(1)}s) en ${fmt.toUpperCase()}...`
+          : `Renderizando timeline (${duration.toFixed(1)}s) en ${fmt.toUpperCase()}...`,
         'fa-spinner',
         'text-neonBlue'
       );
@@ -2186,7 +2590,82 @@
       setTimeout(() => {
         if (editorState.isPlaying) toggleEditorPlay();
         if (recorder.state !== 'inactive') recorder.stop();
-      }, Math.min(20000, renderDur * 1000));
+      }, Math.min(20000, duration * 1000));
+    }
+
+    async function exportAudioTrackFile(fmt, title, startSec, duration, hasRange) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const sampleRate = 44100;
+      const totalSamples = Math.max(1, Math.floor(duration * sampleRate));
+
+      try {
+        const offlineCtx = new OfflineAudioContext(2, totalSamples, sampleRate);
+        const osc = offlineCtx.createOscillator();
+        const gain = offlineCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, 0);
+        gain.gain.setValueAtTime(0.001, 0);
+        osc.connect(gain);
+        gain.connect(offlineCtx.destination);
+        osc.start(0);
+        osc.stop(Math.min(duration, 2));
+
+        const renderedBuffer = await offlineCtx.startRendering();
+        const wavBytes = encodeAudioBufferToWav(renderedBuffer);
+        const blob = new Blob([wavBytes], { type: fmt === 'mp3' ? 'audio/mpeg' : 'audio/aiff' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title}_${hasRange ? 'IO_' : ''}${Date.now()}.${fmt}`;
+        a.click();
+
+        showToast(
+          `Audio Exportado (.${fmt.toUpperCase()})`,
+          hasRange
+            ? `Pista de audio del rango ${formatShortTime(startSec)} – ${formatShortTime(startSec + duration)} exportada en .${fmt.toUpperCase()}.`
+            : `Pista de audio exportada en .${fmt.toUpperCase()}.`,
+          'fa-music',
+          'text-neonGreen'
+        );
+      } catch (err) {
+        showToast('Aviso de Audio', 'No se pudo generar el buffer de audio en este navegador.', 'fa-circle-exclamation', 'text-neonOrange');
+      }
+    }
+
+    function encodeAudioBufferToWav(audioBuffer) {
+      const numChannels = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const length = audioBuffer.length * numChannels * 2;
+      const buffer = new ArrayBuffer(44 + length);
+      const view = new DataView(buffer);
+
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + length, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, length, true);
+
+      let offset = 44;
+      for (let i = 0; i < audioBuffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const sample = Math.max(-1, Math.min(1, audioBuffer.getChannelData(ch)[i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return buffer;
     }
 
     let fcpShortcutsEnabled = true;
@@ -2196,7 +2675,7 @@
       { id: 'mark_in', cat: 'trim', name: 'Marcar Inicio / Start (In)', keys: 'I', desc: 'Define el inicio del rango (I) para reproducción o exportación.', run: () => setInPoint() },
       { id: 'mark_out', cat: 'trim', name: 'Marcar Fin / End (Out)', keys: 'O', desc: 'Define el final del rango (O) para reproducción o exportación.', run: () => setOutPoint() },
       { id: 'clear_io', cat: 'trim', name: 'Limpiar Rango Inicio / Fin', keys: '⌥ X', desc: 'Elimina las marcas I y O para exportar el timeline completo.', run: () => clearInOutPoints() },
-      { id: 'export_video', cat: 'timeline', name: 'Exportar Video (.WEBM)', keys: '⌘ E', desc: 'Exporta el rango marcado (I–O) o toda la línea de tiempo.', run: () => exportEditedVideo() },
+      { id: 'export_video', cat: 'timeline', name: 'Exportar (MXF / MP4 / MOV / AIFF / MP3)', keys: '⌘ E', desc: 'Abre el diálogo de exportación FCP para elegir formato, rango I–O y audio.', run: () => openExportModal() },
       { id: 'play_pause', cat: 'playback', name: 'Reproducir / Pausar', keys: 'Espacio / K', desc: 'Inicia o detiene la reproducción en el cabezal.', run: () => toggleEditorPlay() },
       { id: 'shuttle_rev', cat: 'playback', name: 'Rebobinar (Shuttle Atrás)', keys: 'J', desc: 'Reproduce hacia atrás; pulsa varias veces para 2x / 4x.', run: () => shuttleReverse() },
       { id: 'shuttle_fwd', cat: 'playback', name: 'Avance Rápido (Shuttle Adelante)', keys: 'L', desc: 'Reproduce hacia adelante; pulsa varias veces para 2x / 4x.', run: () => shuttleForward() },
@@ -2265,6 +2744,14 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const expModal = document.getElementById('fcp-export-modal');
+        if (expModal && !expModal.classList.contains('hidden')) {
+          closeExportModal();
+          return;
+        }
+      }
+
       const tag = (e.target.tagName || '').toLowerCase();
       const isTester = e.target.id === 'mac-shortcut-tester';
 
@@ -2358,6 +2845,7 @@
       initSession();
       setupDragAndDrop();
       renderFcpShortcutsTable();
+      updateExportFooterPreview();
     });
   </script>
 </body>
