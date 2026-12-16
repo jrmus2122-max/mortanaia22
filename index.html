@@ -43,7 +43,7 @@
 </head>
 <body class="bg-main text-slate-100 min-h-screen flex flex-col neon-grid">
 
-  <!-- PANTALLA 1: LOGIN Y REGISTRO (LIMPIO, SIN WIDGETS ADICIONALES) -->
+  <!-- PANTALLA 1: LOGIN Y REGISTRO -->
   <section id="loginPortalScreen" class="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden">
     <div class="absolute -top-32 -left-32 w-96 h-96 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-neonCyan/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -58,6 +58,7 @@
       <div class="text-center space-y-1">
         <h1 class="text-3xl font-black tracking-tight text-white uppercase">JR <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-neonCyan to-neonPurple">STREAM</span></h1>
         <p class="text-xs font-medium text-slate-400">Broadcast Suite OBS & Comunidad</p>
+        <p id="securityAiRememberBadge" class="text-[11px] font-semibold text-emerald-400 hidden"></p>
       </div>
 
       <!-- FORMULARIO DE INICIO DE SESIÓN -->
@@ -102,8 +103,8 @@
       <!-- FORMULARIO DE RECUPERAR USUARIO -->
       <form id="portalRecoverUserForm" novalidate class="hidden space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Contraseña de la Cuenta</label>
-          <input id="recoverUserPasswordInput" type="password" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correo o Contraseña de la Cuenta</label>
+          <input id="recoverUserInput" type="text" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
         </div>
         <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-cyan transition">
           Buscar Usuario
@@ -112,8 +113,12 @@
         <button id="backFromRecoverUserBtn" type="button" class="w-full text-xs font-semibold text-slate-400 hover:text-neonCyan transition pt-1">← Volver a Iniciar Sesión</button>
       </form>
 
-      <!-- FORMULARIO DE REGISTRO CON BIOMÉTRICA POR VOZ -->
+      <!-- FORMULARIO DE REGISTRO (1 CORREO = 1 USUARIO + CÓDIGO + BIOMÉTRICA VOZ) -->
       <form id="portalRegisterForm" novalidate class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correo Electrónico (Solo 1 por usuario)</label>
+          <input id="regEmail" type="email" required placeholder="tu-correo@ejemplo.com" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonPurple transition" />
+        </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nuevo Usuario</label>
           <input id="regUsername" type="text" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonPurple transition" />
@@ -121,6 +126,11 @@
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Crear Contraseña</label>
           <input id="regPassword" type="password" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonPurple transition" />
+        </div>
+
+        <div id="emailCodeVerificationBox" class="hidden p-4 rounded-2xl bg-main/90 border border-neonCyan/40 space-y-2">
+          <p id="emailCodeDispatchedInfo" class="text-xs text-neonCyan font-semibold"></p>
+          <input id="regEmailCodeInput" type="text" maxlength="6" placeholder="Código de 6 dígitos" class="w-full bg-panel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white font-mono tracking-widest text-center focus:outline-none focus:border-neonCyan" />
         </div>
 
         <div id="registerBiometricBox" class="hidden p-4 rounded-2xl bg-main/80 border border-neonCyan/40 text-center space-y-2">
@@ -132,7 +142,7 @@
         </div>
 
         <button id="registerSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-purple transition">
-          Registrar Usuario
+          Enviar Código y Registrar
         </button>
       </form>
 
@@ -154,7 +164,7 @@
             JR STREAM OBS
             <span id="activeUserTagBadge" class="text-xs font-extrabold text-accent"></span>
           </h2>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">MONTANA 2.0 · ACTIVA</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">MONTANA 2.0 · IA SEGURIDAD ACTIVA</span>
         </div>
       </div>
 
@@ -413,6 +423,8 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'jr_stream_security_ai_v1';
+
     // 1. MOTOR DE SONIDO (VOZ Y AUDIO)
     const SoundFX = {
       ctx: null,
@@ -462,9 +474,11 @@
 
     document.addEventListener('pointerdown', () => SoundFX.init(), { once: true });
 
-    // 2. ESTADO GLOBAL
+    // 2. ESTADO GLOBAL + IA DE SEGURIDAD QUE RECUERDA USUARIO
     const state = {
       currentUser: null,
+      rememberedUser: null,
+      pendingEmailCode: null,
       blockedUsers: new Set(),
       regCamStream: null,
       studioStream: null,
@@ -481,6 +495,45 @@
       }
     };
 
+    function persistSecurityState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          users: state.users,
+          rememberedUser: state.rememberedUser,
+          blockedUsers: Array.from(state.blockedUsers),
+          settings: state.settings
+        }));
+      } catch {}
+    }
+
+    function loadSecurityState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.users && typeof parsed.users === 'object') state.users = parsed.users;
+        if (parsed.rememberedUser) state.rememberedUser = parsed.rememberedUser;
+        if (Array.isArray(parsed.blockedUsers)) state.blockedUsers = new Set(parsed.blockedUsers);
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          state.settings = { ...state.settings, ...parsed.settings };
+        }
+      } catch {}
+    }
+
+    function applyRememberedUserBadge() {
+      const badge = document.getElementById('securityAiRememberBadge');
+      if (state.rememberedUser) {
+        document.getElementById('portalUsername').value = state.rememberedUser;
+        badge.textContent = `IA Seguridad: Usuario recordado (${state.rememberedUser})`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    loadSecurityState();
+    applyRememberedUserBadge();
+
     // 3. SEGURIDAD MONTANA 2.0
     const SAFETY_RULES = [
       /\b(pedofil[oa]|pederast[oa]|cp|menor(es)?\s+desnud|niñ[oa]s?\s+sex)\b/i,
@@ -492,6 +545,7 @@
         if (rule.test(text)) {
           const userTag = actor || 'Usuario';
           state.blockedUsers.add(userTag);
+          persistSecurityState();
           SoundFX.error();
           const box = document.getElementById('moderationAlertBox');
           document.getElementById('moderationAlertText').textContent = `Usuario "${userTag}" bloqueado automáticamente.`;
@@ -502,7 +556,7 @@
       return true;
     }
 
-    // 4. AUTENTICACIÓN (LOGIN / OLVIDAR CONTRASEÑA / RECUPERAR USUARIO / REGISTRO BIOMÉTRICO)
+    // 4. AUTENTICACIÓN (LOGIN / OLVIDAR CONTRASEÑA / RECUPERAR USUARIO / REGISTRO CON 1 CORREO + CÓDIGO + BIOMÉTRICA)
     let isRegisterMode = false;
     const toggleAuthModeBtn = document.getElementById('toggleAuthModeBtn');
     const loginForm = document.getElementById('portalLoginForm');
@@ -515,6 +569,13 @@
       forgotForm.classList.add('hidden');
       recoverUserForm.classList.add('hidden');
       registerForm.classList.add('hidden');
+    }
+
+    function resetPendingEmailCode() {
+      state.pendingEmailCode = null;
+      document.getElementById('emailCodeVerificationBox').classList.add('hidden');
+      document.getElementById('regEmailCodeInput').value = '';
+      document.getElementById('registerSubmitBtn').textContent = 'Enviar Código y Registrar';
     }
 
     document.getElementById('togglePassVisibility').addEventListener('click', (e) => {
@@ -567,17 +628,23 @@
 
     recoverUserForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const pass = document.getElementById('recoverUserPasswordInput').value.trim();
+      const query = document.getElementById('recoverUserInput').value.trim();
       const resultEl = document.getElementById('recoverUserResult');
       resultEl.classList.remove('hidden');
-      const matched = Object.entries(state.users).find(([, storedPass]) => storedPass === pass);
+      const matched = Object.entries(state.users).find(([, acc]) => {
+        if (typeof acc === 'string') return acc === query;
+        return acc.email.toLowerCase() === query.toLowerCase() || acc.password === query;
+      });
       if (!matched) {
         SoundFX.error();
-        resultEl.textContent = 'No se encontró ningún usuario con esa contraseña.';
+        resultEl.textContent = 'No se encontró ningún usuario con ese correo o contraseña.';
         return;
       }
       SoundFX.success();
-      resultEl.textContent = `Usuario encontrado: ${matched[0]}`;
+      state.rememberedUser = matched[0];
+      persistSecurityState();
+      applyRememberedUserBadge();
+      resultEl.textContent = `Usuario encontrado y recordado: ${matched[0]}`;
       document.getElementById('portalUsername').value = matched[0];
     });
 
@@ -585,7 +652,8 @@
       e.preventDefault();
       const user = document.getElementById('forgotUsername').value.trim();
       const newPass = document.getElementById('forgotNewPassword').value.trim();
-      if (!user || !state.users[user.toUpperCase()]) {
+      const key = user.toUpperCase();
+      if (!user || !state.users[key]) {
         SoundFX.error();
         alert('Usuario no encontrado.');
         return;
@@ -595,7 +663,12 @@
         alert('La nueva contraseña debe tener al menos 3 caracteres.');
         return;
       }
-      state.users[user.toUpperCase()] = newPass;
+      if (typeof state.users[key] === 'string') {
+        state.users[key] = newPass;
+      } else {
+        state.users[key].password = newPass;
+      }
+      persistSecurityState();
       SoundFX.success();
       alert('Contraseña actualizada correctamente.');
       forgotForm.reset();
@@ -608,6 +681,7 @@
       if (state.isRegisteringBio) return;
       SoundFX.click();
       hideAuthSubforms();
+      resetPendingEmailCode();
       isRegisterMode = !isRegisterMode;
       if (isRegisterMode) {
         registerForm.classList.remove('hidden');
@@ -619,6 +693,15 @@
         toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear cuenta nueva';
       }
     });
+
+    function emailAlreadyRegistered(emailNormalized) {
+      return Object.values(state.users).some(acc => {
+        if (typeof acc === 'object' && acc && acc.email) {
+          return acc.email.toLowerCase() === emailNormalized;
+        }
+        return false;
+      });
+    }
 
     async function runBiometricRegistrationFlow() {
       return new Promise((resolve) => {
@@ -662,17 +745,54 @@
       e.preventDefault();
       if (state.isRegisteringBio) return;
 
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const user = document.getElementById('regUsername').value.trim();
       const pass = document.getElementById('regPassword').value.trim();
-      if (user.length < 3 || pass.length < 3) return;
+
+      if (!email || !email.includes('@')) {
+        SoundFX.error();
+        alert('Ingresa un correo electrónico válido.');
+        return;
+      }
+      if (user.length < 3 || pass.length < 3) {
+        SoundFX.error();
+        alert('El usuario y la contraseña deben tener al menos 3 caracteres.');
+        return;
+      }
+      if (emailAlreadyRegistered(email)) {
+        SoundFX.error();
+        alert('Este correo ya tiene un usuario creado. Solo se permite un correo por usuario.');
+        return;
+      }
+
+      if (!state.pendingEmailCode) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        state.pendingEmailCode = { email, code };
+        SoundFX.scan();
+        document.getElementById('emailCodeDispatchedInfo').textContent = `Código enviado a ${email}: ${code}`;
+        document.getElementById('emailCodeVerificationBox').classList.remove('hidden');
+        document.getElementById('registerSubmitBtn').textContent = 'Confirmar Código y Biometría';
+        return;
+      }
+
+      const enteredCode = document.getElementById('regEmailCodeInput').value.trim();
+      if (state.pendingEmailCode.email !== email || enteredCode !== state.pendingEmailCode.code) {
+        SoundFX.error();
+        alert('El código de verificación no coincide.');
+        return;
+      }
 
       state.isRegisteringBio = true;
       await runBiometricRegistrationFlow();
       state.isRegisteringBio = false;
 
-      state.users[user.toUpperCase()] = pass;
+      state.users[user.toUpperCase()] = { email, password: pass };
+      state.rememberedUser = user;
+      persistSecurityState();
+      applyRememberedUserBadge();
 
       registerForm.reset();
+      resetPendingEmailCode();
       hideAuthSubforms();
       loginForm.classList.remove('hidden');
       isRegisterMode = false;
@@ -680,15 +800,25 @@
       document.getElementById('portalUsername').value = user;
     });
 
+    function verifyCredentials(user, pass) {
+      const acc = state.users[user.toUpperCase()];
+      if (!acc) return false;
+      if (typeof acc === 'string') return acc === pass;
+      return acc.password === pass;
+    }
+
     // LOGIN DIRECTO A WORKSPACE PRINCIPAL
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const user = document.getElementById('portalUsername').value.trim();
       const pass = document.getElementById('portalPassword').value.trim();
 
-      if (state.users[user.toUpperCase()] === pass) {
+      if (verifyCredentials(user, pass)) {
         SoundFX.scan();
         state.currentUser = user;
+        state.rememberedUser = user;
+        persistSecurityState();
+        applyRememberedUserBadge();
         document.getElementById('activeUserTagBadge').textContent = `· ${user}`;
         document.getElementById('loginPortalScreen').classList.add('hidden');
         document.getElementById('mainAppWorkspace').classList.remove('hidden');
@@ -708,6 +838,7 @@
       document.getElementById('mainAppWorkspace').classList.add('hidden');
       document.getElementById('mainAppWorkspace').classList.remove('flex');
       document.getElementById('loginPortalScreen').classList.remove('hidden');
+      applyRememberedUserBadge();
     });
 
     // SISTEMA DE PESTAÑAS
@@ -931,6 +1062,7 @@
     document.querySelectorAll('.stream-platform-chk').forEach(chk => {
       chk.addEventListener('change', () => {
         state.settings.platforms = Array.from(document.querySelectorAll('.stream-platform-chk:checked')).map(c => c.dataset.platform);
+        persistSecurityState();
       });
     });
 
@@ -951,6 +1083,7 @@
       e.preventDefault();
       state.settings.hashtag = document.getElementById('configGameHashtag').value.trim() || '#SinJuego';
       state.settings.trophies = document.getElementById('configTrophyAlerts').value;
+      persistSecurityState();
 
       document.getElementById('activeGameHashtag').textContent = state.settings.hashtag;
       updateSocialsDisplay();
