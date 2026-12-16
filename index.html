@@ -168,73 +168,170 @@
       </div>
 
       <!-- PESTAÑA 1: STREAMING (DIRECTAS) ESTILO OBS -->
-      <section id="tab-streaming" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- MONITOR DE PROGRAMA (VIEWPORT PRINCIPAL) -->
-        <div class="lg:col-span-9 space-y-4">
-          <div class="flex items-center justify-between bg-panel border border-white/10 rounded-2xl px-5 py-3">
-            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Monitor de Programa (Live Output)</span>
-            <div class="flex items-center gap-2">
-              <span id="liveStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-              <span id="liveStatusText" class="text-xs font-bold text-slate-400">Offline</span>
-            </div>
-          </div>
+      <section id="tab-streaming" class="tab-panel space-y-4">
 
-          <!-- SALIDA VISUAL SIMULADA -->
-          <div class="w-full aspect-video bg-black rounded-2xl border border-white/10 flex items-center justify-center relative overflow-hidden">
-            <video id="studioCamVideo" autoplay playsinline muted class="hidden w-full h-full object-cover mirror-cam"></video>
-            <div id="obsPreview" class="text-center space-y-3 z-10 p-6 bg-main/80 backdrop-blur border border-white/5 rounded-xl">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neonCyan/10 border border-neonCyan/30 text-neonCyan font-bold text-xs">
-                <span>🎮 Juego:</span>
-                <span id="activeGameHashtag" class="font-mono">#SinJuego</span>
-              </div>
-              <p id="activeSceneTitle" class="text-lg font-black text-white">Escena Principal: Esperando señal</p>
-              <button id="toggleStreamBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition cursor-pointer">
-                Iniciar Transmisión
-              </button>
-            </div>
+        <!-- BARRA DE MENÚS SUPERIOR ESTILO OBS -->
+        <div class="bg-panel border border-white/10 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1 relative">
+            <button type="button" onclick="toggleObsMenu('archivo')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Archivo</button>
+            <button type="button" onclick="toggleObsMenu('editar')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Editar</button>
+            <button type="button" onclick="toggleObsMenu('vista')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Vista</button>
+            <button type="button" onclick="toggleObsMenu('perfiles')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Perfiles</button>
+            <button type="button" onclick="toggleObsMenu('coleccion')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Colección de escenas</button>
+            <button type="button" onclick="toggleObsMenu('herramientas')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Herramientas</button>
+            <button type="button" onclick="toggleObsMenu('ayuda')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Ayuda</button>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+            <span id="obsActiveProfileBadge" class="text-neonCyan">Perfil: Directo Gaming</span>
+            <span id="obsActiveCollectionBadge" class="text-neonPurple">Colección: Principal</span>
           </div>
         </div>
 
-        <!-- COLUMNA LATERAL OBS (SOURCES, MIXER, CHAT) -->
-        <div class="lg:col-span-3 space-y-6">
-          <!-- Fuentes & Escenas -->
-          <div class="bg-panel border border-white/10 rounded-2xl p-4 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Fuentes & Escenas</h3>
-            <div id="scenesContainer" class="space-y-1.5">
-              <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs text-white" data-scene="Principal">Escena 1: Principal</button>
-              <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-slate-950 text-slate-400 font-bold text-xs border border-white/5" data-scene="Podcast Mesa">Escena 2: Podcast</button>
-              <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-slate-950 text-slate-400 font-bold text-xs border border-white/5" data-scene="Cámara Móvil">Escena 3: Móvil</button>
+        <!-- DROPDOWN DE MENÚ SUPERIOR OBS -->
+        <div id="obsMenuDropdown" class="hidden bg-panel border border-neonCyan/30 rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div id="obsMenuOptions" class="flex flex-wrap gap-2"></div>
+          <button type="button" onclick="document.getElementById('obsMenuDropdown').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold px-2">✕</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- LIENZO CENTRAL DE PREVISUALIZACIÓN + PANELES INFERIORES -->
+          <div class="lg:col-span-9 space-y-4">
+            <div class="flex items-center justify-between bg-panel border border-white/10 rounded-2xl px-5 py-3">
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Lienzo de Previsualización</span>
+                <span id="studioModeBadge" class="hidden text-[10px] px-2 py-0.5 rounded bg-accent/20 text-accent font-bold">MODO ESTUDIO</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="liveStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                <span id="liveStatusText" class="text-xs font-bold text-slate-400">Offline</span>
+              </div>
+            </div>
+
+            <!-- LIENZO DE PREVISUALIZACIÓN -->
+            <div id="previewCanvasBox" class="w-full aspect-video bg-black rounded-2xl border border-white/10 flex items-center justify-center relative overflow-hidden transition-all">
+              <video id="studioCamVideo" autoplay playsinline muted class="hidden w-full h-full object-cover mirror-cam"></video>
+              <div id="obsPreview" class="text-center space-y-3 z-10 p-6 bg-main/80 backdrop-blur border border-white/5 rounded-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neonCyan/10 border border-neonCyan/30 text-neonCyan font-bold text-xs">
+                  <span>🎮 Juego:</span>
+                  <span id="activeGameHashtag" class="font-mono">#SinJuego</span>
+                </div>
+                <p id="activeSceneTitle" class="text-lg font-black text-white">Escena: Pantalla de inicio</p>
+                <p id="activeTransitionLabel" class="text-[11px] text-slate-400">Transición: Corte rápido</p>
+              </div>
+            </div>
+
+            <!-- PANELES MODULARES INFERIORES OBS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              <!-- PANEL ESCENAS -->
+              <div id="panel-scenes" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-neonCyan">Escenas</h3>
+                <div id="scenesContainer" class="space-y-1.5">
+                  <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs text-white" data-scene="Pantalla de inicio">Pantalla de inicio</button>
+                  <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-slate-950 text-slate-400 font-bold text-xs border border-white/5" data-scene="Editor de código">Editor de código</button>
+                  <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-slate-950 text-slate-400 font-bold text-xs border border-white/5" data-scene="Navegador">Navegador</button>
+                </div>
+              </div>
+
+              <!-- PANEL FUENTES -->
+              <div id="panel-sources" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-neonPurple">Fuentes</h3>
+                  <button type="button" id="addSourceBtn" class="text-[11px] px-2 py-0.5 rounded bg-neonPurple/20 text-neonPurple font-bold hover:bg-neonPurple/30">+ Fuente</button>
+                </div>
+                <ul id="sourcesList" class="space-y-1.5 text-xs">
+                  <li class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5">
+                    <span>📷 Cámara web</span>
+                    <span class="text-[10px] text-emerald-400 font-mono">Activa</span>
+                  </li>
+                  <li class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5">
+                    <span>🎙️ Micrófono</span>
+                    <span class="text-[10px] text-emerald-400 font-mono">Activa</span>
+                  </li>
+                  <li class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5">
+                    <span>🖥️ Captura de pantalla</span>
+                    <span class="text-[10px] text-slate-400 font-mono">Lista</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- PANEL MEZCLADOR DE AUDIO -->
+              <div id="panel-mixer" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-accent">Mezclador de audio</h3>
+                <div class="space-y-2.5 text-xs">
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <span>🎙️ Micrófono</span>
+                      <div class="flex items-center gap-1.5">
+                        <span id="micVolLabel" class="text-neonCyan font-mono">85%</span>
+                        <button type="button" id="muteMicBtn" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-rose-500/30">🔊</button>
+                      </div>
+                    </div>
+                    <input id="micSlider" type="range" min="0" max="100" value="85" class="w-full accent-neonCyan" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <span>🔊 Audio del sistema</span>
+                      <div class="flex items-center gap-1.5">
+                        <span id="sysVolLabel" class="text-neonPurple font-mono">75%</span>
+                        <button type="button" id="muteSysBtn" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-rose-500/30">🔊</button>
+                      </div>
+                    </div>
+                    <input id="sysSlider" type="range" min="0" max="100" value="75" class="w-full accent-neonPurple" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL TRANSICIONES DE ESCENA -->
+              <div id="panel-transitions" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-neonGreen">Transiciones de escena</h3>
+                <select id="sceneTransitionSelect" class="w-full bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="Corte rápido">Corte rápido</option>
+                  <option value="Desvanecimiento">Desvanecimiento</option>
+                  <option value="Deslizar">Deslizar</option>
+                </select>
+                <button type="button" id="applyTransitionBtn" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 transition">
+                  Aplicar transición
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Mezclador de Audio -->
-          <div class="bg-panel border border-white/10 rounded-2xl p-4 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Mezclador de Audio</h3>
-            <div class="space-y-2 text-xs">
-              <div>
-                <div class="flex justify-between mb-1"><span>🎙️ Mic</span><span class="text-neonCyan font-mono">85%</span></div>
-                <input type="range" class="w-full accent-neonCyan" value="85" />
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span>🎧 Podcast</span><span class="text-neonPurple font-mono">75%</span></div>
-                <input type="range" class="w-full accent-neonPurple" value="75" />
-              </div>
+          <!-- COLUMNA DERECHA OBS (CONTROLES + CHAT MONTANA 2.0) -->
+          <div class="lg:col-span-3 space-y-6">
+            <!-- PANEL CONTROLES -->
+            <div id="panel-controls" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Controles</h3>
+              <button id="toggleStreamBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition cursor-pointer">
+                Iniciar Transmisión
+              </button>
+              <button id="recordStreamBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-rose-500/50 text-xs font-bold text-slate-200 transition">
+                ⏺ Grabar
+              </button>
+              <button id="virtualCamBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-neonCyan/50 text-xs font-bold text-slate-200 transition">
+                🎥 Cámara virtual: OFF
+              </button>
+              <button id="studioModeBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-neonPurple/50 text-xs font-bold text-slate-200 transition">
+                🎛️ Modo estudio: OFF
+              </button>
+              <button id="openSettingsShortcutBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-white/30 text-xs font-bold text-slate-300 transition">
+                ⚙️ Ajustes
+              </button>
             </div>
-          </div>
 
-          <!-- Chat con Montana 2.0 -->
-          <div class="bg-panel border border-white/10 rounded-2xl p-4 flex flex-col h-72 justify-between">
-            <div class="flex justify-between items-center mb-3">
-              <span class="text-xs font-bold text-white">Chat en vivo</span>
-              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">IA ACTIVA</span>
+            <!-- Chat con Montana 2.0 -->
+            <div class="bg-panel border border-white/10 rounded-2xl p-4 flex flex-col h-72 justify-between">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-white">Chat en vivo</span>
+                <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">IA ACTIVA</span>
+              </div>
+              <div id="chatMessages" class="flex-1 space-y-2 overflow-y-auto pr-1 text-xs">
+                <div class="p-2 rounded-lg bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Chat listo.</div>
+              </div>
+              <form id="chatForm" class="mt-3 flex gap-2">
+                <input id="chatInput" type="text" placeholder="Escribe..." class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+                <button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3.5 rounded-xl text-slate-950 font-black text-xs">-></button>
+              </form>
             </div>
-            <div id="chatMessages" class="flex-1 space-y-2 overflow-y-auto pr-1 text-xs">
-              <div class="p-2 rounded-lg bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Chat listo.</div>
-            </div>
-            <form id="chatForm" class="mt-3 flex gap-2">
-              <input id="chatInput" type="text" placeholder="Escribe..." class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
-              <button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3.5 rounded-xl text-slate-950 font-black text-xs">-></button>
-            </form>
           </div>
         </div>
       </section>
@@ -355,6 +452,9 @@
       regCamStream: null,
       studioStream: null,
       live: false,
+      recording: false,
+      virtualCam: false,
+      studioMode: false,
       isRegisteringBio: false,
       users: {},
       settings: {
@@ -549,19 +649,89 @@
     });
 
     // SISTEMA DE PESTAÑAS
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        SoundFX.click();
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.className = 'tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition';
-        });
-        btn.className = 'tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition';
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+    function openTab(tabName) {
+      SoundFX.click();
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = b.dataset.tab === tabName
+          ? 'tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition'
+          : 'tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition';
       });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => openTab(btn.dataset.tab));
     });
 
-    // GESTIÓN DE ESCENAS ESTILO OBS
+    // BARRA DE MENÚS SUPERIOR OBS
+    const OBS_MENUS = {
+      archivo: [
+        { label: 'Carpeta de grabaciones', action: () => pushChatNotice('Archivo: Carpeta /JR-Stream/Grabaciones lista.') },
+        { label: 'Convertir video (Remux)', action: () => pushChatNotice('Archivo: Remux MKV -> MP4 preparado.') },
+        { label: 'Ajustes generales', action: () => openTab('settings') }
+      ],
+      editar: [
+        { label: 'Transformar / Rotar lienzo', action: () => {
+          const box = document.getElementById('previewCanvasBox');
+          box.classList.toggle('ring-2');
+          box.classList.toggle('ring-neonCyan');
+          pushChatNotice('Editar: Elemento transformado en previsualización.');
+        }},
+        { label: 'Bloquear posición', action: () => pushChatNotice('Editar: Posición de elementos bloqueada.') }
+      ],
+      vista: [
+        { label: 'Alternar Mezclador', action: () => document.getElementById('panel-mixer').classList.toggle('hidden') },
+        { label: 'Alternar Transiciones', action: () => document.getElementById('panel-transitions').classList.toggle('hidden') },
+        { label: 'Vista múltiple', action: () => pushChatNotice('Vista: Vista múltiple activada en monitor.') }
+      ],
+      perfiles: [
+        { label: 'Directo Gaming', action: () => {
+          document.getElementById('obsActiveProfileBadge').textContent = 'Perfil: Directo Gaming';
+          pushChatNotice('Perfiles: Cambiado a Directo Gaming.');
+        }},
+        { label: 'Tutoriales Alta Calidad', action: () => {
+          document.getElementById('obsActiveProfileBadge').textContent = 'Perfil: Tutoriales HD';
+          pushChatNotice('Perfiles: Cambiado a Tutoriales Alta Calidad.');
+        }}
+      ],
+      coleccion: [
+        { label: 'Colección: Principal', action: () => document.getElementById('obsActiveCollectionBadge').textContent = 'Colección: Principal' },
+        { label: 'Colección: Código & Dev', action: () => document.getElementById('obsActiveCollectionBadge').textContent = 'Colección: Código & Dev' }
+      ],
+      herramientas: [
+        { label: 'Asistente automático', action: () => pushChatNotice('Herramientas: Bitrate y escena optimizados.') },
+        { label: 'Scripts Python / Lua', action: () => pushChatNotice('Herramientas: Motor de scripts listo.') }
+      ],
+      ayuda: [
+        { label: 'Ver logs', action: () => pushChatNotice('Ayuda: Registro sin errores en sesión actual.') },
+        { label: 'Buscar actualizaciones', action: () => pushChatNotice('Ayuda: JR STREAM OBS está al día.') }
+      ]
+    };
+
+    function pushChatNotice(msg) {
+      SoundFX.click();
+      const box = document.getElementById('chatMessages');
+      box.innerHTML += `<div class="p-2 rounded-lg bg-main border border-neonCyan/20 text-neonCyan text-[11px]">${msg}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleObsMenu(key) {
+      SoundFX.click();
+      const drop = document.getElementById('obsMenuDropdown');
+      const opts = document.getElementById('obsMenuOptions');
+      const items = OBS_MENUS[key] || [];
+      opts.innerHTML = items.map((it, idx) => `<button type="button" data-menu-idx="${idx}" class="px-3 py-1.5 rounded-lg bg-main border border-white/10 hover:border-neonCyan text-slate-200 font-semibold">${it.label}</button>`).join('');
+      opts.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          items[Number(btn.dataset.menuIdx)].action();
+          drop.classList.add('hidden');
+        });
+      });
+      drop.classList.remove('hidden');
+    }
+
+    // ESCENAS, FUENTES, AUDIO Y TRANSICIONES
     document.querySelectorAll('.scene-btn').forEach(btn => {
       btn.onclick = () => {
         SoundFX.click();
@@ -573,6 +743,52 @@
       };
     });
 
+    document.getElementById('addSourceBtn').addEventListener('click', () => {
+      const name = prompt('Nombre de la fuente (ej. Ventana VS Code):');
+      if (!name || !name.trim()) return;
+      SoundFX.click();
+      const ul = document.getElementById('sourcesList');
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5';
+      li.innerHTML = `<span>🧩 ${name.trim()}</span><span class="text-[10px] text-neonCyan font-mono">Activa</span>`;
+      ul.appendChild(li);
+    });
+
+    const micSlider = document.getElementById('micSlider');
+    const sysSlider = document.getElementById('sysSlider');
+    micSlider.addEventListener('input', () => {
+      document.getElementById('micVolLabel').textContent = `${micSlider.value}%`;
+    });
+    sysSlider.addEventListener('input', () => {
+      document.getElementById('sysVolLabel').textContent = `${sysSlider.value}%`;
+    });
+
+    document.getElementById('muteMicBtn').addEventListener('click', (e) => {
+      SoundFX.click();
+      const muted = micSlider.value === '0';
+      micSlider.value = muted ? '85' : '0';
+      document.getElementById('micVolLabel').textContent = `${micSlider.value}%`;
+      e.target.textContent = muted ? '🔊' : '🔇';
+    });
+
+    document.getElementById('muteSysBtn').addEventListener('click', (e) => {
+      SoundFX.click();
+      const muted = sysSlider.value === '0';
+      sysSlider.value = muted ? '75' : '0';
+      document.getElementById('sysVolLabel').textContent = `${sysSlider.value}%`;
+      e.target.textContent = muted ? '🔊' : '🔇';
+    });
+
+    document.getElementById('applyTransitionBtn').addEventListener('click', () => {
+      SoundFX.click();
+      const tr = document.getElementById('sceneTransitionSelect').value;
+      document.getElementById('activeTransitionLabel').textContent = `Transición: ${tr}`;
+      const box = document.getElementById('previewCanvasBox');
+      box.style.opacity = '0.35';
+      setTimeout(() => { box.style.opacity = '1'; }, 180);
+    });
+
+    // CONTROLES OBS
     document.getElementById('toggleStreamBtn').addEventListener('click', (e) => {
       state.live = !state.live;
       const dot = document.getElementById('liveStatusDot');
@@ -589,6 +805,46 @@
         text.textContent = 'Offline';
       }
     });
+
+    document.getElementById('recordStreamBtn').addEventListener('click', (e) => {
+      SoundFX.click();
+      state.recording = !state.recording;
+      e.target.textContent = state.recording ? '⏹ Detener Grabación' : '⏺ Grabar';
+      e.target.classList.toggle('border-rose-500', state.recording);
+      e.target.classList.toggle('text-rose-400', state.recording);
+    });
+
+    document.getElementById('virtualCamBtn').addEventListener('click', async (e) => {
+      state.virtualCam = !state.virtualCam;
+      const vid = document.getElementById('studioCamVideo');
+      if (state.virtualCam) {
+        try {
+          state.studioStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          vid.srcObject = state.studioStream;
+          vid.classList.remove('hidden');
+        } catch {}
+        SoundFX.success();
+        e.target.textContent = '🎥 Cámara virtual: ON';
+      } else {
+        if (state.studioStream) {
+          state.studioStream.getTracks().forEach(t => t.stop());
+          state.studioStream = null;
+        }
+        vid.classList.add('hidden');
+        SoundFX.click();
+        e.target.textContent = '🎥 Cámara virtual: OFF';
+      }
+    });
+
+    document.getElementById('studioModeBtn').addEventListener('click', (e) => {
+      SoundFX.click();
+      state.studioMode = !state.studioMode;
+      e.target.textContent = state.studioMode ? '🎛️ Modo estudio: ON' : '🎛️ Modo estudio: OFF';
+      document.getElementById('studioModeBadge').classList.toggle('hidden', !state.studioMode);
+      document.getElementById('previewCanvasBox').classList.toggle('border-accent', state.studioMode);
+    });
+
+    document.getElementById('openSettingsShortcutBtn').addEventListener('click', () => openTab('settings'));
 
     // CHAT DIRECTO CON MONTANA
     document.getElementById('chatForm').addEventListener('submit', (e) => {
