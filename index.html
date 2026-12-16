@@ -68,13 +68,32 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Contraseña</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Contraseña</label>
+            <button id="forgotPassBtn" type="button" class="text-[11px] font-semibold text-neonCyan hover:underline">¿Olvidaste tu contraseña?</button>
+          </div>
           <input id="portalPassword" type="password" required autocomplete="current-password" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
         </div>
 
         <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent via-amber-500 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg transition">
           Ingresar al Estudio
         </button>
+      </form>
+
+      <!-- FORMULARIO DE RECUPERAR / CAMBIAR CONTRASEÑA -->
+      <form id="portalForgotForm" novalidate class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Usuario Registrado</label>
+          <input id="forgotUsername" type="text" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nueva Contraseña</label>
+          <input id="forgotNewPassword" type="password" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-cyan transition">
+          Restablecer Contraseña
+        </button>
+        <button id="backFromForgotBtn" type="button" class="w-full text-xs font-semibold text-slate-400 hover:text-neonCyan transition pt-1">← Volver a Iniciar Sesión</button>
       </form>
 
       <!-- FORMULARIO DE REGISTRO CON BIOMÉTRICA POR VOZ -->
@@ -366,10 +385,11 @@
       return true;
     }
 
-    // 4. AUTENTICACIÓN (LOGIN/REGISTRO BIOMÉTRICO)
+    // 4. AUTENTICACIÓN (LOGIN / OLVIDAR CONTRASEÑA / REGISTRO BIOMÉTRICO)
     let isRegisterMode = false;
     const toggleAuthModeBtn = document.getElementById('toggleAuthModeBtn');
     const loginForm = document.getElementById('portalLoginForm');
+    const forgotForm = document.getElementById('portalForgotForm');
     const registerForm = document.getElementById('portalRegisterForm');
 
     function stopRegCamera() {
@@ -379,9 +399,51 @@
       }
     }
 
+    document.getElementById('forgotPassBtn').addEventListener('click', () => {
+      if (state.isRegisteringBio) return;
+      SoundFX.click();
+      loginForm.classList.add('hidden');
+      registerForm.classList.add('hidden');
+      forgotForm.classList.remove('hidden');
+      isRegisterMode = false;
+      toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear cuenta nueva';
+      const typedUser = document.getElementById('portalUsername').value.trim();
+      if (typedUser) document.getElementById('forgotUsername').value = typedUser;
+    });
+
+    document.getElementById('backFromForgotBtn').addEventListener('click', () => {
+      SoundFX.click();
+      forgotForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+    });
+
+    forgotForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('forgotUsername').value.trim();
+      const newPass = document.getElementById('forgotNewPassword').value.trim();
+      if (!user || !state.users[user.toUpperCase()]) {
+        SoundFX.error();
+        alert('Usuario no encontrado.');
+        return;
+      }
+      if (newPass.length < 3) {
+        SoundFX.error();
+        alert('La nueva contraseña debe tener al menos 3 caracteres.');
+        return;
+      }
+      state.users[user.toUpperCase()] = newPass;
+      SoundFX.success();
+      alert('Contraseña actualizada correctamente.');
+      forgotForm.reset();
+      forgotForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      document.getElementById('portalUsername').value = user;
+    });
+
     toggleAuthModeBtn.addEventListener('click', () => {
       if (state.isRegisteringBio) return;
       SoundFX.click();
+      forgotForm.classList.add('hidden');
       isRegisterMode = !isRegisterMode;
       if (isRegisterMode) {
         loginForm.classList.add('hidden');
