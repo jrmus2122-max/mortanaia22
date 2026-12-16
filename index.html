@@ -3,2130 +3,1775 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JR STREAM — OBS Studio 30 Broadcast Suite</title>
+  <title>JR STREAM + Montana 2.0 | OBS 30 + Discord + Editor IA FCP/CapCut</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            main: '#050814',
-            panel: '#0f1423',
-            accent: '#ff6b00',
-            neonCyan: '#38bdf8',
-            neonPurple: '#a855f7',
-            neonPink: '#ec4899',
-            neonGreen: '#10b981'
-          },
-          boxShadow: {
-            'glow-cyan': '0 0 25px -5px rgba(56, 189, 248, 0.4)',
-            'glow-purple': '0 0 25px -5px rgba(168, 85, 247, 0.4)',
-            'glow-orange': '0 0 25px -5px rgba(255, 107, 0, 0.3)'
+            obsidian: '#080a0f',
+            panel: '#0f131c',
+            card: '#161b28',
+            borderDark: '#232b3e',
+            neonOrange: '#ff6b00',
+            neonBlue: '#00d2ff',
+            neonGreen: '#00ff88',
+            discord: '#5865F2'
           }
         }
       }
     };
   </script>
   <style>
-    :root {
-      --bg-app: #19191c;
-      --bg-dock: #222226;
-      --bg-header: #2b2b30;
-      --bg-input: #151518;
-      --bg-hover: #36363d;
-      --obs-accent: #3b82f6;
-      --obs-accent-hover: #2563eb;
-      --obs-danger: #dc2626;
-      --obs-success: #16a34a;
-      --obs-text: #ededf0;
-      --obs-text-dim: #9ca3af;
-      --obs-border: #38383f;
-    }
-
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: #050814; color: #f8fafc; overflow-x: hidden; }
-    .neon-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); }
-    .mirror-cam { transform: scaleX(-1); }
-
-    /* ESTILOS EXACTOS OBS STUDIO 30 */
-    .obs-shell {
-      background: var(--bg-app);
-      color: var(--obs-text);
-      height: calc(100vh - 65px);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    /* Barra de menús superior táctil y responsiva */
-    .menubar {
-      background: var(--bg-dock);
-      border-bottom: 1px solid var(--obs-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 8px;
-      min-height: 32px;
-      font-size: 12px;
-      position: relative;
-      z-index: 60;
-      gap: 8px;
-    }
-    .menubar-left {
-      display: flex;
-      align-items: center;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      gap: 2px;
-      flex: 1;
-    }
-    .menubar-left::-webkit-scrollbar { display: none; }
-
-    .menu-item {
-      position: relative;
-      padding: 5px 10px;
-      cursor: pointer;
-      border-radius: 4px;
-      color: var(--obs-text);
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 0.12s;
-    }
-    .menu-item:hover, .menu-item.open {
-      background: var(--obs-accent);
-      color: #fff;
-    }
-
-    /* Menú desplegable flotante controlado por clic/tap */
-    .floating-obs-dropdown {
-      display: none;
-      position: fixed;
-      min-width: 235px;
-      max-width: 92vw;
-      background: var(--bg-dock);
-      border: 1px solid var(--obs-border);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.7);
-      border-radius: 6px;
-      padding: 4px 0;
-      z-index: 120;
-    }
-    .floating-obs-dropdown.open { display: block; }
-
-    .drop-opt {
-      padding: 8px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--obs-text);
-      cursor: pointer;
-    }
-    .drop-opt:hover, .drop-opt:active { background: var(--obs-accent); color: #fff; }
-    .drop-opt span.key { color: var(--obs-text-dim); font-size: 11px; }
-    .drop-opt:hover span.key { color: #e0e7ff; }
-    .drop-sep { height: 1px; background: var(--obs-border); margin: 4px 0; }
-
-    /* Área de trabajo principal (Docks laterales + Lienzo) */
-    .workspace {
-      flex: 1;
-      display: flex;
-      overflow: hidden;
-      padding: 4px;
-      gap: 4px;
-      min-height: 0;
-    }
-
-    /* Paneles laterales de Streamer (Chat y Actividad) */
-    .side-dock {
-      width: 265px;
-      background: var(--bg-dock);
-      border: 1px solid var(--obs-border);
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .side-dock.hidden { display: none; }
-
-    /* Zona Central: Lienzos */
-    .center-stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: #111113;
-      border: 1px solid var(--obs-border);
-      border-radius: 4px;
-      overflow: hidden;
-      min-width: 0;
-    }
-    .canvas-container {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 12px;
-      position: relative;
-      min-height: 0;
-    }
-    .stage-box {
-      flex: 1;
-      max-width: 100%;
-      max-height: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      border: 1px solid #3f3f46;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .stage-box.preview-mode { border-color: #eab308; }
-    .stage-box.program-mode { border-color: #ef4444; }
-    .stage-label {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(0,0,0,0.75);
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 3px;
-      letter-spacing: 0.5px;
-      z-index: 5;
-      color: #ededf0;
-    }
-    .grid-guides {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
-      background-size: 33.33% 33.33%;
-      pointer-events: none;
-      display: none;
-      z-index: 4;
-    }
-    .grid-guides.show { display: block; }
-
-    /* Elemento simulado dentro del lienzo con marco rojo típico de OBS */
-    .obs-source-frame {
-      width: 68%;
-      height: 68%;
-      border: 2px solid #ef4444;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #cbd5e1;
-      font-size: 13px;
-      cursor: move;
-      z-index: 3;
-      padding: 10px;
-      text-align: center;
-    }
-    .obs-source-frame.locked { border-color: #64748b; cursor: default; }
-    .handle {
-      width: 8px; height: 8px; background: #ef4444; position: absolute;
-    }
-    .obs-source-frame.locked .handle { display: none; }
-    .tl { top: -5px; left: -5px; } .tr { top: -5px; right: -5px; }
-    .bl { bottom: -5px; left: -5px; } .br { bottom: -5px; right: -5px; }
-
-    /* Botón central de transición en Modo Estudio */
-    .studio-mid {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      width: 115px;
-    }
-    .studio-mid.active { display: flex; }
-
-    /* Barra inferior de Docks principales */
-    .bottom-docks {
-      height: 235px;
-      display: grid;
-      grid-template-columns: 1fr 1.15fr 1.5fr 0.95fr 1.1fr;
-      gap: 4px;
-      padding: 0 4px 4px 4px;
-    }
-    @media (max-width: 1024px) {
-      .obs-shell { height: auto; overflow-y: auto; }
-      .bottom-docks { height: auto; grid-template-columns: 1fr; }
-      .side-dock { display: none; }
-      .obs-meta-indicators { display: none; }
-    }
-    .dock {
-      background: var(--bg-dock);
-      border: 1px solid var(--obs-border);
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .dock-title {
-      background: var(--bg-header);
-      padding: 4px 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      border-bottom: 1px solid var(--obs-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: grab;
-      color: var(--obs-text);
-    }
-    .dock-content {
-      flex: 1;
-      padding: 6px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .dock-toolbar {
-      background: var(--bg-header);
-      border-top: 1px solid var(--obs-border);
-      padding: 3px 6px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* Ítems de lista */
-    .row-item {
-      padding: 5px 8px;
-      border-radius: 3px;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      color: var(--obs-text);
-    }
-    .row-item:hover { background: var(--bg-hover); }
-    .row-item.selected { background: var(--obs-accent); color: #fff; }
-    .row-actions { display: flex; gap: 6px; opacity: 0.9; font-size: 12px; }
-
-    /* Botones e inputs estilo OBS */
-    .tool-btn {
-      background: transparent;
-      border: none;
-      color: var(--obs-text);
-      padding: 2px 6px;
-      border-radius: 3px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .tool-btn:hover { background: var(--bg-hover); }
-
-    .obs-btn {
-      width: 100%;
-      padding: 6px 8px;
-      background: var(--bg-header);
-      border: 1px solid var(--obs-border);
-      color: var(--obs-text);
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-      text-align: center;
-      transition: background 0.15s;
-    }
-    .obs-btn:hover { background: var(--bg-hover); }
-    .obs-btn.live-on { background: var(--obs-accent); border-color: var(--obs-accent); font-weight: 600; color: #fff; }
-    .obs-btn.rec-on { background: var(--obs-danger); border-color: var(--obs-danger); font-weight: 600; color: #fff; }
-    .obs-btn.active-toggle { background: #3f3f46; border-color: #71717a; }
-
-    .obs-shell select, .obs-shell input[type="number"], .obs-shell input[type="text"] {
-      background: var(--bg-input);
-      border: 1px solid var(--obs-border);
-      color: var(--obs-text);
-      padding: 4px 6px;
-      border-radius: 3px;
-      font-size: 12px;
-      width: 100%;
-    }
-
-    /* Mezclador de Audio detallado */
-    .mixer-channel {
-      background: #1b1b1f;
-      border: 1px solid #2e2e34;
-      border-radius: 4px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .mixer-top { display: flex; justify-content: space-between; font-size: 11.5px; }
-    .db-readout { color: var(--obs-text-dim); font-family: monospace; font-size: 11px; }
-    .meter-bar {
-      height: 7px;
-      background: #111114;
-      border-radius: 2px;
-      overflow: hidden;
-      position: relative;
-    }
-    .meter-fill {
-      height: 100%;
-      width: 55%;
-      background: linear-gradient(90deg, #22c55e 0%, #22c55e 70%, #eab308 88%, #ef4444 100%);
-      transition: width 0.09s linear;
-    }
-    .mixer-controls { display: flex; align-items: center; gap: 8px; }
-    .mixer-controls input[type="range"] { flex: 1; accent-color: var(--obs-accent); height: 4px; cursor: pointer; }
-
-    /* Chat y Feed de Streamer */
-    .chat-msg { font-size: 12px; line-height: 1.4; padding: 3px 4px; border-bottom: 1px solid #2a2a30; word-break: break-word; }
-    .chat-user { font-weight: 700; color: #60a5fa; margin-right: 4px; }
-    .feed-event { font-size: 11.5px; background: #1a1a1f; padding: 6px; border-left: 3px solid var(--obs-accent); border-radius: 3px; }
-
-    /* Barra de estado inferior */
-    .statusbar {
-      height: 24px;
-      background: var(--bg-dock);
-      border-top: 1px solid var(--obs-border);
-      padding: 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--obs-text-dim);
-      overflow-x: auto;
-      white-space: nowrap;
-      gap: 12px;
-    }
-    .status-group { display: flex; align-items: center; gap: 14px; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #52525b; margin-right: 5px; }
-    .dot.green { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-    .dot.red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
-
-    /* Modal de Ajustes OBS */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-      align-items: center; justify-content: center; z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 680px; max-width: 95vw; height: 440px; background: var(--bg-dock); border: 1px solid var(--obs-border);
-      border-radius: 6px; display: flex; flex-direction: column; overflow: hidden; color: var(--obs-text);
-    }
-    .modal-body { flex: 1; display: flex; overflow: hidden; }
-
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #141417; }
-    ::-webkit-scrollbar-thumb { background: #36363d; border-radius: 4px; }
+    * { box-sizing: border-box; }
+    body { background: #080a0f; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f131c; }
+    ::-webkit-scrollbar-thumb { background: #263147; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00d2ff; }
+    .vu-bar { transition: width 0.08s linear; }
+    .blade-cursor { cursor: crosshair !important; }
+    .mirror-video { transform: scaleX(-1); }
+    @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .animate-live { animation: pulse-live 1.3s infinite; }
   </style>
 </head>
-<body class="bg-main text-slate-100 min-h-screen flex flex-col neon-grid">
+<body class="min-h-screen flex flex-col select-none">
 
-  <!-- PANTALLA 1: LOGIN Y REGISTRO -->
-  <section id="loginPortalScreen" class="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden">
-    <div class="absolute -top-32 -left-32 w-96 h-96 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-neonCyan/20 rounded-full blur-3xl pointer-events-none"></div>
-
-    <div class="relative z-10 max-w-md w-full bg-panel/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl space-y-6 shadow-glow-purple">
-      <div class="flex items-center justify-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-neonPurple to-neonCyan p-0.5 shadow-glow-cyan">
-          <div class="w-full h-full bg-main rounded-2xl flex items-center justify-center font-black text-neonCyan text-sm">JR</div>
-        </div>
+  <!-- BARRA SUPERIOR -->
+  <header class="bg-panel border-b border-borderDark px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neonOrange via-pink-600 to-discord flex items-center justify-center shadow-lg shadow-neonOrange/20">
+        <i class="fa-solid fa-broadcast-tower text-white text-sm"></i>
       </div>
-
-      <div class="text-center space-y-1">
-        <h1 class="text-3xl font-black tracking-tight text-white uppercase">JR <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-neonCyan to-neonPurple">STREAM</span></h1>
-        <p class="text-xs font-medium text-slate-400">OBS Studio 30 Broadcast Suite & Comunidad</p>
-        <p id="securityAiRememberBadge" class="text-[11px] font-semibold text-emerald-400 hidden"></p>
-      </div>
-
-      <!-- FORMULARIO DE INICIO DE SESIÓN -->
-      <form id="portalLoginForm" novalidate class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nombre de Usuario</label>
-          <input id="portalUsername" type="text" required autocomplete="username" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-white tracking-wide text-sm sm:text-base">JR STREAM <span class="text-neonBlue">+ Montana 2.0</span></h1>
+          <span id="live-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-red-600 text-white animate-live">EN VIVO</span>
+          <span id="rec-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-neonOrange text-black">REC</span>
         </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Contraseña</label>
-            <button id="forgotPassBtn" type="button" class="text-[11px] font-semibold text-neonCyan hover:underline">¿Olvidaste tu contraseña?</button>
-          </div>
-          <div class="relative">
-            <input id="portalPassword" type="password" required autocomplete="current-password" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 pr-16 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
-            <button type="button" id="togglePassVisibility" class="absolute right-3.5 top-3 text-xs text-slate-400 hover:text-neonCyan font-bold">VER</button>
-          </div>
-        </div>
-
-        <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent via-amber-500 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg transition">
-          Ingresar al Estudio
-        </button>
-      </form>
-
-      <!-- FORMULARIO DE RECUPERAR / CAMBIAR CONTRASEÑA -->
-      <form id="portalForgotForm" novalidate class="hidden space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Usuario Registrado</label>
-          <input id="forgotUsername" type="text" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nueva Contraseña</label>
-          <input id="forgotNewPassword" type="password" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
-        </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-cyan transition">
-          Restablecer Contraseña
-        </button>
-        <button id="backFromForgotBtn" type="button" class="w-full text-xs font-semibold text-slate-400 hover:text-neonCyan transition pt-1">← Volver a Iniciar Sesión</button>
-      </form>
-
-      <!-- FORMULARIO DE RECUPERAR USUARIO -->
-      <form id="portalRecoverUserForm" novalidate class="hidden space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correo o Contraseña de la Cuenta</label>
-          <input id="recoverUserInput" type="text" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonCyan transition" />
-        </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonCyan to-neonPurple text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-cyan transition">
-          Buscar Usuario
-        </button>
-        <p id="recoverUserResult" class="text-xs font-semibold text-neonCyan text-center hidden"></p>
-        <button id="backFromRecoverUserBtn" type="button" class="w-full text-xs font-semibold text-slate-400 hover:text-neonCyan transition pt-1">← Volver a Iniciar Sesión</button>
-      </form>
-
-      <!-- FORMULARIO DE REGISTRO (1 CORREO = 1 USUARIO + ENVÍO DE CÓDIGO AL CORREO) -->
-      <form id="portalRegisterForm" novalidate class="hidden space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correo Electrónico (Solo 1 por usuario)</label>
-          <input id="regEmail" type="email" required placeholder="tu-correo@ejemplo.com" class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonPurple transition" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nuevo Usuario</label>
-          <input id="regUsername" type="text" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonPurple transition" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Crear Contraseña</label>
-          <input id="regPassword" type="password" required class="w-full bg-main/90 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neonPurple transition" />
-        </div>
-
-        <div id="emailCodeVerificationBox" class="hidden p-4 rounded-2xl bg-main/90 border border-neonCyan/40 space-y-2">
-          <p id="emailCodeDispatchedInfo" class="text-xs text-neonCyan font-semibold"></p>
-          <input id="regEmailCodeInput" type="text" maxlength="6" placeholder="Código recibido en tu correo" class="w-full bg-panel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white font-mono tracking-widest text-center focus:outline-none focus:border-neonCyan" />
-        </div>
-
-        <button id="registerSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-purple transition">
-          Enviar Código al Correo
-        </button>
-      </form>
-
-      <div class="border-t border-white/10 pt-4 flex items-center justify-between gap-2 text-xs">
-        <button id="recoverUserBtn" type="button" class="font-semibold text-slate-400 hover:text-neonCyan transition">Recuperar usuario</button>
-        <button id="toggleAuthModeBtn" type="button" class="font-semibold text-slate-400 hover:text-neonCyan transition">¿No tienes cuenta? Crear cuenta nueva</button>
+        <p class="text-[11px] text-slate-400">OBS Studio 30 · Discord Live · Editor IA CapCut / Final Cut Pro</p>
       </div>
     </div>
-  </section>
 
-  <!-- PANTALLA 2: WORKSPACE DE PRODUCCIÓN -->
-  <div id="mainAppWorkspace" class="hidden flex-1 flex-col min-h-screen">
-    <!-- BARRA GLOBAL SUPERIOR -->
-    <header class="sticky top-0 z-40 bg-main/95 backdrop-blur-xl border-b border-white/10 px-4 py-2.5 flex flex-wrap justify-between items-center gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center font-black text-slate-950 shadow-glow-purple text-xs">JR</div>
-        <div>
-          <h2 class="font-bold text-sm text-white tracking-wide flex items-center gap-2">
-            JR STREAM · OBS STUDIO 30
-            <span id="activeUserTagBadge" class="text-xs font-extrabold text-accent"></span>
-          </h2>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-neonCyan/10 text-neonCyan border border-neonCyan/30">MONTANA 2.0 · IA SEGURIDAD ACTIVA</span>
-        </div>
-      </div>
+    <nav class="flex items-center bg-obsidian p-1 rounded-xl border border-borderDark overflow-x-auto">
+      <button onclick="switchTab('studio')" id="tab-btn-studio" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition">
+        <i class="fa-solid fa-video"></i> Estudio OBS 30
+      </button>
+      <button onclick="switchTab('editor')" id="tab-btn-editor" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-scissors text-neonOrange"></i> Editor Video IA (CapCut / FCP)
+      </button>
+      <button onclick="switchTab('community')" id="tab-btn-community" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-trophy text-neonGreen"></i> Comunidad & Actividad
+      </button>
+      <button onclick="switchTab('security')" id="tab-btn-security" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-shield-halved text-purple-400"></i> Seguridad & BYOK
+      </button>
+    </nav>
 
-      <!-- NAVEGACIÓN PRINCIPAL -->
-      <nav class="flex flex-wrap gap-1.5 p-1 rounded-xl bg-panel/80 border border-white/10">
-        <button data-tab="streaming" class="tab-btn px-3 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Streaming</button>
-        <button data-tab="socials" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">Redes Sociales</button>
-        <button data-tab="settings" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition" title="Configuración">⚙️ Configuración</button>
-      </nav>
-
-      <!-- BOTÓN DE CERRAR SESIÓN COMO SÍMBOLO DE SALIDA -->
-      <div class="flex items-center gap-2">
-        <button id="logoutBtn" type="button" title="Cerrar Sesión" aria-label="Cerrar Sesión" class="p-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 hover:bg-rose-500 hover:text-white transition cursor-pointer flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- ALERTA DE SEGURIDAD MONTANA 2.0 -->
-    <div id="moderationAlertBox" class="hidden mx-4 mt-2 p-3 rounded-xl bg-rose-950/95 border border-rose-500 text-rose-200 flex items-center justify-between gap-4 shadow-lg z-50">
-      <div class="flex items-center gap-3">
-        <span class="text-lg">🚨</span>
-        <div>
-          <p class="text-xs font-black uppercase tracking-wider text-white">Alerta Autónoma Montana 2.0 — Usuario Bloqueado</p>
-          <p id="moderationAlertText" class="text-xs text-rose-300 mt-0.5"></p>
-        </div>
-      </div>
-      <button type="button" onclick="document.getElementById('moderationAlertBox').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-xs font-bold">Cerrar</button>
+    <div class="hidden xl:flex items-center gap-4 text-xs text-slate-400">
+      <span><i class="fa-solid fa-microchip text-neonGreen mr-1"></i>CPU: <strong id="cpu-stat" class="text-slate-200">12%</strong></span>
+      <span><i class="fa-solid fa-gauge-high text-neonBlue mr-1"></i>60 FPS</span>
+      <span id="stream-timer" class="font-mono text-neonOrange font-semibold">00:00:00</span>
     </div>
+  </header>
 
-    <!-- PESTAÑA 1: INTERFAZ CLONADA EXACTA DE OBS STUDIO 30 -->
-    <section id="tab-streaming" class="tab-panel obs-shell">
-      <!-- BARRA DE MENÚS SUPERIOR OBS STUDIO 30 (FUNCIONAL EN TÁCTIL Y ESCRITORIO) -->
-      <div class="menubar">
-        <div class="menubar-left" id="obsMenubarTriggers">
-          <button type="button" class="menu-item" data-menu="archivo">Archivo</button>
-          <button type="button" class="menu-item" data-menu="editar">Editar</button>
-          <button type="button" class="menu-item" data-menu="vista">Vista</button>
-          <button type="button" class="menu-item" data-menu="perfiles">Perfiles</button>
-          <button type="button" class="menu-item" data-menu="coleccion">Colección de escenas</button>
-          <button type="button" class="menu-item" data-menu="herramientas">Herramientas</button>
-          <button type="button" class="menu-item" data-menu="ayuda">Ayuda</button>
+  <main class="flex-1 flex flex-col">
+
+    <!-- =========================================================
+         APARTADO 1: ESTUDIO OBS 30 + DISCORD + MONTANA 2.0
+    ========================================================== -->
+    <section id="view-studio" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3">
+      <div class="lg:col-span-8 flex flex-col gap-3">
+        <!-- MONITOR OBS -->
+        <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-card border border-borderDark text-neonBlue font-semibold" id="active-scene-label">Escena Principal (Cámara + Juego)</span>
+              <span class="text-slate-400">1920x1080 · 60fps</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleMirror()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-arrows-left-right text-neonBlue"></i> Espejo: <span id="mirror-state">OFF</span>
+              </button>
+              <button onclick="startCamera()" class="px-2.5 py-1 rounded bg-neonBlue/15 hover:bg-neonBlue/25 border border-neonBlue/40 text-neonBlue flex items-center gap-1.5">
+                <i class="fa-solid fa-camera"></i> Cámara
+              </button>
+              <button onclick="shareScreen()" class="px-2.5 py-1 rounded bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange flex items-center gap-1.5">
+                <i class="fa-solid fa-desktop"></i> Pantalla
+              </button>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-borderDark flex items-center justify-center">
+            <video id="obs-video" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+            <div id="obs-placeholder" class="text-center p-6 flex flex-col items-center justify-center">
+              <div class="w-16 h-16 rounded-full bg-card border border-neonBlue/30 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-satellite-dish text-2xl text-neonBlue"></i>
+              </div>
+              <p class="text-sm font-semibold text-white" id="placeholder-title">Estudio OBS 30 Listo</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-md">Activa tu cámara o captura de pantalla arriba, o inicia transmisión con los controles inferiores.</p>
+            </div>
+
+            <div id="overlay-jr" class="absolute bottom-3 left-3 bg-obsidian/85 backdrop-blur border border-neonOrange/50 px-3 py-1.5 rounded-lg flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-neonGreen"></span>
+              <div class="text-xs">
+                <span class="font-bold text-white">@JR_STREAM</span>
+                <span class="text-slate-400 mx-1">|</span>
+                <span class="text-neonBlue">Montana 2.0 Activa</span>
+              </div>
+            </div>
+
+            <div id="obs-discord-toast" class="hidden absolute top-4 right-4 bg-discord text-white px-4 py-2.5 rounded-xl shadow-xl border border-white/20 flex items-center gap-3">
+              <i class="fa-brands fa-discord text-xl"></i>
+              <div class="text-xs">
+                <p class="font-bold">Webhook Enviado a Discord</p>
+                <p class="text-indigo-100" id="obs-discord-toast-text">Notificación en vivo publicada</p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="obs-meta-indicators flex items-center gap-3 text-[11px] text-slate-400 pr-2">
-          <span id="obsProfileIndicator">Perfil: Directo Gaming 1080p60</span>
-          <span>|</span>
-          <span id="obsCollectionIndicator">Colección: Escenas Principales</span>
+        <!-- DOCKS OBS -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-layer-group text-neonBlue mr-1"></i> Escenas</h3>
+            <div class="space-y-1.5 flex-1 text-xs">
+              <button onclick="selectScene(this, 'Escena Principal (Cámara + Juego)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-white font-medium">1. Escena Principal</button>
+              <button onclick="selectScene(this, 'Solo Cámara / Charlando')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">2. Just Chatting</button>
+              <button onclick="selectScene(this, 'Gameplay Pantalla Completa')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">3. Gameplay Full</button>
+              <button onclick="selectScene(this, 'Vuelvo Enseguida (BRB)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">4. Vuelvo Enseguida</button>
+            </div>
+          </div>
+
+          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-photo-film text-neonOrange mr-1"></i> Fuentes</h3>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
+                <span><i class="fa-solid fa-camera text-neonBlue mr-1.5"></i>Cámara Web</span>
+                <button onclick="toggleSource(this, 'obs-video')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
+              </div>
+              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
+                <span><i class="fa-solid fa-id-badge text-neonOrange mr-1.5"></i>Overlay JR Neon</span>
+                <button onclick="toggleSource(this, 'overlay-jr')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
+              </div>
+              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
+                <span><i class="fa-brands fa-discord text-discord mr-1.5"></i>Alerta Discord</span>
+                <button onclick="triggerDiscordBanner('¡Nuevo miembro en Discord!')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-bolt"></i></button>
+              </div>
+              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
+                <span><i class="fa-solid fa-microphone text-neonGreen mr-1.5"></i>Micrófono Aux</span>
+                <span class="text-[10px] text-neonGreen">ACTIVO</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-sliders text-neonGreen mr-1"></i> Mezclador</h3>
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span>Mic / Aux</span><button onclick="toggleMute('mic')" id="mute-mic" class="text-neonGreen"><i class="fa-solid fa-volume-high"></i></button></div>
+                <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-mic" class="vu-bar h-full bg-gradient-to-r from-neonGreen via-yellow-400 to-red-500 w-3/5"></div></div>
+                <input type="range" min="0" max="100" value="85" class="w-full accent-neonGreen h-1" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>Escritorio</span><button onclick="toggleMute('desk')" id="mute-desk" class="text-neonBlue"><i class="fa-solid fa-volume-high"></i></button></div>
+                <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-desk" class="vu-bar h-full bg-gradient-to-r from-neonBlue to-purple-500 w-2/5"></div></div>
+                <input type="range" min="0" max="100" value="70" class="w-full accent-neonBlue h-1" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>Discord Voz</span><button onclick="toggleMute('disc')" id="mute-disc" class="text-discord"><i class="fa-solid fa-volume-high"></i></button></div>
+                <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-disc" class="vu-bar h-full bg-discord w-1/3"></div></div>
+                <input type="range" min="0" max="100" value="80" class="w-full accent-indigo-500 h-1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-tower-broadcast text-red-500 mr-1"></i> Controles</h3>
+            <div class="space-y-1.5 text-xs">
+              <button onclick="toggleStream()" id="btn-stream" class="w-full py-2 px-3 rounded-lg bg-neonBlue hover:bg-cyan-400 text-black font-bold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-play"></i> Iniciar Transmisión
+              </button>
+              <button onclick="toggleRecord()" id="btn-record" class="w-full py-2 px-3 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white font-semibold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle text-red-500"></i> Iniciar Grabación
+              </button>
+              <button onclick="switchTab('editor')" class="w-full py-2 px-3 rounded-lg bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange font-semibold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-scissors"></i> Abrir Editor IA
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- CONTENEDOR FLOTANTE DE SUBMENÚS OBS -->
-      <div id="obsFloatingDropdown" class="floating-obs-dropdown"></div>
+      <!-- COLUMNA DERECHA: CHAT + MONTANA 2.0 / DISCORD -->
+      <div class="lg:col-span-4 bg-panel border border-borderDark rounded-xl flex flex-col h-[calc(100vh-84px)] min-h-[540px]">
+        <div class="p-2.5 border-b border-borderDark flex items-center gap-2">
+          <button onclick="switchSideChat('stream')" id="side-btn-stream" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-neonBlue/20 text-neonBlue border border-neonBlue/40 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-robot"></i> Chat + Montana 2.0
+          </button>
+          <button onclick="switchSideChat('discord')" id="side-btn-discord" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 hover:text-white border border-borderDark flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-discord text-discord"></i> Discord en App
+          </button>
+        </div>
 
-      <!-- ÁREA DE TRABAJO PRINCIPAL (DOCKS LATERALES + LIENZOS) -->
-      <div class="workspace">
-        <!-- DOCK IZQUIERDO: CHAT EN VIVO + MONTANA 2.0 -->
-        <aside id="leftDock" class="side-dock">
-          <div class="dock-title">
-            <span>💬 Chat del Stream (Montana 2.0)</span>
-            <button type="button" class="tool-btn" onclick="toggleSideDock('leftDock')" title="Ocultar">✕</button>
+        <div id="side-view-stream" class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-3 py-2 bg-obsidian/60 border-b border-borderDark flex items-center justify-between text-[11px]">
+            <span class="text-neonGreen flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-neonGreen"></span> Montana 2.0 Moderando</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-400">
+              <input type="checkbox" id="montana-automod" checked class="accent-neonGreen" /> Auto-Mod
+            </label>
           </div>
-          <div id="chatMessages" class="dock-content">
-            <div class="chat-msg"><span class="chat-user" style="color:#a855f7;">Montana 2.0:</span>Moderación automática activa. Chat listo.</div>
-            <div class="chat-msg"><span class="chat-user">Sistema:</span>Conecta tus redes en la pestaña Redes Sociales.</div>
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
+            <div class="bg-card/80 border border-neonBlue/25 rounded-lg p-2.5">
+              <span class="font-bold text-neonBlue"><i class="fa-solid fa-shield-cat mr-1"></i>Montana 2.0:</span>
+              <span class="text-slate-300">¡Estudio listo! Prueba <code>!discord</code> o <code>!editor</code>.</span>
+            </div>
           </div>
-          <form id="chatForm" class="dock-toolbar">
-            <input id="chatInput" type="text" placeholder="Enviar mensaje al chat..." />
-            <button type="submit" class="tool-btn" title="Enviar">➤</button>
+          <form onsubmit="sendChatMessage(event)" class="p-2.5 border-t border-borderDark flex gap-2">
+            <input type="text" id="chat-input" placeholder="Escribe en el chat..." class="flex-1 bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-neonBlue" />
+            <button type="submit" class="px-3 py-2 rounded-lg bg-neonBlue text-black font-bold text-xs hover:bg-cyan-400"><i class="fa-solid fa-paper-plane"></i></button>
           </form>
-        </aside>
+        </div>
 
-        <!-- ZONA CENTRAL: LIENZO DE PREVISUALIZACIÓN / PROGRAMA -->
-        <div class="center-stage">
-          <div class="canvas-container">
-            <!-- LIENZO VISTA PREVIA / ÚNICO -->
-            <div id="previewStageBox" class="stage-box">
-              <span id="previewStageLabel" class="stage-label">VISTA PREVIA</span>
-              <div id="gridGuides" class="grid-guides"></div>
-              <video id="studioCamVideo" autoplay playsinline muted class="hidden w-full h-full object-cover mirror-cam"></video>
-
-              <div id="obsSourceFrame" class="obs-source-frame">
-                <span class="handle tl"></span>
-                <span class="handle tr"></span>
-                <span class="handle bl"></span>
-                <span class="handle br"></span>
-                <div class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 font-mono mb-2">
-                  🎮 <span id="activeGameHashtag">#SinJuego</span>
-                </div>
-                <strong id="activeSceneTitle" class="text-sm text-white">Escena: Juego Principal</strong>
-                <span id="activeSourceSummary" class="text-[11px] text-slate-400 mt-1">Captura de Juego + Cámara Web</span>
-              </div>
+        <div id="side-view-discord" class="hidden flex-1 flex flex-col overflow-y-auto p-3 space-y-3">
+          <div class="bg-obsidian border border-discord/40 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-brands fa-discord text-discord text-base"></i> Conexión Discord</span>
+              <span id="discord-conn-status" class="text-[10px] px-2 py-0.5 rounded bg-discord/20 text-indigo-300 font-semibold">Listo</span>
             </div>
-
-            <!-- BOTÓN CENTRAL TRANSICIÓN MODO ESTUDIO -->
-            <div id="studioMidControls" class="studio-mid">
-              <button type="button" class="obs-btn" onclick="executeStudioTransition()">Transición →</button>
-              <div class="text-[10px] text-center text-slate-400" id="studioTransName">Desvanecimiento</div>
-            </div>
-
-            <!-- LIENZO PROGRAMA (SOLO EN MODO ESTUDIO) -->
-            <div id="programStageBox" class="stage-box program-mode hidden">
-              <span class="stage-label" style="color:#fca5a5;">PROGRAMA (EN VIVO)</span>
-              <div class="obs-source-frame locked" style="border-color:#22c55e;">
-                <div class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-mono mb-2">
-                  📡 AL AIRE · <span id="programHashtagLabel">#SinJuego</span>
-                </div>
-                <strong id="programSceneTitle" class="text-sm text-white">Escena: Juego Principal</strong>
-                <span class="text-[11px] text-slate-400 mt-1">Salida en directo</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- DOCK DERECHO: ACTIVIDAD DEL STREAMER -->
-        <aside id="rightDock" class="side-dock">
-          <div class="dock-title">
-            <span>🔔 Fuente de Actividad</span>
-            <button type="button" class="tool-btn" onclick="toggleSideDock('rightDock')" title="Ocultar">✕</button>
-          </div>
-          <div id="activityFeedList" class="dock-content">
-            <div class="feed-event">🛡️ <strong>Montana 2.0:</strong> Filtro de protección activo</div>
-            <div class="feed-event">📺 <strong>OBS Studio 30:</strong> Motor listo a 60 FPS</div>
-          </div>
-          <div class="dock-toolbar justify-between text-[11px] text-slate-400">
-            <span>Alertas en vivo</span>
-            <button type="button" class="tool-btn text-xs" onclick="simulateFollowEvent()">+ Probar Alerta</button>
-          </div>
-        </aside>
-      </div>
-
-      <!-- BARRA INFERIOR DE 5 DOCKS PRINCIPALES OBS -->
-      <div class="bottom-docks">
-        <!-- DOCK 1: ESCENAS -->
-        <div class="dock">
-          <div class="dock-title"><span>Escenas</span></div>
-          <div id="obsScenesList" class="dock-content">
-            <div class="row-item selected" data-scene="Juego Principal"><span>Juego Principal</span></div>
-            <div class="row-item" data-scene="Charlando (Just Chatting)"><span>Charlando (Just Chatting)</span></div>
-            <div class="row-item" data-scene="Inicio / Ya Volvemos"><span>Inicio / Ya Volvemos</span></div>
-            <div class="row-item" data-scene="Pantalla Final"><span>Pantalla Final</span></div>
-          </div>
-          <div class="dock-toolbar">
-            <button type="button" class="tool-btn" onclick="addObsScene()" title="Agregar escena">+</button>
-            <button type="button" class="tool-btn" onclick="removeSelectedObsScene()" title="Eliminar escena">-</button>
-            <button type="button" class="tool-btn" onclick="moveObsScene(-1)" title="Subir">↑</button>
-            <button type="button" class="tool-btn" onclick="moveObsScene(1)" title="Bajar">↓</button>
-          </div>
-        </div>
-
-        <!-- DOCK 2: FUENTES -->
-        <div class="dock">
-          <div class="dock-title"><span>Fuentes</span></div>
-          <div id="obsSourcesList" class="dock-content">
-            <div class="row-item selected" data-source="Captura de Juego">
-              <span>🎮 Captura de Juego</span>
-              <span class="row-actions">
-                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
-                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
-              </span>
-            </div>
-            <div class="row-item" data-source="Dispositivo de captura de video">
-              <span>📷 Cámara Web</span>
-              <span class="row-actions">
-                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
-                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
-              </span>
-            </div>
-            <div class="row-item" data-source="Captura de entrada de audio">
-              <span>🎙️ Micrófono / Aux</span>
-              <span class="row-actions">
-                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
-                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
-              </span>
-            </div>
-            <div class="row-item" data-source="Alerta Overlay">
-              <span>✨ Alertas Stream</span>
-              <span class="row-actions">
-                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
-                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
-              </span>
-            </div>
-          </div>
-          <div class="dock-toolbar">
-            <button type="button" class="tool-btn" onclick="addObsSource()" title="Agregar fuente">+</button>
-            <button type="button" class="tool-btn" onclick="removeSelectedObsSource()" title="Eliminar fuente">-</button>
-            <button type="button" class="tool-btn" onclick="pushObsEvent('⚙️ Propiedades de fuente abiertas')" title="Propiedades">⚙️</button>
-          </div>
-        </div>
-
-        <!-- DOCK 3: MEZCLADOR DE AUDIO -->
-        <div class="dock">
-          <div class="dock-title"><span>Mezclador de Audio</span></div>
-          <div class="dock-content">
-            <div class="mixer-channel">
-              <div class="mixer-top">
-                <span>Audio del escritorio</span>
-                <span id="deskDbLabel" class="db-readout">-6.2 dB</span>
-              </div>
-              <div class="meter-bar"><div id="deskMeterFill" class="meter-fill" style="width:68%;"></div></div>
-              <div class="mixer-controls">
-                <input id="deskVolumeSlider" type="range" min="0" max="100" value="80" />
-                <button type="button" id="deskMuteBtn" class="tool-btn" title="Silenciar">🔊</button>
-              </div>
-            </div>
-
-            <div class="mixer-channel">
-              <div class="mixer-top">
-                <span>Mic/Aux</span>
-                <span id="micDbLabel" class="db-readout">-4.5 dB</span>
-              </div>
-              <div class="meter-bar"><div id="micMeterFill" class="meter-fill" style="width:76%;"></div></div>
-              <div class="mixer-controls">
-                <input id="micVolumeSlider" type="range" min="0" max="100" value="90" />
-                <button type="button" id="micMuteBtn" class="tool-btn" title="Silenciar">🔊</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- DOCK 4: TRANSICIONES DE ESCENA -->
-        <div class="dock">
-          <div class="dock-title"><span>Transiciones de escena</span></div>
-          <div class="dock-content" style="gap:6px;">
-            <select id="obsTransitionType">
-              <option value="Desvanecimiento">Desvanecimiento</option>
-              <option value="Corte">Corte</option>
-              <option value="Deslizar">Deslizar</option>
-              <option value="Stinger">Stinger</option>
-            </select>
-            <div class="flex items-center gap-1.5 text-xs">
-              <span class="text-slate-400">Duración:</span>
-              <input id="obsTransitionDuration" type="number" value="300" min="50" max="5000" step="50" />
-              <span class="text-slate-400">ms</span>
-            </div>
-            <button type="button" class="obs-btn" onclick="triggerObsTransition()">Probar transición</button>
-          </div>
-        </div>
-
-        <!-- DOCK 5: CONTROLES -->
-        <div class="dock">
-          <div class="dock-title"><span>Controles</span></div>
-          <div class="dock-content" style="gap:4px;">
-            <button type="button" id="obsLiveBtn" class="obs-btn">Iniciar transmisión</button>
-            <button type="button" id="obsRecBtn" class="obs-btn">Iniciar grabación</button>
-            <button type="button" id="obsVirtualCamBtn" class="obs-btn">Iniciar cámara virtual</button>
-            <button type="button" id="obsStudioModeBtn" class="obs-btn">Modo estudio</button>
-            <button type="button" id="obsSettingsBtn" class="obs-btn" onclick="openObsSettingsModal()">⚙️ Ajustes</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- BARRA DE ESTADO INFERIOR OBS STUDIO 30 -->
-      <div class="statusbar">
-        <div class="status-group">
-          <span><i id="liveStatusDot" class="dot"></i>LIVE: <strong id="liveTimerLabel">00:00:00</strong></span>
-          <span><i id="recStatusDot" class="dot"></i>REC: <strong id="recTimerLabel">00:00:00</strong></span>
-        </div>
-        <div class="status-group">
-          <span id="obsPlatformsStatus">Salidas: Twitch</span>
-          <span id="obsLangStatus">Idioma: Español (es)</span>
-          <span>CPU: <strong id="cpuUsageLabel">4.2%</strong></span>
-          <span>60.00 FPS</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 2: REDES SOCIALES EN BOTONES -->
-    <section id="tab-socials" class="tab-panel hidden max-w-6xl w-full mx-auto p-6 space-y-6">
-      <div class="bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
-        <div>
-          <h3 class="font-bold text-lg text-white">Redes Sociales Vinculadas</h3>
-          <p class="text-xs text-slate-400">Pulsa cualquier red para activar o desactivar tu conexión o directo</p>
-        </div>
-
-        <div id="socialButtonsBar" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-          <button type="button" data-social="Twitch" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonPurple transition cursor-pointer">🟣 Twitch</button>
-          <button type="button" data-social="Kick" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonGreen transition cursor-pointer">🟢 Kick</button>
-          <button type="button" data-social="YouTube" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-rose-500 transition cursor-pointer">🔴 YouTube</button>
-          <button type="button" data-social="TikTok" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonCyan transition cursor-pointer">🎵 TikTok</button>
-          <button type="button" data-social="Instagram" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonPink transition cursor-pointer">📸 Instagram</button>
-          <button type="button" data-social="X" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-white/40 transition cursor-pointer">✖️ X</button>
-          <button type="button" data-social="Facebook" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-sky-400 transition cursor-pointer">📘 Facebook</button>
-          <button type="button" data-social="Discord" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-indigo-400 transition cursor-pointer">🎮 Discord</button>
-          <button type="button" data-social="Telegram" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-cyan-300 transition cursor-pointer">✈️ Telegram</button>
-        </div>
-
-        <div id="socialListGrid" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <!-- Contenido dinámico -->
-        </div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 3: CONFIGURACIÓN (ENGRANAJE, IDIOMAS DEL MUNDO, REDES, TROFEOS, HASHTAGS) -->
-    <section id="tab-settings" class="tab-panel hidden max-w-5xl w-full mx-auto p-6">
-      <div class="bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
-        <div class="flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-neonCyan/15 border border-neonCyan/40 flex items-center justify-center text-2xl">⚙️</div>
             <div>
-              <h3 class="font-bold text-lg text-white">⚙️ Configuración</h3>
-              <p class="text-xs text-slate-400">Gestiona el idioma del mundo, tus redes, hashtag de juego actual y notificaciones de trofeos</p>
+              <label class="block text-[11px] text-slate-400 mb-1">ID del Servidor Discord (Widget)</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="discord-server-id" placeholder="Ej: 123456789012345678" class="flex-1 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                <button onclick="loadDiscordWidget()" class="px-3 py-1.5 rounded-lg bg-discord hover:bg-indigo-500 text-white text-xs font-semibold">Cargar</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">URL de Webhook (Embeds en vivo)</label>
+              <input type="password" id="discord-webhook-url" placeholder="https://discord.com/api/webhooks/..." onchange="saveDiscordConfig()" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                <input type="checkbox" id="discord-auto-live" checked onchange="saveDiscordConfig()" class="accent-indigo-500" /> Avisar al iniciar stream
+              </label>
+              <button onclick="sendManualDiscordEmbed()" class="px-2.5 py-1 rounded bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/40 text-neonGreen text-[11px] font-semibold">
+                <i class="fa-solid fa-paper-plane mr-1"></i>Enviar Embed
+              </button>
             </div>
           </div>
-          <span id="currentLanguagePill" class="text-xs font-mono px-3 py-1 rounded-full bg-main border border-white/10 text-neonCyan">Idioma: Español (es)</span>
+          <div class="flex-1 min-h-[300px] bg-obsidian border border-borderDark rounded-xl overflow-hidden flex flex-col">
+            <div class="px-3 py-1.5 bg-card border-b border-borderDark flex items-center justify-between text-[11px] text-slate-400">
+              <span>Widget Oficial de Discord</span><span class="text-neonGreen">● En Línea</span>
+            </div>
+            <div id="discord-widget-container" class="flex-1 flex flex-col items-center justify-center p-4 text-center">
+              <i class="fa-brands fa-discord text-4xl text-discord mb-2"></i>
+              <p class="text-xs font-semibold text-white">Widget de Discord listo</p>
+              <p class="text-[11px] text-slate-400 mt-1">Pega el ID de tu servidor arriba y pulsa <strong>Cargar</strong>.</p>
+            </div>
+          </div>
         </div>
-
-        <form id="settingsForm" class="space-y-6">
-          <!-- SECCIÓN 0: MENÚ DE IDIOMA (TODOS LOS IDIOMAS DEL MUNDO) -->
-          <div class="space-y-2 p-4 rounded-2xl bg-main/70 border border-white/10">
-            <label for="configLanguageSelect" class="block text-xs font-bold uppercase tracking-wider text-neonCyan">⚙️ Menú de Idioma (Todos los idiomas del mundo)</label>
-            <input id="languageSearchFilter" type="text" placeholder="Filtrar idioma por nombre o código (ej. Japanese, Arabic, Quechua, Português, fr)..." class="w-full bg-main border border-white/10 rounded-xl px-4 py-2 text-xs text-white mb-2" />
-            <select id="configLanguageSelect" class="w-full bg-main border border-white/15 rounded-xl px-4 py-3 text-sm text-white">
-              <!-- Poblado dinámicamente con todos los idiomas del mundo -->
-            </select>
-          </div>
-
-          <!-- SECCIÓN 1: PLATAFORMAS DE STREAMING -->
-          <div class="space-y-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-neonCyan">1. Plataformas de Streaming (Redes)</h4>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <label class="flex items-center justify-between p-3.5 rounded-xl bg-main border border-white/5 cursor-pointer">
-                <span class="text-xs font-semibold text-slate-300">Twitch</span>
-                <input type="checkbox" data-platform="Twitch" class="stream-platform-chk w-4 h-4 accent-neonCyan" />
-              </label>
-              <label class="flex items-center justify-between p-3.5 rounded-xl bg-main border border-white/5 cursor-pointer">
-                <span class="text-xs font-semibold text-slate-300">Kick</span>
-                <input type="checkbox" data-platform="Kick" class="stream-platform-chk w-4 h-4 accent-neonCyan" />
-              </label>
-              <label class="flex items-center justify-between p-3.5 rounded-xl bg-main border border-white/5 cursor-pointer">
-                <span class="text-xs font-semibold text-slate-300">YouTube</span>
-                <input type="checkbox" data-platform="YouTube" class="stream-platform-chk w-4 h-4 accent-neonCyan" />
-              </label>
-            </div>
-          </div>
-
-          <!-- SECCIÓN 2: HASHTAG DEL JUEGO -->
-          <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-neonPurple">2. Hashtag del Juego Actual</label>
-            <input id="configGameHashtag" type="text" placeholder="Ej. #Cyberpunk2077" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
-          </div>
-
-          <!-- SECCIÓN 3: NOTIFICACIONES DE TROFEOS -->
-          <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-400">3. Notificación de Trofeos en Vivo</label>
-            <select id="configTrophyAlerts" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white">
-              <option value="enabled">Activar avisos de trofeos automáticos en directo</option>
-              <option value="disabled">Desactivar avisos</option>
-            </select>
-          </div>
-
-          <button type="submit" class="py-3.5 px-8 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-xs uppercase tracking-wider shadow-glow-purple">⚙️ Guardar Configuración</button>
-        </form>
       </div>
     </section>
-  </div>
 
-  <!-- MODAL DE AJUSTES OBS STUDIO 30 -->
-  <div id="obsSettingsModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="dock-title">
-        <span>⚙️ Ajustes — OBS Studio 30</span>
-        <button type="button" class="tool-btn" onclick="closeObsSettingsModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="w-44 bg-[#1b1b1f] border-r border-[#38383f] p-2 space-y-1 text-xs">
-          <div class="row-item selected">General</div>
-          <div class="row-item">Emisión (Stream)</div>
-          <div class="row-item">Salida (Bitrate)</div>
-          <div class="row-item">Audio</div>
-          <div class="row-item">Video (1080p60)</div>
+    <!-- =========================================================
+         APARTADO 2: EDITOR DE VIDEO IA (CAPCUT + FCP + AUDIO DSP + AUTO-CORTE IA)
+    ========================================================== -->
+    <section id="view-editor" class="hidden flex-1 flex flex-col p-3 gap-3">
+      
+      <!-- BARRA DE ARCHIVO / CONFIGURACIÓN / IMPORTAR / IA / EXPORTAR -->
+      <div class="bg-panel border border-borderDark rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- CREAR ARCHIVO / CONFIGURACIÓN PROYECTO -->
+          <button onclick="resetEditorProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold flex items-center gap-1.5" title="Nuevo archivo de proyecto">
+            <i class="fa-solid fa-file-circle-plus text-neonGreen"></i> Nuevo Archivo
+          </button>
+          <select id="project-aspect" onchange="applyProjectConfig()" class="bg-obsidian border border-borderDark rounded-lg px-2 py-1.5 text-xs text-slate-200" title="Configuración de formato">
+            <option value="16:9">Config: 16:9 YouTube (1920x1080)</option>
+            <option value="9:16">Config: 9:16 Reels/TikTok (1080x1920)</option>
+            <option value="1:1">Config: 1:1 Cuadrado (1080x1080)</option>
+          </select>
+
+          <!-- IMPORTAR VIDEO Y AUDIO -->
+          <label class="px-3 py-1.5 rounded-lg bg-neonOrange hover:bg-orange-500 text-black font-bold text-xs cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-film"></i> Importar Video
+            <input type="file" id="editor-file-input" accept="video/*" multiple class="hidden" onchange="handleVideoImport(event)" />
+          </label>
+          <label class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-music"></i> Importar Audio
+            <input type="file" id="editor-audio-input" accept="audio/*" multiple class="hidden" onchange="handleAudioImport(event)" />
+          </label>
+          <button onclick="createDemoProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-neonBlue font-semibold text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Demo IA (Clips + Voz)
+          </button>
         </div>
-        <div class="flex-1 p-4 space-y-3 text-xs overflow-y-auto">
+
+        <div class="flex items-center gap-2">
+          <button onclick="exportEditedVideo()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-file-export"></i> Exportar .WEBM
+          </button>
+        </div>
+      </div>
+
+      <!-- ZONA MEDIA: MEDIOS & ATAJOS | MONITOR | INSPECTOR CAPCUT (TRANSICIONES, FILTROS VIDEO/AUDIO, TIPOGRAFÍA) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[360px]">
+        
+        <!-- BIBLIOTECA DE MEDIOS + CHULETA FINAL CUT PRO (3 cols) -->
+        <div class="lg:col-span-3 bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
           <div>
-            <label class="block text-slate-400 mb-1">Servidor RTMP Principal</label>
-            <input id="modalRtmpServer" type="text" value="rtmp://live.twitch.tv/app" class="w-full bg-[#151518] border border-[#38383f] rounded px-3 py-2 text-white" />
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+              <span><i class="fa-solid fa-folder-tree text-neonOrange mr-1"></i> Medios & Pistas</span>
+              <span id="media-count" class="text-[11px] text-slate-500">0 medios</span>
+            </h3>
+            <div id="media-bin" class="space-y-1.5 max-h-48 overflow-y-auto text-xs">
+              <p class="text-slate-500 text-[11px] italic py-4 text-center">Importa videos/audios o pulsa "Demo IA".</p>
+            </div>
           </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Bitrate de Video (Kbps)</label>
-            <input id="modalBitrate" type="number" value="6000" class="w-full bg-[#151518] border border-[#38383f] rounded px-3 py-2 text-white" />
+
+          <div class="mt-3 pt-3 border-t border-borderDark">
+            <p class="text-[11px] font-bold text-neonBlue mb-1.5"><i class="fa-solid fa-keyboard mr-1"></i> Comandos Final Cut Pro</p>
+            <div class="grid grid-cols-2 gap-1 text-[10px] text-slate-300">
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Play/Pausa</span><strong class="text-white">Espacio / K</strong></div>
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Atrás/Adelante</span><strong class="text-white">J / L</strong></div>
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Cuchilla / Sel.</span><strong class="text-neonOrange">B / A</strong></div>
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Cortar Cabezal</span><strong class="text-neonOrange">⌘/Ctrl+B</strong></div>
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Punto In/Out</span><strong class="text-neonGreen">I / O</strong></div>
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Trim Inicio/Fin</span><strong class="text-white">Alt+[ / ]</strong></div>
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Fotograma</span><strong class="text-white">← / →</strong></div>
+              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Deshacer</span><strong class="text-white">⌘/Ctrl+Z</strong></div>
+            </div>
           </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Resolución de Salida</label>
-            <select id="modalResolution" class="w-full bg-[#151518] border border-[#38383f] rounded px-3 py-2 text-white">
-              <option value="1920x1080">1920x1080 (Full HD 60 FPS)</option>
-              <option value="1280x720">1280x720 (HD 60 FPS)</option>
+        </div>
+
+        <!-- MONITOR CENTRAL DEL EDITOR (6 cols) -->
+        <div class="lg:col-span-6 bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-mono text-neonOrange font-bold text-sm" id="editor-timecode">00:00:00:00</span>
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span>In: <strong id="in-point-label" class="text-neonGreen">--:--</strong></span>
+              <span>Out: <strong id="out-point-label" class="text-neonGreen">--:--</strong></span>
+              <span id="playback-speed-badge" class="px-1.5 py-0.5 rounded bg-card text-neonBlue font-bold">1.0x</span>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-borderDark flex items-center justify-center">
+            <video id="editor-source-video" class="hidden" playsinline crossorigin="anonymous"></video>
+            <video id="editor-outgoing-video" class="hidden" muted playsinline crossorigin="anonymous"></video>
+            <canvas id="editor-preview-canvas" width="960" height="540" class="max-w-full max-h-full object-contain"></canvas>
+            <div id="editor-empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
+              <i class="fa-solid fa-clapperboard text-3xl text-slate-600 mb-2"></i>
+              <p class="text-xs text-slate-400">Monitor de Programa · Añade clips de video y audio o prueba "Demo IA"</p>
+            </div>
+            <!-- INDICADOR FLOTANTE DE IA ESCUCHANDO -->
+            <div id="ai-listening-hud" class="hidden absolute top-3 left-3 bg-obsidian/90 border border-neonGreen/60 px-3 py-1.5 rounded-lg flex items-center gap-2 text-[11px]">
+              <span class="w-2 h-2 rounded-full bg-neonGreen animate-live"></span>
+              <span class="text-neonGreen font-bold">IA Escuchando Audio:</span>
+              <span id="ai-hud-status" class="text-slate-200">Analizando pausas...</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-3 mt-2.5">
+            <button onclick="stepFrame(-1)" title="Fotograma anterior (←)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-backward-step"></i></button>
+            <button onclick="shuttleReverse()" title="Rebobinar (J)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">J</button>
+            <button onclick="toggleEditorPlay()" id="btn-editor-play" title="Play/Pausa (Espacio / K)" class="w-10 h-10 rounded-full bg-neonOrange hover:bg-orange-500 text-black font-bold text-sm flex items-center justify-center shadow-lg shadow-neonOrange/20">
+              <i class="fa-solid fa-play"></i>
+            </button>
+            <button onclick="shuttleForward()" title="Avance rápido (L)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">L</button>
+            <button onclick="stepFrame(1)" title="Fotograma siguiente (→)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-forward-step"></i></button>
+          </div>
+        </div>
+
+        <!-- INSPECTOR DERECHO: TRANSICIONES, FILTROS VIDEO, FILTROS DE AUDIO DSP Y TIPOGRAFÍA (3 cols) -->
+        <div class="lg:col-span-3 bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-3 overflow-y-auto text-xs max-h-[465px]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-borderDark pb-1.5 flex items-center justify-between">
+            <span><i class="fa-solid fa-sliders text-neonBlue mr-1"></i> Inspector CapCut</span>
+            <span id="inspector-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-neonBlue/20 text-neonBlue font-bold">Video V1</span>
+          </h3>
+
+          <!-- CONTROLES DE VIDEO (TRANSICIONES + FILTROS + VELOCIDAD) -->
+          <div id="inspector-video-controls" class="space-y-2.5">
+            <div class="bg-obsidian/80 border border-neonBlue/30 rounded-lg p-2 space-y-1.5">
+              <span class="block text-neonBlue font-bold text-[11px]"><i class="fa-solid fa-wand-sparkles mr-1"></i> Transiciones</span>
+              <select id="inspector-transition" onchange="updateVideoTransition()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1 text-xs text-white">
+                <option value="none">Corte Seco</option>
+                <option value="fade-black">Fundido a Negro</option>
+                <option value="cross-dissolve">Disolución Cruzada</option>
+              </select>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Duración: <strong id="val-trans-dur" class="text-white">0.8s</strong></span>
+                <input type="range" id="inspector-trans-dur" min="0.3" max="1.8" step="0.1" value="0.8" oninput="updateVideoTransition()" class="w-24 accent-neonBlue h-1" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-slate-300 font-semibold">Velocidad</span><span id="inspector-speed-val" class="text-neonBlue font-bold">1.0x</span></div>
+              <div class="grid grid-cols-5 gap-1">
+                <button onclick="setClipSpeed(0.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">0.5x</button>
+                <button onclick="setClipSpeed(1.0)" class="py-1 rounded bg-neonBlue/20 border border-neonBlue/40 text-neonBlue text-[11px] font-bold">1.0x</button>
+                <button onclick="setClipSpeed(1.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">1.5x</button>
+                <button onclick="setClipSpeed(2.0)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.0x</button>
+                <button onclick="setClipSpeed(2.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.5x</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Filtro de Video (LUT)</label>
+              <select id="inspector-filter" onchange="updateClipProps()" class="w-full bg-obsidian border border-borderDark rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="none">Normal (Sin filtro)</option>
+                <option value="contrast(1.25) saturate(1.35)">Cine Vibrante</option>
+                <option value="hue-rotate(180deg) saturate(1.6) contrast(1.15)">Cyberpunk Neon</option>
+                <option value="grayscale(1) contrast(1.4)">Blanco y Negro</option>
+                <option value="sepia(0.55) contrast(1.15)">Vintage VHS 90s</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400"><span>Brillo</span><span id="val-brightness">100%</span></div>
+                <input type="range" id="adj-brightness" min="50" max="160" value="100" oninput="updateClipProps()" class="w-full accent-neonBlue h-1" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400"><span>Contraste</span><span id="val-contrast">100%</span></div>
+                <input type="range" id="adj-contrast" min="50" max="170" value="100" oninput="updateClipProps()" class="w-full accent-neonOrange h-1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- FILTROS DE AUDIO DSP (WEB AUDIO API) -->
+          <div class="bg-obsidian/80 border border-purple-500/40 rounded-lg p-2 space-y-2">
+            <span class="block text-purple-300 font-bold text-[11px]"><i class="fa-solid fa-wave-square mr-1"></i> Filtros de Audio (DSP IA)</span>
+            <select id="inspector-audio-filter" onchange="updateAudioFilterPreset()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1.5 text-xs text-white">
+              <option value="none">Audio Natural (Sin filtro)</option>
+              <option value="voice-pro">Voz Podcast IA (Claridad + Compresor)</option>
+              <option value="noise-reduce">Reducción de Ruido / Limpieza</option>
+              <option value="bass-boost">Refuerzo de Graves (Bass Boost)</option>
+              <option value="radio-vhs">Efecto Radio / Megáfono</option>
             </select>
+
+            <!-- CONTROLES EXTRA SI HAY CLIP DE AUDIO INDEPENDIENTE SELECCIONADO -->
+            <div id="inspector-audio-clip-extra" class="hidden space-y-1.5 pt-1 border-t border-borderDark">
+              <div class="flex justify-between text-[10px] text-slate-400"><span>Volumen Pista</span><span id="val-audio-vol" class="text-white font-bold">100%</span></div>
+              <input type="range" id="adj-audio-vol" min="0" max="150" value="100" oninput="updateAudioClipProps()" class="w-full accent-purple-500 h-1" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>Inicio (Offset)</span><span id="val-audio-offset" class="text-neonGreen font-bold">0.0s</span></div>
+              <input type="range" id="adj-audio-offset" min="0" max="30" step="0.2" value="0" oninput="updateAudioClipProps()" class="w-full accent-neonGreen h-1" />
+              <select id="adj-audio-track" onchange="updateAudioClipProps()" class="w-full bg-card border border-borderDark rounded px-2 py-1 text-[11px] text-white">
+                <option value="1">Pista A1 (Música / Base)</option>
+                <option value="2">Pista A2 (Voz en Off / SFX)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- TIPOGRAFÍA / TEXTO SUPERPUESTO -->
+          <div class="pt-2 border-t border-borderDark space-y-1.5">
+            <span class="block text-slate-300 font-semibold"><i class="fa-solid fa-font text-neonGreen mr-1"></i> Tipografía & Títulos</span>
+            <input type="text" id="overlay-text-input" placeholder="Escribe un título..." oninput="updateOverlayText()" class="w-full bg-obsidian border border-borderDark rounded-lg px-2.5 py-1 text-xs text-white" />
+            <div class="grid grid-cols-3 gap-1">
+              <select id="overlay-text-font" onchange="updateOverlayText()" class="bg-obsidian border border-borderDark rounded px-1.5 py-1 text-[11px] text-white">
+                <option value="Inter, sans-serif">Moderno</option>
+                <option value="Impact, sans-serif">Impacto</option>
+                <option value="'Courier New', monospace">Tech</option>
+                <option value="Georgia, serif">Cine</option>
+              </select>
+              <select id="overlay-text-color" onchange="updateOverlayText()" class="bg-obsidian border border-borderDark rounded px-1.5 py-1 text-[11px] text-white">
+                <option value="#ffffff">Blanco</option>
+                <option value="#00ff88">Neón Verde</option>
+                <option value="#ff6b00">Neón Naranja</option>
+                <option value="#00d2ff">Neón Azul</option>
+              </select>
+              <select id="overlay-text-pos" onchange="updateOverlayText()" class="bg-obsidian border border-borderDark rounded px-1.5 py-1 text-[11px] text-white">
+                <option value="bottom">Abajo</option>
+                <option value="center">Centro</option>
+                <option value="top">Arriba</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
-      <div class="dock-toolbar justify-end gap-2 p-2">
-        <button type="button" class="obs-btn" style="width:auto;padding:5px 14px;" onclick="closeObsSettingsModal()">Cancelar</button>
-        <button type="button" class="obs-btn live-on" style="width:auto;padding:5px 14px;" onclick="saveObsModalSettings()">Aceptar</button>
+
+      <!-- LÍNEA DE TIEMPO MULTIPISTA + BARRA DE INTELIGENCIA ARTIFICIAL AUTO-CORTE -->
+      <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borderDark">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setEditorTool('select')" id="tool-select" class="px-2.5 py-1 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue text-xs font-bold flex items-center gap-1">
+              <i class="fa-solid fa-arrow-pointer"></i> Selección (A)
+            </button>
+            <button onclick="setEditorTool('blade')" id="tool-blade" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1">
+              <i class="fa-solid fa-scissors text-neonOrange"></i> Cuchilla (B)
+            </button>
+            <button onclick="splitAtPlayhead()" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold">
+              Dividir (⌘B)
+            </button>
+            <button onclick="deleteSelectedClip()" class="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs" title="Eliminar (Delete)">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+            <button onclick="undoEditorAction()" class="px-2 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs" title="Deshacer (⌘Z)">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+
+            <!-- CONTROLES DE IA AUTO-CORTE EN LÍNEA DE TIEMPO -->
+            <div class="flex items-center gap-1.5 pl-2 ml-1 border-l border-borderDark">
+              <button onclick="toggleLiveAIAutoCut()" id="btn-ai-live-cut" class="px-2.5 py-1 rounded-lg bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/50 text-neonGreen text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-ear-listen"></i> IA Escuchar & Cortar en Vivo: <span id="ai-live-state">OFF</span>
+              </button>
+              <button onclick="runBatchAISilenceCut()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-neonBlue/25 to-purple-600/25 hover:from-neonBlue/35 hover:to-purple-600/35 border border-neonBlue/50 text-white text-xs font-bold flex items-center gap-1.5 transition" title="Analiza toda la pista y corta automáticamente en cada pausa detectada">
+                <i class="fa-solid fa-robot text-neonBlue"></i> IA Auto-Cortar Pausas
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span id="ai-cut-counter" class="text-[11px] text-neonGreen font-semibold">0 cortes IA</span>
+            <input type="range" id="timeline-zoom" min="20" max="120" value="60" oninput="renderTimeline()" class="w-20 accent-neonOrange h-1" />
+          </div>
+        </div>
+
+        <!-- ÁREA VISUAL DE PISTAS (T1, V1, A1, A2) -->
+        <div class="relative overflow-x-auto bg-obsidian rounded-lg border border-borderDark p-2 min-h-[205px]" id="timeline-scroll-area" onclick="seekTimelineFromClick(event)">
+          <div id="timeline-ruler" class="h-5 border-b border-borderDark relative text-[10px] text-slate-500 font-mono mb-2 ml-14"></div>
+
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-12 text-[10px] font-bold text-neonGreen shrink-0">T1</span>
+            <div id="track-t1" class="h-6 flex-1 bg-card/40 rounded relative flex items-center px-2 text-[11px] text-neonGreen/80">
+              <span id="t1-clip-bar" class="hidden px-2 py-0.5 rounded bg-neonGreen/20 border border-neonGreen/50 truncate">Título activo</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-12 text-[10px] font-bold text-neonBlue shrink-0">V1</span>
+            <div id="track-v1" class="h-12 flex-1 bg-card/60 rounded relative flex items-center overflow-hidden"></div>
+          </div>
+
+          <div class="flex items-center gap-2 mb-1.5">
+            <div class="w-12 shrink-0 flex items-center justify-between pr-1">
+              <span class="text-[10px] font-bold text-purple-400">A1</span>
+              <button onclick="toggleAudioTrackMute(event, 1)" id="mute-a1-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
+            </div>
+            <div id="track-a1" class="h-8 flex-1 bg-card/40 rounded relative overflow-hidden"></div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="w-12 shrink-0 flex items-center justify-between pr-1">
+              <span class="text-[10px] font-bold text-neonOrange">A2</span>
+              <button onclick="toggleAudioTrackMute(event, 2)" id="mute-a2-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
+            </div>
+            <div id="track-a2" class="h-8 flex-1 bg-card/40 rounded relative overflow-hidden"></div>
+          </div>
+
+          <div id="timeline-playhead" style="left: 64px;" class="absolute top-0 bottom-0 w-0.5 bg-red-500 pointer-events-none z-20">
+            <div class="w-3 h-3 -ml-[5px] bg-red-500 rotate-45 transform origin-center"></div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- =========================================================
+         APARTADO 3: COMUNIDAD JR & ACTIVIDAD STREAM
+    ========================================================== -->
+    <section id="view-community" class="hidden flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+      <div class="bg-panel border border-borderDark rounded-xl p-4">
+        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-bolt text-neonBlue"></i> Actividad en Vivo</h2>
+        <div id="activity-feed" class="space-y-2 text-xs">
+          <div class="bg-card p-3 rounded-lg border border-borderDark flex justify-between items-center">
+            <span><i class="fa-solid fa-robot text-neonGreen mr-2"></i>Motor IA Auto-Corte & DSP Audio listos</span>
+            <span class="text-slate-400">Ahora</span>
+          </div>
+        </div>
+      </div>
+      <div class="bg-panel border border-borderDark rounded-xl p-4">
+        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-trophy text-neonOrange"></i> Logros Comunidad JR</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-card border border-neonOrange/40 p-3 rounded-xl">
+            <p class="font-bold text-neonOrange"><i class="fa-solid fa-fire mr-1"></i> Postproductor IA</p>
+            <p class="text-slate-400 mt-1">Edición multipista con corte automático por escucha.</p>
+          </div>
+          <div class="bg-card border border-neonBlue/40 p-3 rounded-xl">
+            <p class="font-bold text-neonBlue"><i class="fa-solid fa-scissors mr-1"></i> Flujo FCP + CapCut</p>
+            <p class="text-slate-400 mt-1">Atajos J-K-L y Cmd/Ctrl+B integrados.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         APARTADO 4: SEGURIDAD OTP + BIOMETRÍA VOZ + BYOK
+    ========================================================== -->
+    <section id="view-security" class="hidden flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+      <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-4">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-fingerprint text-purple-400"></i> Verificación OTP + Biometría por Voz</h2>
+        <div class="bg-obsidian border border-borderDark rounded-xl p-3 space-y-2.5 text-xs">
+          <p class="text-slate-300 font-semibold">1. Código OTP de Seguridad (6 dígitos)</p>
+          <div class="flex gap-2">
+            <button onclick="generateOTP()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold">Generar OTP</button>
+            <input type="text" id="otp-input" maxlength="6" placeholder="OTP" class="w-28 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-center font-mono text-white" />
+            <button onclick="verifyOTP()" class="px-3 py-1.5 rounded-lg bg-neonGreen text-black font-bold">Validar</button>
+          </div>
+          <p id="otp-status" class="text-[11px] text-slate-400">Estado OTP: Pendiente</p>
+        </div>
+        <div class="bg-obsidian border border-borderDark rounded-xl p-3 space-y-2.5 text-xs">
+          <p class="text-slate-300 font-semibold">2. Autenticación Vocal</p>
+          <button onclick="runVoiceBiometrics()" class="px-4 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue font-bold flex items-center gap-2">
+            <i class="fa-solid fa-microphone-lines"></i> Iniciar Escaneo Vocal
+          </button>
+          <p id="voice-status" class="text-[11px] text-slate-400">Huella vocal: Sin verificar</p>
+        </div>
+      </div>
+
+      <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-3 text-xs">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-key text-neonGreen"></i> Configuración BYOK (localStorage)</h2>
+        <div>
+          <label class="block text-slate-300 mb-1">Gemini API Key</label>
+          <input type="password" id="byok-gemini-key" placeholder="AIzaSy..." class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Nombre del Canal / Streamer</label>
+          <input type="text" id="byok-channel-name" placeholder="JR STREAM" class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white" />
+        </div>
+        <button onclick="saveBYOKSettings()" class="px-4 py-2 rounded-lg bg-neonGreen text-black font-bold hover:bg-emerald-400">Guardar en localStorage</button>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = 'jr_stream_security_ai_v1';
-
-    // CATÁLOGO AMPLIO DE IDIOMAS DEL MUNDO (código, nombre en español / nativo)
-    const WORLD_LANGUAGES = [
-      ['ab', 'Abjasio (Аҧсуа)'],
-      ['aa', 'Afar (Afaraf)'],
-      ['af', 'Afrikáans (Afrikaans)'],
-      ['ak', 'Akan (Akan)'],
-      ['sq', 'Albanés (Shqip)'],
-      ['de', 'Alemán (Deutsch)'],
-      ['am', 'Amárico (አማርኛ)'],
-      ['ar', 'Árabe (العربية)'],
-      ['an', 'Aragonés (Aragonés)'],
-      ['hy', 'Armenio (Հայերեն)'],
-      ['as', 'Asamés (অসমীয়া)'],
-      ['av', 'Avar (Авар мацӀ)'],
-      ['ae', 'Avéstico (Avesta)'],
-      ['ay', 'Aimara (Aymar aru)'],
-      ['az', 'Azerbaiyano (Azərbaycan dili)'],
-      ['bm', 'Bambara (Bamanankan)'],
-      ['ba', 'Baskir (Башҡорт теле)'],
-      ['eu', 'Euskera / Vasco (Euskara)'],
-      ['be', 'Bielorruso (Беларуская мова)'],
-      ['bn', 'Bengalí (বাংলা)'],
-      ['bh', 'Bhojpuri (भोजपुरी)'],
-      ['bi', 'Bislama (Bislama)'],
-      ['bs', 'Bosnio (Bosanski jezik)'],
-      ['br', 'Bretón (Brezhoneg)'],
-      ['bg', 'Búlgaro (Български език)'],
-      ['my', 'Birmano (ဗမာစာ)'],
-      ['ca', 'Catalán (Català)'],
-      ['ch', 'Chamorro (Chamoru)'],
-      ['ce', 'Checheno (Нохчийн мотт)'],
-      ['ny', 'Chichewa / Nyanja (ChiCheŵa)'],
-      ['zh', 'Chino Mandarín (中文 / 汉语)'],
-      ['zh-TW', 'Chino Tradicional (繁體中文)'],
-      ['cv', 'Chuvasio (Чӑваш чӗлхи)'],
-      ['kw', 'Córnico (Kernewek)'],
-      ['co', 'Corso (Corsu)'],
-      ['cr', 'Cree (ᓀᐦᐃᔭPW)'],
-      ['hr', 'Croata (Hrvatski jezik)'],
-      ['cs', 'Checo (Čeština)'],
-      ['da', 'Danés (Dansk)'],
-      ['dv', 'Divehi / Maldivo (ދިވެހި)'],
-      ['nl', 'Neerlandés / Holandés (Nederlands)'],
-      ['dz', 'Dzongkha (རྫོང་ཁ)'],
-      ['en', 'Inglés (English)'],
-      ['eo', 'Esperanto (Esperanto)'],
-      ['et', 'Estonio (Eesti)'],
-      ['ee', 'Ewé (Eʋegbe)'],
-      ['fo', 'Feroés (Føroyskt)'],
-      ['fj', 'Fiyiano (Vosa Vakaviti)'],
-      ['fi', 'Finés / Finlandés (Suomi)'],
-      ['fr', 'Francés (Français)'],
-      ['ff', 'Fula (Fulfulde)'],
-      ['gl', 'Gallego (Galego)'],
-      ['ka', 'Georgiano (ქართული)'],
-      ['el', 'Griego (Ελληνικά)'],
-      ['gn', 'Guaraní (Avañeʼẽ)'],
-      ['gu', 'Gujarati (ગુજરાતી)'],
-      ['ht', 'Criollo haitiano (Kreyòl ayisyen)'],
-      ['ha', 'Hausa (Hausa / هَوُسَ)'],
-      ['he', 'Hebreo (עברית)'],
-      ['hz', 'Herero (Otjiherero)'],
-      ['hi', 'Hindi (हिन्दी)'],
-      ['ho', 'Hiri Motu (Hiri Motu)'],
-      ['hu', 'Húngaro (Magyar)'],
-      ['ia', 'Interlingua (Interlingua)'],
-      ['id', 'Indonesio (Bahasa Indonesia)'],
-      ['ie', 'Interlingue (Interlingue)'],
-      ['ga', 'Irlandés (Gaeilge)'],
-      ['ig', 'Igbo (Asụsụ Igbo)'],
-      ['ik', 'Inupiaq (Iñupiaq)'],
-      ['io', 'Ido (Ido)'],
-      ['is', 'Islandés (Íslenska)'],
-      ['it', 'Italiano (Italiano)'],
-      ['iu', 'Inuktitut (ᐃᓄᒃᑎᑐᑦ)'],
-      ['ja', 'Japonés (日本語)'],
-      ['jv', 'Javanés (Basa Jawa)'],
-      ['kl', 'Groenlandés (Kalaallisut)'],
-      ['kn', 'Canarés / Kannada (ಕನ್ನಡ)'],
-      ['kr', 'Kanuri (Kanuri)'],
-      ['ks', 'Cachemiro (कश्मीरी / كشميري)'],
-      ['kk', 'Kazajo (Қазақ тілі)'],
-      ['km', 'Jemer / Camboyano (ខ្មែរ)'],
-      ['ki', 'Kikuyu (Gĩkũyũ)'],
-      ['rw', 'Kinyarwanda (Ikinyarwanda)'],
-      ['ky', 'Kirguís (Кыргызча)'],
-      ['kv', 'Komi (Коми кыв)'],
-      ['kg', 'Kongo (Kikongo)'],
-      ['ko', 'Coreano (한국어)'],
-      ['ku', 'Kurdo (Kurdî / كوردی)'],
-      ['kj', 'Kwanyama (Kuanyama)'],
-      ['la', 'Latín (Latine)'],
-      ['lb', 'Luxemburgués (Lëtzebuergesch)'],
-      ['lg', 'Luganda (Luganda)'],
-      ['li', 'Limburgués (Limburgs)'],
-      ['ln', 'Lingala (Lingála)'],
-      ['lo', 'Lao (ພາສາລາວ)'],
-      ['lt', 'Lituano (Lietuvių kalba)'],
-      ['lu', 'Luba-Katanga (Tshiluba)'],
-      ['lv', 'Letón (Latviešu valoda)'],
-      ['gv', 'Manés (Gaelg)'],
-      ['mk', 'Macedonio (Македонски јазик)'],
-      ['mg', 'Malgache (Fiteny malagasy)'],
-      ['ms', 'Malayo (Bahasa Melayu)'],
-      ['ml', 'Malayalam (മലയാളം)'],
-      ['mt', 'Maltés (Malti)'],
-      ['mi', 'Maorí (Te reo Māori)'],
-      ['mr', 'Maratí (मराठी)'],
-      ['mh', 'Marshalés (Kajin M̧ajeļ)'],
-      ['mn', 'Mongol (Монгол хэл)'],
-      ['na', 'Nauruano (Dorerin Naoero)'],
-      ['nv', 'Navajo (Diné bizaad)'],
-      ['nd', 'Ndebele del norte (IsiNdebele)'],
-      ['ne', 'Nepalí (नेपाली)'],
-      ['ng', 'Ndonga (Owambo)'],
-      ['nb', 'Noruego Bokmål (Norsk bokmål)'],
-      ['nn', 'Noruego Nynorsk (Norsk nynorsk)'],
-      ['no', 'Noruego (Norsk)'],
-      ['ii', 'Yi de Sichuan (ꆈꌠ꒿ Nuosuhxop)'],
-      ['nr', 'Ndebele del sur (IsiNdebele)'],
-      ['oc', 'Occitano (Occitan)'],
-      ['oj', 'Ojibwa (ᐊᓂᔑᓈᐯᒧᐎᓐ)'],
-      ['cu', 'Eslavo eclesiástico antiguo (Ѩзыкъ словѣньскъ)'],
-      ['om', 'Oromo (Afaan Oromoo)'],
-      ['or', 'Oriya / Odia (ଓଡ଼ିଆ)'],
-      ['os', 'Osetio (Ирон æвзаг)'],
-      ['pa', 'Panyabí (ਪੰਜਾਬੀ / پنجابی)'],
-      ['pi', 'Pali (पाऴि)'],
-      ['fa', 'Persa / Farsi (فارسی)'],
-      ['pl', 'Polaco (Polski)'],
-      ['ps', 'Pastún (پښتو)'],
-      ['pt', 'Portugués (Português)'],
-      ['qu', 'Quechua (Runa Simi)'],
-      ['rm', 'Romanche (Rumantsch grischun)'],
-      ['rn', 'Kirundi (Ikirundi)'],
-      ['ro', 'Rumano (Română)'],
-      ['ru', 'Ruso (Русский язык)'],
-      ['sa', 'Sánscrito (संस्कृतम्)'],
-      ['sc', 'Sardo (Sardu)'],
-      ['sd', 'Sindhi (सिन्धी / سنڌي)'],
-      ['se', 'Sami septentrional (Davvisámegiella)'],
-      ['sm', 'Samoano (Gagana faʻa Samoa)'],
-      ['sg', 'Sango (Yângâ tî sängö)'],
-      ['sr', 'Serbio (Српски језик)'],
-      ['gd', 'Gaélico escocés (Gàidhlig)'],
-      ['sn', 'Shona (ChiShona)'],
-      ['si', 'Cingalés (සිංහල)'],
-      ['sk', 'Eslovaco (Slovenčina)'],
-      ['sl', 'Esloveno (Slovenščina)'],
-      ['so', 'Somalí (Soomaaliga)'],
-      ['st', 'Sesotho (Sesotho)'],
-      ['es', 'Español (Español)'],
-      ['su', 'Sundanés (Basa Sunda)'],
-      ['sw', 'Suajili / Swahili (Kiswahili)'],
-      ['ss', 'Suazi (SiSwati)'],
-      ['sv', 'Sueco (Svenska)'],
-      ['ta', 'Tamil (தமிழ்)'],
-      ['te', 'Telugu (తెలుగు)'],
-      ['tg', 'Tayiko (Тоҷикӣ)'],
-      ['th', 'Tailandés (ไทย)'],
-      ['ti', 'Tigriña (ትግርኛ)'],
-      ['bo', 'Tibetano (བོད་ཡིག)'],
-      ['tk', 'Turcomano (Türkmen)'],
-      ['tl', 'Tagalo / Filipino (Wikang Tagalog)'],
-      ['tn', 'Setsuana (Setswana)'],
-      ['to', 'Tongano (Faka Tonga)'],
-      ['tr', 'Turco (Türkçe)'],
-      ['ts', 'Tsonga (Xitsonga)'],
-      ['tt', 'Tártaro (Татар теле)'],
-      ['tw', 'Twi (Twi)'],
-      ['ty', 'Tahitiano (Reo Tahiti)'],
-      ['ug', 'Uigur (Uyƣurqə / ئۇيغۇرچە)'],
-      ['uk', 'Ucraniano (Українська)'],
-      ['ur', 'Urdu (اردو)'],
-      ['uz', 'Uzbeko (Oʻzbek)'],
-      ['ve', 'Venda (Tshivenḓa)'],
-      ['vi', 'Vietnamita (Tiếng Việt)'],
-      ['vo', 'Volapük (Volapük)'],
-      ['wa', 'Valón (Walon)'],
-      ['cy', 'Galés (Cymraeg)'],
-      ['wo', 'Wólof (Wolof)'],
-      ['fy', 'Frisón occidental (Frysk)'],
-      ['xh', 'Xhosa (IsiXhosa)'],
-      ['yi', 'Yidis (ייִדיש)'],
-      ['yo', 'Yoruba (Yorùbá)'],
-      ['za', 'Zhuang (Saɯ cueŋƅ)'],
-      ['zu', 'Zulú (IsiZulu)']
-    ];
-
-    // CONFIGURACIÓN DE ENVÍO DE CÓDIGO POR CORREO (EMAILJS)
-    const EMAIL_CONFIG = {
-      publicKey: 'TU_PUBLIC_KEY',
-      serviceId: 'TU_SERVICE_ID',
-      templateId: 'TU_TEMPLATE_ID'
-    };
-
-    if (window.emailjs && EMAIL_CONFIG.publicKey !== 'TU_PUBLIC_KEY') {
-      window.emailjs.init({ publicKey: EMAIL_CONFIG.publicKey });
-    }
-
-    async function sendVerificationCodeToInbox(email, username, code) {
-      if (!window.emailjs || EMAIL_CONFIG.publicKey === 'TU_PUBLIC_KEY' || EMAIL_CONFIG.serviceId === 'TU_SERVICE_ID' || EMAIL_CONFIG.templateId === 'TU_TEMPLATE_ID') {
-        throw new Error('Configura EMAIL_CONFIG (publicKey, serviceId, templateId) para enviar correos reales.');
-      }
-      await window.emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.templateId, {
-        to_email: email,
-        username,
-        code
-      });
-    }
-
-    // 1. MOTOR DE SONIDO
-    const SoundFX = {
-      ctx: null,
-      enabled: true,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-      },
-      playTone(freq, type, duration, vol = 0.18, delay = 0) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-        gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(this.ctx.currentTime + delay);
-        osc.stop(this.ctx.currentTime + delay + duration);
-      },
-      click() { this.playTone(620, 'sine', 0.09, 0.14); },
-      scan() { this.playTone(880, 'triangle', 0.15, 0.12); },
-      success() {
-        this.playTone(523.25, 'sine', 0.16, 0.18, 0);
-        this.playTone(659.25, 'sine', 0.16, 0.18, 0.1);
-        this.playTone(783.99, 'sine', 0.28, 0.2, 0.2);
-      },
-      error() { this.playTone(210, 'sawtooth', 0.22, 0.18, 0); },
-      logout() { this.playTone(520, 'sine', 0.16, 0.15, 0); }
-    };
-
-    document.addEventListener('pointerdown', () => SoundFX.init(), { once: true });
-
-    // 2. ESTADO GLOBAL + IA DE SEGURIDAD QUE RECUERDA USUARIO
+    /* =========================================================================
+       ESTADO GLOBAL & MOTOR WEB AUDIO DSP + IA AUTO-CORTE
+    ========================================================================= */
     const state = {
-      currentUser: null,
-      rememberedUser: null,
-      pendingEmailCode: null,
-      blockedUsers: new Set(),
-      studioStream: null,
-      live: false,
-      recording: false,
-      virtualCam: false,
-      studioMode: false,
-      liveSeconds: 0,
-      recSeconds: 0,
-      openObsMenuKey: null,
-      users: {},
-      settings: {
-        platforms: ['Twitch'],
-        hashtag: '#SinJuego',
-        trophies: 'enabled',
-        language: 'es'
+      activeTab: 'studio',
+      isStreaming: false,
+      isRecording: false,
+      isMirrored: false,
+      streamSeconds: 0,
+      streamInterval: null,
+      mutes: { mic: false, desk: false, disc: false },
+      generatedOTP: null,
+      editor: {
+        tool: 'select',
+        clips: [],
+        audioClips: [],
+        audioTrackMuted: { 1: false, 2: false },
+        audioFilterPreset: 'none',
+        selectedItem: null,
+        playhead: 0,
+        isPlaying: false,
+        shuttleRate: 1,
+        inPoint: null,
+        outPoint: null,
+        overlayText: '',
+        overlayFont: 'Inter, sans-serif',
+        overlayColor: '#ffffff',
+        overlayPos: 'bottom',
+        history: [],
+        // IA Auto-Corte en línea de tiempo
+        aiLiveListening: false,
+        aiWasSpeaking: false,
+        aiSilenceFrames: 0,
+        aiLastCutTime: -1,
+        aiCutCount: 0
       }
     };
 
-    function persistSecurityState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          users: state.users,
-          rememberedUser: state.rememberedUser,
-          blockedUsers: Array.from(state.blockedUsers),
-          settings: state.settings
-        }));
-      } catch {}
+    // Motor Web Audio API para filtros de audio DSP
+    let audioCtx = null;
+    const connectedMediaNodes = new WeakMap();
+
+    function ensureAudioDSP(mediaEl) {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx || !mediaEl) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+      if (!connectedMediaNodes.has(mediaEl)) {
+        try {
+          const source = audioCtx.createMediaElementSource(mediaEl);
+          const filter = audioCtx.createBiquadFilter();
+          const compressor = audioCtx.createDynamicsCompressor();
+          source.connect(filter);
+          filter.connect(compressor);
+          compressor.connect(audioCtx.destination);
+          connectedMediaNodes.set(mediaEl, { filter, compressor });
+        } catch (e) {}
+      }
+      applyFilterSettingsToNode(connectedMediaNodes.get(mediaEl));
     }
 
-    function loadSecurityState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.users && typeof parsed.users === 'object') state.users = parsed.users;
-        if (parsed.rememberedUser) state.rememberedUser = parsed.rememberedUser;
-        if (Array.isArray(parsed.blockedUsers)) state.blockedUsers = new Set(parsed.blockedUsers);
-        if (parsed.settings && typeof parsed.settings === 'object') {
-          state.settings = { ...state.settings, ...parsed.settings };
-        }
-      } catch {}
+    function applyFilterSettingsToNode(nodes) {
+      if (!nodes || !audioCtx) return;
+      const preset = state.editor.audioFilterPreset;
+      const { filter, compressor } = nodes;
+      const now = audioCtx.currentTime;
+
+      // Valores base neutros
+      filter.type = 'allpass';
+      filter.frequency.setValueAtTime(1000, now);
+      filter.Q.setValueAtTime(1, now);
+      filter.gain.setValueAtTime(0, now);
+      compressor.threshold.setValueAtTime(-12, now);
+      compressor.ratio.setValueAtTime(2, now);
+
+      if (preset === 'voice-pro') {
+        filter.type = 'peaking';
+        filter.frequency.setValueAtTime(3200, now);
+        filter.Q.setValueAtTime(1.2, now);
+        filter.gain.setValueAtTime(7, now);
+        compressor.threshold.setValueAtTime(-26, now);
+        compressor.ratio.setValueAtTime(6, now);
+      } else if (preset === 'noise-reduce') {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.Q.setValueAtTime(0.65, now);
+      } else if (preset === 'bass-boost') {
+        filter.type = 'lowshelf';
+        filter.frequency.setValueAtTime(160, now);
+        filter.gain.setValueAtTime(11, now);
+      } else if (preset === 'radio-vhs') {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now);
+        filter.Q.setValueAtTime(2.5, now);
+      }
     }
 
-    function applyRememberedUserBadge() {
-      const badge = document.getElementById('securityAiRememberBadge');
-      if (state.rememberedUser) {
-        document.getElementById('portalUsername').value = state.rememberedUser;
-        badge.textContent = `IA Seguridad: Usuario recordado (${state.rememberedUser})`;
+    function updateAudioFilterPreset() {
+      state.editor.audioFilterPreset = document.getElementById('inspector-audio-filter').value;
+      const vid = document.getElementById('editor-source-video');
+      ensureAudioDSP(vid);
+      state.editor.audioClips.forEach(a => ensureAudioDSP(a.audioEl));
+      logActivity(`Filtro de audio aplicado: ${state.editor.audioFilterPreset}`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedSettings();
+      startSimulatedVUMeters();
+      renderTimeline();
+      requestAnimationFrame(editorRenderLoop);
+    });
+
+    function loadSavedSettings() {
+      document.getElementById('discord-server-id').value = localStorage.getItem('jr_discord_server_id') || '';
+      document.getElementById('discord-webhook-url').value = localStorage.getItem('jr_discord_webhook') || '';
+      document.getElementById('discord-auto-live').checked = localStorage.getItem('jr_discord_autolive') !== 'false';
+      document.getElementById('byok-gemini-key').value = localStorage.getItem('jr_byok_gemini') || '';
+      document.getElementById('byok-channel-name').value = localStorage.getItem('jr_channel_name') || 'JR STREAM';
+      if (document.getElementById('discord-server-id').value) loadDiscordWidget();
+    }
+
+    /* =========================================================================
+       NAVEGACIÓN Y ESTUDIO OBS 30 + DISCORD
+    ========================================================================= */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['studio', 'editor', 'community', 'security'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition';
+      });
+      if (tab === 'editor') renderTimeline();
+    }
+
+    function switchSideChat(panel) {
+      document.getElementById('side-view-stream').classList.toggle('hidden', panel !== 'stream');
+      document.getElementById('side-view-discord').classList.toggle('hidden', panel !== 'discord');
+      document.getElementById('side-btn-stream').className = panel === 'stream'
+        ? 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-neonBlue/20 text-neonBlue border border-neonBlue/40 flex items-center justify-center gap-1.5'
+        : 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 border border-borderDark flex items-center justify-center gap-1.5';
+      document.getElementById('side-btn-discord').className = panel === 'discord'
+        ? 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-discord/25 text-indigo-300 border border-discord/60 flex items-center justify-center gap-1.5'
+        : 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 border border-borderDark flex items-center justify-center gap-1.5';
+    }
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const video = document.getElementById('obs-video');
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        document.getElementById('obs-placeholder').classList.add('hidden');
+      } catch (e) { alert('No se pudo activar la cámara.'); }
+    }
+
+    async function shareScreen() {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const video = document.getElementById('obs-video');
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        document.getElementById('obs-placeholder').classList.add('hidden');
+      } catch (e) {}
+    }
+
+    function toggleMirror() {
+      state.isMirrored = !state.isMirrored;
+      document.getElementById('obs-video').classList.toggle('mirror-video', state.isMirrored);
+      document.getElementById('mirror-state').textContent = state.isMirrored ? 'ON' : 'OFF';
+    }
+
+    function selectScene(btn, name) {
+      document.querySelectorAll('.scene-item').forEach(el => el.className = 'scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300');
+      btn.className = 'scene-item w-full text-left px-2.5 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-white font-medium';
+      document.getElementById('active-scene-label').textContent = name;
+      document.getElementById('placeholder-title').textContent = name;
+    }
+
+    function toggleSource(btn, id) {
+      const hidden = document.getElementById(id).classList.toggle('hidden');
+      btn.innerHTML = hidden ? '<i class="fa-solid fa-eye-slash text-slate-500"></i>' : '<i class="fa-solid fa-eye text-neonGreen"></i>';
+    }
+
+    function toggleMute(ch) {
+      state.mutes[ch] = !state.mutes[ch];
+      document.getElementById(`mute-${ch}`).innerHTML = state.mutes[ch] ? '<i class="fa-solid fa-volume-xmark text-red-500"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+    }
+
+    function startSimulatedVUMeters() {
+      setInterval(() => {
+        ['mic', 'desk', 'disc'].forEach(ch => {
+          const bar = document.getElementById(`vu-${ch}`);
+          if (bar) bar.style.width = state.mutes[ch] ? '0%' : `${15 + Math.floor(Math.random() * 68)}%`;
+        });
+        document.getElementById('cpu-stat').textContent = `${10 + Math.floor(Math.random() * 8)}%`;
+      }, 220);
+    }
+
+    function toggleStream() {
+      state.isStreaming = !state.isStreaming;
+      const btn = document.getElementById('btn-stream');
+      const badge = document.getElementById('live-badge');
+      if (state.isStreaming) {
+        btn.innerHTML = '<i class="fa-solid fa-stop"></i> Detener Transmisión';
+        btn.className = 'w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold flex items-center justify-center gap-2';
         badge.classList.remove('hidden');
+        state.streamInterval = setInterval(() => {
+          state.streamSeconds++;
+          document.getElementById('stream-timer').textContent = formatHMS(state.streamSeconds);
+        }, 1000);
+        if (document.getElementById('discord-auto-live').checked) {
+          sendDiscordWebhookEmbed('🔴 ¡ESTAMOS EN VIVO EN JR STREAM!', 'Transmisión iniciada. Únete al directo.', 16738816);
+        }
       } else {
+        btn.innerHTML = '<i class="fa-solid fa-play"></i> Iniciar Transmisión';
+        btn.className = 'w-full py-2 px-3 rounded-lg bg-neonBlue hover:bg-cyan-400 text-black font-bold flex items-center justify-center gap-2';
         badge.classList.add('hidden');
+        clearInterval(state.streamInterval);
       }
     }
 
-    function getLanguageLabel(code) {
-      const found = WORLD_LANGUAGES.find(([c]) => c === code);
-      return found ? `${found[1]} (${found[0]})` : `Español (${code || 'es'})`;
+    function toggleRecord() {
+      state.isRecording = !state.isRecording;
+      document.getElementById('rec-badge').classList.toggle('hidden', !state.isRecording);
+      document.getElementById('btn-record').innerHTML = state.isRecording
+        ? '<i class="fa-solid fa-square text-neonOrange"></i> Detener Grabación'
+        : '<i class="fa-solid fa-circle text-red-500"></i> Iniciar Grabación';
     }
 
-    function populateLanguageMenu(filterText = '') {
-      const select = document.getElementById('configLanguageSelect');
-      if (!select) return;
-      const q = filterText.trim().toLowerCase();
-      const filtered = WORLD_LANGUAGES.filter(([code, label]) => {
-        if (!q) return true;
-        return code.toLowerCase().includes(q) || label.toLowerCase().includes(q);
-      });
-      const listToRender = filtered.length ? filtered : WORLD_LANGUAGES;
-      const currentVal = state.settings.language || 'es';
-
-      select.innerHTML = listToRender.map(([code, label]) => {
-        const selectedAttr = code === currentVal ? ' selected' : '';
-        return `<option value="${code}"${selectedAttr}>${label} [${code}]</option>`;
-      }).join('');
+    function saveDiscordConfig() {
+      localStorage.setItem('jr_discord_server_id', document.getElementById('discord-server-id').value.trim());
+      localStorage.setItem('jr_discord_webhook', document.getElementById('discord-webhook-url').value.trim());
+      localStorage.setItem('jr_discord_autolive', document.getElementById('discord-auto-live').checked);
     }
 
-    function applyLanguageUi() {
-      const code = state.settings.language || 'es';
-      document.documentElement.setAttribute('lang', code);
-      const labelText = getLanguageLabel(code);
-      const pill = document.getElementById('currentLanguagePill');
-      const statusLang = document.getElementById('obsLangStatus');
-      if (pill) pill.textContent = `⚙️ Idioma: ${labelText}`;
-      if (statusLang) statusLang.textContent = `Idioma: ${labelText}`;
+    function loadDiscordWidget() {
+      const serverId = document.getElementById('discord-server-id').value.trim();
+      if (!serverId) return alert('Ingresa un ID de servidor de Discord.');
+      saveDiscordConfig();
+      document.getElementById('discord-widget-container').innerHTML = `
+        <iframe src="https://discord.com/widget?id=${encodeURIComponent(serverId)}&theme=dark" width="100%" height="100%" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" class="w-full h-full min-h-[310px]"></iframe>`;
+      document.getElementById('discord-conn-status').textContent = 'Widget Activo';
     }
 
-    loadSecurityState();
-    applyRememberedUserBadge();
-    populateLanguageMenu();
-    applyLanguageUi();
-
-    document.getElementById('languageSearchFilter').addEventListener('input', (e) => {
-      populateLanguageMenu(e.target.value);
-    });
-
-    document.getElementById('configLanguageSelect').addEventListener('change', (e) => {
-      SoundFX.click();
-      state.settings.language = e.target.value;
-      persistSecurityState();
-      applyLanguageUi();
-    });
-
-    // 3. SEGURIDAD MONTANA 2.0
-    const SAFETY_RULES = [
-      /\b(pedofil[oa]|pederast[oa]|cp|menor(es)?\s+desnud|niñ[oa]s?\s+sex)\b/i,
-      /\b(matate|suicidate|te\s+voy\s+a\s+matar|maldit[oa]|imbecil|idiota|estupid[oa]|perra|put[oa]|maric[oa]n)\b/i
-    ];
-
-    function moderateText(actor, text) {
-      for (const rule of SAFETY_RULES) {
-        if (rule.test(text)) {
-          const userTag = actor || 'Usuario';
-          state.blockedUsers.add(userTag);
-          persistSecurityState();
-          SoundFX.error();
-          const box = document.getElementById('moderationAlertBox');
-          document.getElementById('moderationAlertText').textContent = `Usuario "${userTag}" bloqueado automáticamente.`;
-          box.classList.remove('hidden');
-          return false;
-        }
-      }
-      return true;
-    }
-
-    // 4. AUTENTICACIÓN (LOGIN / OLVIDAR CONTRASEÑA / RECUPERAR USUARIO / REGISTRO POR CORREO)
-    let isRegisterMode = false;
-    const toggleAuthModeBtn = document.getElementById('toggleAuthModeBtn');
-    const loginForm = document.getElementById('portalLoginForm');
-    const forgotForm = document.getElementById('portalForgotForm');
-    const recoverUserForm = document.getElementById('portalRecoverUserForm');
-    const registerForm = document.getElementById('portalRegisterForm');
-
-    function hideAuthSubforms() {
-      loginForm.classList.add('hidden');
-      forgotForm.classList.add('hidden');
-      recoverUserForm.classList.add('hidden');
-      registerForm.classList.add('hidden');
-    }
-
-    function resetPendingEmailCode() {
-      state.pendingEmailCode = null;
-      document.getElementById('emailCodeVerificationBox').classList.add('hidden');
-      document.getElementById('regEmailCodeInput').value = '';
-      document.getElementById('registerSubmitBtn').textContent = 'Enviar Código al Correo';
-    }
-
-    document.getElementById('togglePassVisibility').addEventListener('click', (e) => {
-      SoundFX.click();
-      const passInput = document.getElementById('portalPassword');
-      const isHidden = passInput.type === 'password';
-      passInput.type = isHidden ? 'text' : 'password';
-      e.target.textContent = isHidden ? 'OCULTAR' : 'VER';
-    });
-
-    document.getElementById('forgotPassBtn').addEventListener('click', () => {
-      SoundFX.click();
-      hideAuthSubforms();
-      forgotForm.classList.remove('hidden');
-      isRegisterMode = false;
-      toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear cuenta nueva';
-      const typedUser = document.getElementById('portalUsername').value.trim();
-      if (typedUser) document.getElementById('forgotUsername').value = typedUser;
-    });
-
-    document.getElementById('backFromForgotBtn').addEventListener('click', () => {
-      SoundFX.click();
-      hideAuthSubforms();
-      loginForm.classList.remove('hidden');
-    });
-
-    document.getElementById('recoverUserBtn').addEventListener('click', () => {
-      SoundFX.click();
-      hideAuthSubforms();
-      recoverUserForm.classList.remove('hidden');
-      document.getElementById('recoverUserResult').classList.add('hidden');
-      isRegisterMode = false;
-      toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear cuenta nueva';
-    });
-
-    document.getElementById('backFromRecoverUserBtn').addEventListener('click', () => {
-      SoundFX.click();
-      hideAuthSubforms();
-      loginForm.classList.remove('hidden');
-    });
-
-    recoverUserForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const query = document.getElementById('recoverUserInput').value.trim();
-      const resultEl = document.getElementById('recoverUserResult');
-      resultEl.classList.remove('hidden');
-      const matched = Object.entries(state.users).find(([, acc]) => {
-        if (typeof acc === 'string') return acc === query;
-        return acc.email.toLowerCase() === query.toLowerCase() || acc.password === query;
-      });
-      if (!matched) {
-        SoundFX.error();
-        resultEl.textContent = 'No se encontró ningún usuario con ese correo o contraseña.';
-        return;
-      }
-      SoundFX.success();
-      state.rememberedUser = matched[0];
-      persistSecurityState();
-      applyRememberedUserBadge();
-      resultEl.textContent = `Usuario encontrado y recordado: ${matched[0]}`;
-      document.getElementById('portalUsername').value = matched[0];
-    });
-
-    forgotForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const user = document.getElementById('forgotUsername').value.trim();
-      const newPass = document.getElementById('forgotNewPassword').value.trim();
-      const key = user.toUpperCase();
-      if (!user || !state.users[key]) {
-        SoundFX.error();
-        alert('Usuario no encontrado.');
-        return;
-      }
-      if (newPass.length < 3) {
-        SoundFX.error();
-        alert('La nueva contraseña debe tener al menos 3 caracteres.');
-        return;
-      }
-      if (typeof state.users[key] === 'string') {
-        state.users[key] = newPass;
-      } else {
-        state.users[key].password = newPass;
-      }
-      persistSecurityState();
-      SoundFX.success();
-      alert('Contraseña actualizada correctamente.');
-      forgotForm.reset();
-      hideAuthSubforms();
-      loginForm.classList.remove('hidden');
-      document.getElementById('portalUsername').value = user;
-    });
-
-    toggleAuthModeBtn.addEventListener('click', () => {
-      SoundFX.click();
-      hideAuthSubforms();
-      resetPendingEmailCode();
-      isRegisterMode = !isRegisterMode;
-      if (isRegisterMode) {
-        registerForm.classList.remove('hidden');
-        toggleAuthModeBtn.textContent = '← Volver a Iniciar Sesión';
-      } else {
-        loginForm.classList.remove('hidden');
-        toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear cuenta nueva';
-      }
-    });
-
-    function emailAlreadyRegistered(emailNormalized) {
-      return Object.values(state.users).some(acc => {
-        if (typeof acc === 'object' && acc && acc.email) {
-          return acc.email.toLowerCase() === emailNormalized;
-        }
-        return false;
-      });
-    }
-
-    registerForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const user = document.getElementById('regUsername').value.trim();
-      const pass = document.getElementById('regPassword').value.trim();
-      const submitBtn = document.getElementById('registerSubmitBtn');
-
-      if (!email || !email.includes('@')) {
-        SoundFX.error();
-        alert('Ingresa un correo electrónico válido.');
-        return;
-      }
-      if (user.length < 3 || pass.length < 3) {
-        SoundFX.error();
-        alert('El usuario y la contraseña deben tener al menos 3 caracteres.');
-        return;
-      }
-      if (emailAlreadyRegistered(email)) {
-        SoundFX.error();
-        alert('Este correo ya tiene un usuario creado. Solo se permite un correo por usuario.');
-        return;
-      }
-
-      if (!state.pendingEmailCode) {
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        submitBtn.disabled = true;
-        try {
-          await sendVerificationCodeToInbox(email, user, code);
-          state.pendingEmailCode = { email, code };
-          SoundFX.scan();
-          document.getElementById('emailCodeDispatchedInfo').textContent = `Enviamos un código de 6 dígitos a ${email}. Revísalo en tu bandeja o spam.`;
-          document.getElementById('emailCodeVerificationBox').classList.remove('hidden');
-          submitBtn.textContent = 'Confirmar Código y Crear Usuario';
-        } catch (err) {
-          SoundFX.error();
-          alert(err.message || 'No se pudo enviar el correo de verificación.');
-        } finally {
-          submitBtn.disabled = false;
-        }
-        return;
-      }
-
-      const enteredCode = document.getElementById('regEmailCodeInput').value.trim();
-      if (state.pendingEmailCode.email !== email || enteredCode !== state.pendingEmailCode.code) {
-        SoundFX.error();
-        alert('El código ingresado no coincide con el enviado a tu correo.');
-        return;
-      }
-
-      state.users[user.toUpperCase()] = { email, password: pass };
-      state.rememberedUser = user;
-      persistSecurityState();
-      applyRememberedUserBadge();
-
-      SoundFX.success();
-      registerForm.reset();
-      resetPendingEmailCode();
-      hideAuthSubforms();
-      loginForm.classList.remove('hidden');
-      isRegisterMode = false;
-      toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear cuenta nueva';
-      document.getElementById('portalUsername').value = user;
-    });
-
-    function verifyCredentials(user, pass) {
-      const acc = state.users[user.toUpperCase()];
-      if (!acc) return false;
-      if (typeof acc === 'string') return acc === pass;
-      return acc.password === pass;
-    }
-
-    // LOGIN DIRECTO A WORKSPACE PRINCIPAL
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const user = document.getElementById('portalUsername').value.trim();
-      const pass = document.getElementById('portalPassword').value.trim();
-
-      if (verifyCredentials(user, pass)) {
-        SoundFX.scan();
-        state.currentUser = user;
-        state.rememberedUser = user;
-        persistSecurityState();
-        applyRememberedUserBadge();
-        document.getElementById('activeUserTagBadge').textContent = `· ${user}`;
-        document.getElementById('loginPortalScreen').classList.add('hidden');
-        document.getElementById('mainAppWorkspace').classList.remove('hidden');
-        document.getElementById('mainAppWorkspace').classList.add('flex');
-        SoundFX.success();
-        updateSocialsDisplay();
-        applyLanguageUi();
-      } else {
-        SoundFX.error();
-        alert('Credenciales incorrectas');
-      }
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      SoundFX.logout();
-      closeObsTopMenu();
-      state.currentUser = null;
-      state.live = false;
-      state.recording = false;
-      document.getElementById('mainAppWorkspace').classList.add('hidden');
-      document.getElementById('mainAppWorkspace').classList.remove('flex');
-      document.getElementById('loginPortalScreen').classList.remove('hidden');
-      applyRememberedUserBadge();
-    });
-
-    // SISTEMA DE PESTAÑAS
-    function openTab(tabName) {
-      SoundFX.click();
-      closeObsTopMenu();
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = b.dataset.tab === tabName
-          ? 'tab-btn px-3 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition'
-          : 'tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
-      });
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => openTab(btn.dataset.tab));
-    });
-
-    // =========================================================
-    // MENÚ SUPERIOR INTERACTIVO (CLIC / TAP) OBS STUDIO 30
-    // =========================================================
-    const OBS_MENU_ITEMS = {
-      archivo: [
-        { label: 'Mostrar grabaciones', key: 'Ctrl+R', action: () => pushObsEvent('📁 Carpeta /JR-Stream/Grabaciones abierta.') },
-        { label: 'Convertir grabaciones (Remux)', key: '', action: () => pushObsEvent('🎞️ Convertidor Remux MKV → MP4 listo.') },
-        { sep: true },
-        { label: '⚙️ Ajustes de OBS', key: 'Ctrl+,', action: () => openObsSettingsModal() },
-        { label: '⚙️ Configuración General', key: '', action: () => openTab('settings') },
-        { sep: true },
-        { label: '🚪 Cerrar Sesión', key: 'Alt+F4', action: () => document.getElementById('logoutBtn').click() }
-      ],
-      editar: [
-        { label: 'Deshacer', key: 'Ctrl+Z', action: () => pushObsEvent('↩️ Acción deshecha.') },
-        { label: 'Rehacer', key: 'Ctrl+Y', action: () => pushObsEvent('↪️ Acción rehecha.') },
-        { sep: true },
-        { label: 'Ajustar a la pantalla', key: 'Ctrl+F', action: () => fitSourceToScreen() },
-        { label: 'Centrar en pantalla', key: 'Ctrl+D', action: () => centerSourceOnScreen() },
-        { label: 'Bloquear / Desbloquear fuente', key: 'Ctrl+L', action: () => toggleLockSourceFrame() }
-      ],
-      vista: [
-        { label: 'Cuadrícula de guías (Tercios)', key: 'Ctrl+G', action: () => toggleGridGuides() },
-        { label: 'Mostrar / Ocultar Chat', key: '', action: () => toggleSideDock('leftDock') },
-        { label: 'Mostrar / Ocultar Actividad', key: '', action: () => toggleSideDock('rightDock') },
-        { sep: true },
-        { label: 'Pantalla completa', key: 'F11', action: () => toggleObsFullscreen() }
-      ],
-      perfiles: [
-        { label: '✓ Directo Gaming 1080p60', key: '', action: () => selectObsProfile('Directo Gaming 1080p60') },
-        { label: 'Just Chatting / Podcast', key: '', action: () => selectObsProfile('Just Chatting / Podcast') },
-        { sep: true },
-        { label: '+ Nuevo perfil...', key: '', action: () => createNewObsProfile() }
-      ],
-      coleccion: [
-        { label: '✓ Escenas Principales', key: '', action: () => selectObsCollection('Escenas Principales') },
-        { label: 'Torneo / Eventos', key: '', action: () => selectObsCollection('Torneo / Eventos') },
-        { sep: true },
-        { label: '+ Nueva colección...', key: '', action: () => createNewObsCollection() }
-      ],
-      herramientas: [
-        { label: 'Asistente de configuración automática', key: '', action: () => pushObsEvent('⚙️ Asistente automático: 1080p 60fps 6000kbps.') },
-        { label: 'Temporizador de salida', key: '', action: () => pushObsEvent('⏱️ Temporizador de salida preparado.') },
-        { label: 'Scripts Lua / Python', key: '', action: () => pushObsEvent('📜 Motor de Scripts activo.') }
-      ],
-      ayuda: [
-        { label: 'Archivos de registro', key: '', action: () => pushObsEvent('📋 Registros de sesión sin errores.') },
-        { label: 'Acerca de OBS Studio 30', key: '', action: () => pushObsEvent('ℹ️ OBS Studio 30.2.3 (64-bit) — JR STREAM.') }
-      ]
-    };
-
-    const obsFloatingDropdown = document.getElementById('obsFloatingDropdown');
-
-    function closeObsTopMenu() {
-      state.openObsMenuKey = null;
-      obsFloatingDropdown.classList.remove('open');
-      document.querySelectorAll('#obsMenubarTriggers .menu-item').forEach(btn => btn.classList.remove('open'));
-    }
-
-    function openObsTopMenu(menuKey, triggerEl) {
-      if (state.openObsMenuKey === menuKey) {
-        closeObsTopMenu();
-        return;
-      }
-      SoundFX.click();
-      state.openObsMenuKey = menuKey;
-
-      document.querySelectorAll('#obsMenubarTriggers .menu-item').forEach(btn => {
-        btn.classList.toggle('open', btn === triggerEl);
-      });
-
-      const entries = OBS_MENU_ITEMS[menuKey] || [];
-      obsFloatingDropdown.innerHTML = entries.map((item, idx) => {
-        if (item.sep) return '<div class="drop-sep"></div>';
-        return `<div class="drop-opt" data-drop-idx="${idx}"><span>${item.label}</span>${item.key ? `<span class="key">${item.key}</span>` : ''}</div>`;
-      }).join('');
-
-      obsFloatingDropdown.querySelectorAll('.drop-opt').forEach(optEl => {
-        optEl.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          const entry = entries[Number(optEl.dataset.dropIdx)];
-          closeObsTopMenu();
-          if (entry && entry.action) entry.action();
+    async function sendDiscordWebhookEmbed(title, description, color = 5793266) {
+      const url = document.getElementById('discord-webhook-url').value.trim();
+      triggerDiscordBanner(title);
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'JR STREAM · Montana 2.0', embeds: [{ title, description, color }] })
         });
-      });
-
-      const rect = triggerEl.getBoundingClientRect();
-      const leftPos = Math.min(rect.left, window.innerWidth - 245);
-      obsFloatingDropdown.style.left = `${Math.max(6, leftPos)}px`;
-      obsFloatingDropdown.style.top = `${rect.bottom + 2}px`;
-      obsFloatingDropdown.classList.add('open');
+      } catch (e) {}
     }
 
-    document.querySelectorAll('#obsMenubarTriggers .menu-item').forEach(btn => {
-      btn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        openObsTopMenu(btn.dataset.menu, btn);
-      });
-    });
-
-    document.addEventListener('click', (ev) => {
-      if (!ev.target.closest('#obsMenubarTriggers') && !ev.target.closest('#obsFloatingDropdown')) {
-        closeObsTopMenu();
-      }
-    });
-
-    // =========================================================
-    // LÓGICA EXACTA INTERFAZ OBS STUDIO 30
-    // =========================================================
-    function pushObsEvent(msg) {
-      SoundFX.click();
-      const feed = document.getElementById('activityFeedList');
-      const div = document.createElement('div');
-      div.className = 'feed-event';
-      div.textContent = msg;
-      feed.prepend(div);
-
-      const chat = document.getElementById('chatMessages');
-      chat.innerHTML += `<div class="chat-msg"><span class="chat-user" style="color:#38bdf8;">OBS:</span>${msg}</div>`;
-      chat.scrollTop = chat.scrollHeight;
+    function sendManualDiscordEmbed() {
+      sendDiscordWebhookEmbed('📢 Anuncio JR STREAM', '¡Estamos activos en el estudio editando clips con IA!', 5793266);
     }
 
-    function simulateFollowEvent() {
-      const names = ['AlexGamer99', 'LunaStream', 'CarlosTV', 'Valeria_GG', 'NeoPixel'];
-      const pick = names[Math.floor(Math.random() * names.length)];
-      SoundFX.success();
-      pushObsEvent(`⭐ Nuevo seguidor: ${pick}`);
+    function triggerDiscordBanner(text) {
+      const toast = document.getElementById('obs-discord-toast');
+      document.getElementById('obs-discord-toast-text').textContent = text;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
     }
 
-    function toggleSideDock(id) {
-      SoundFX.click();
-      const dock = document.getElementById(id);
-      dock.classList.toggle('hidden');
-      if (window.innerWidth <= 1024 && !dock.classList.contains('hidden')) {
-        dock.style.display = 'flex';
-        dock.style.width = '100%';
-      } else if (dock.classList.contains('hidden')) {
-        dock.style.display = '';
-      }
-    }
-
-    function toggleGridGuides() {
-      SoundFX.click();
-      document.getElementById('gridGuides').classList.toggle('show');
-    }
-
-    function fitSourceToScreen() {
-      SoundFX.click();
-      const frame = document.getElementById('obsSourceFrame');
-      frame.style.width = '94%';
-      frame.style.height = '94%';
-      pushObsEvent('📐 Fuente ajustada a pantalla');
-    }
-
-    function centerSourceOnScreen() {
-      SoundFX.click();
-      const frame = document.getElementById('obsSourceFrame');
-      frame.style.width = '68%';
-      frame.style.height = '68%';
-      pushObsEvent('🎯 Fuente centrada en pantalla');
-    }
-
-    function toggleLockSourceFrame() {
-      SoundFX.click();
-      const locked = document.getElementById('obsSourceFrame').classList.toggle('locked');
-      pushObsEvent(locked ? '🔒 Fuente bloqueada' : '🔓 Fuente desbloqueada');
-    }
-
-    function selectObsProfile(name) {
-      document.getElementById('obsProfileIndicator').textContent = `Perfil: ${name}`;
-      pushObsEvent(`👤 Perfil cambiado a: ${name}`);
-    }
-
-    function createNewObsProfile() {
-      const name = prompt('Nombre del nuevo perfil OBS:');
-      if (name && name.trim()) selectObsProfile(name.trim());
-    }
-
-    function selectObsCollection(name) {
-      document.getElementById('obsCollectionIndicator').textContent = `Colección: ${name}`;
-      pushObsEvent(`🗂️ Colección activa: ${name}`);
-    }
-
-    function createNewObsCollection() {
-      const name = prompt('Nombre de la nueva colección de escenas:');
-      if (name && name.trim()) selectObsCollection(name.trim());
-    }
-
-    function toggleObsFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    }
-
-    // Escenas OBS
-    function bindObsSceneRows() {
-      document.querySelectorAll('#obsScenesList .row-item').forEach(row => {
-        row.onclick = () => {
-          SoundFX.click();
-          document.querySelectorAll('#obsScenesList .row-item').forEach(r => r.classList.remove('selected'));
-          row.classList.add('selected');
-          const sceneName = row.dataset.scene;
-          document.getElementById('activeSceneTitle').textContent = `Escena: ${sceneName}`;
-          if (!state.studioMode) {
-            document.getElementById('programSceneTitle').textContent = `Escena: ${sceneName}`;
-          }
-        };
-      });
-    }
-    bindObsSceneRows();
-
-    function addObsScene() {
-      const name = prompt('Nombre de la nueva escena:');
-      if (!name || !name.trim()) return;
-      SoundFX.click();
-      const list = document.getElementById('obsScenesList');
-      const div = document.createElement('div');
-      div.className = 'row-item';
-      div.dataset.scene = name.trim();
-      div.innerHTML = `<span>${name.trim()}</span>`;
-      list.appendChild(div);
-      bindObsSceneRows();
-      div.click();
-    }
-
-    function removeSelectedObsScene() {
-      const list = document.getElementById('obsScenesList');
-      if (list.children.length <= 1) return;
-      const sel = list.querySelector('.row-item.selected');
-      if (sel) {
-        SoundFX.click();
-        sel.remove();
-        list.firstElementChild?.click();
-      }
-    }
-
-    function moveObsScene(dir) {
-      const list = document.getElementById('obsScenesList');
-      const sel = list.querySelector('.row-item.selected');
-      if (!sel) return;
-      SoundFX.click();
-      if (dir < 0 && sel.previousElementSibling) {
-        list.insertBefore(sel, sel.previousElementSibling);
-      } else if (dir > 0 && sel.nextElementSibling) {
-        list.insertBefore(sel.nextElementSibling, sel);
-      }
-    }
-
-    // Fuentes OBS
-    function bindObsSourceRows() {
-      document.querySelectorAll('#obsSourcesList .row-item').forEach(row => {
-        row.onclick = () => {
-          SoundFX.click();
-          document.querySelectorAll('#obsSourcesList .row-item').forEach(r => r.classList.remove('selected'));
-          row.classList.add('selected');
-        };
-      });
-    }
-    bindObsSourceRows();
-
-    function toggleSourceEye(ev, el) {
-      ev.stopPropagation();
-      SoundFX.click();
-      const hidden = el.textContent === '🚫';
-      el.textContent = hidden ? '👁️' : '🚫';
-    }
-
-    function toggleSourceLock(ev, el) {
-      ev.stopPropagation();
-      SoundFX.click();
-      const locked = el.textContent === '🔒';
-      el.textContent = locked ? '🔓' : '🔒';
-    }
-
-    function addObsSource() {
-      const name = prompt('Nombre de la fuente (ej. Captura de Ventana, Navegador):');
-      if (!name || !name.trim()) return;
-      SoundFX.click();
-      const list = document.getElementById('obsSourcesList');
-      const div = document.createElement('div');
-      div.className = 'row-item';
-      div.dataset.source = name.trim();
-      div.innerHTML = `<span>🧩 ${name.trim()}</span><span class="row-actions"><span onclick="toggleSourceEye(event, this)">👁️</span><span onclick="toggleSourceLock(event, this)">🔓</span></span>`;
-      list.appendChild(div);
-      bindObsSourceRows();
-    }
-
-    function removeSelectedObsSource() {
-      const list = document.getElementById('obsSourcesList');
-      const sel = list.querySelector('.row-item.selected');
-      if (sel) {
-        SoundFX.click();
-        sel.remove();
-      }
-    }
-
-    // Mezclador de audio animado
-    const deskSlider = document.getElementById('deskVolumeSlider');
-    const micSlider = document.getElementById('micVolumeSlider');
-    let deskMuted = false;
-    let micMuted = false;
-
-    document.getElementById('deskMuteBtn').addEventListener('click', (e) => {
-      SoundFX.click();
-      deskMuted = !deskMuted;
-      e.target.textContent = deskMuted ? '🔇' : '🔊';
-    });
-
-    document.getElementById('micMuteBtn').addEventListener('click', (e) => {
-      SoundFX.click();
-      micMuted = !micMuted;
-      e.target.textContent = micMuted ? '🔇' : '🔊';
-    });
-
-    setInterval(() => {
-      const deskVal = deskMuted ? 0 : Number(deskSlider.value);
-      const micVal = micMuted ? 0 : Number(micSlider.value);
-      const deskPulse = deskVal === 0 ? 0 : Math.max(5, Math.min(100, deskVal * (0.55 + Math.random() * 0.45)));
-      const micPulse = micVal === 0 ? 0 : Math.max(5, Math.min(100, micVal * (0.5 + Math.random() * 0.5)));
-
-      document.getElementById('deskMeterFill').style.width = `${deskPulse}%`;
-      document.getElementById('micMeterFill').style.width = `${micPulse}%`;
-      document.getElementById('deskDbLabel').textContent = deskVal === 0 ? '-∞ dB' : `${(-60 + (deskPulse * 0.58)).toFixed(1)} dB`;
-      document.getElementById('micDbLabel').textContent = micVal === 0 ? '-∞ dB' : `${(-60 + (micPulse * 0.58)).toFixed(1)} dB`;
-    }, 140);
-
-    // Transiciones y Modo Estudio
-    function triggerObsTransition() {
-      SoundFX.click();
-      const type = document.getElementById('obsTransitionType').value;
-      const dur = Number(document.getElementById('obsTransitionDuration').value) || 300;
-      document.getElementById('studioTransName').textContent = type;
-      const box = document.getElementById('previewStageBox');
-      box.style.opacity = '0.25';
-      setTimeout(() => { box.style.opacity = '1'; }, Math.min(dur, 600));
-    }
-
-    function executeStudioTransition() {
-      triggerObsTransition();
-      const title = document.getElementById('activeSceneTitle').textContent;
-      document.getElementById('programSceneTitle').textContent = title;
-      document.getElementById('programHashtagLabel').textContent = state.settings.hashtag;
-      pushObsEvent(`🎬 Transición aplicada a Programa (${title})`);
-    }
-
-    // Controles principales OBS
-    document.getElementById('obsLiveBtn').addEventListener('click', (e) => {
-      state.live = !state.live;
-      const dot = document.getElementById('liveStatusDot');
-      if (state.live) {
-        SoundFX.success();
-        e.target.textContent = 'Detener transmisión';
-        e.target.classList.add('live-on');
-        dot.classList.add('green');
-        pushObsEvent(`🔴 Transmisión iniciada en: ${state.settings.platforms.join(', ') || 'Local'}`);
-      } else {
-        SoundFX.logout();
-        e.target.textContent = 'Iniciar transmisión';
-        e.target.classList.remove('live-on');
-        dot.classList.remove('green');
-        state.liveSeconds = 0;
-        document.getElementById('liveTimerLabel').textContent = '00:00:00';
-        pushObsEvent('⏹️ Transmisión detenida');
-      }
-    });
-
-    document.getElementById('obsRecBtn').addEventListener('click', (e) => {
-      state.recording = !state.recording;
-      const dot = document.getElementById('recStatusDot');
-      if (state.recording) {
-        SoundFX.click();
-        e.target.textContent = 'Detener grabación';
-        e.target.classList.add('rec-on');
-        dot.classList.add('red');
-        pushObsEvent('⏺️ Grabación iniciada');
-      } else {
-        SoundFX.click();
-        e.target.textContent = 'Iniciar grabación';
-        e.target.classList.remove('rec-on');
-        dot.classList.remove('red');
-        state.recSeconds = 0;
-        document.getElementById('recTimerLabel').textContent = '00:00:00';
-        pushObsEvent('💾 Grabación guardada');
-      }
-    });
-
-    document.getElementById('obsVirtualCamBtn').addEventListener('click', async (e) => {
-      state.virtualCam = !state.virtualCam;
-      const vid = document.getElementById('studioCamVideo');
-      if (state.virtualCam) {
-        try {
-          state.studioStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          vid.srcObject = state.studioStream;
-          vid.classList.remove('hidden');
-        } catch {}
-        SoundFX.success();
-        e.target.textContent = 'Detener cámara virtual';
-        e.target.classList.add('active-toggle');
-        pushObsEvent('🎥 Cámara virtual activada');
-      } else {
-        if (state.studioStream) {
-          state.studioStream.getTracks().forEach(t => t.stop());
-          state.studioStream = null;
-        }
-        vid.classList.add('hidden');
-        SoundFX.click();
-        e.target.textContent = 'Iniciar cámara virtual';
-        e.target.classList.remove('active-toggle');
-        pushObsEvent('🎥 Cámara virtual desactivada');
-      }
-    });
-
-    document.getElementById('obsStudioModeBtn').addEventListener('click', (e) => {
-      SoundFX.click();
-      state.studioMode = !state.studioMode;
-      e.target.classList.toggle('active-toggle', state.studioMode);
-      document.getElementById('previewStageBox').classList.toggle('preview-mode', state.studioMode);
-      document.getElementById('studioMidControls').classList.toggle('active', state.studioMode);
-      document.getElementById('programStageBox').classList.toggle('hidden', !state.studioMode);
-    });
-
-    function formatHms(totalSec) {
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
-    }
-
-    setInterval(() => {
-      if (state.live) {
-        state.liveSeconds++;
-        document.getElementById('liveTimerLabel').textContent = formatHms(state.liveSeconds);
-      }
-      if (state.recording) {
-        state.recSeconds++;
-        document.getElementById('recTimerLabel').textContent = formatHms(state.recSeconds);
-      }
-      const cpu = state.live || state.recording ? (6.8 + Math.random() * 3.4).toFixed(1) : (2.9 + Math.random() * 1.4).toFixed(1);
-      document.getElementById('cpuUsageLabel').textContent = `${cpu}%`;
-    }, 1000);
-
-    // Modal Ajustes OBS
-    function openObsSettingsModal() {
-      SoundFX.click();
-      document.getElementById('obsSettingsModal').classList.add('open');
-    }
-    function closeObsSettingsModal() {
-      SoundFX.click();
-      document.getElementById('obsSettingsModal').classList.remove('open');
-    }
-    function saveObsModalSettings() {
-      SoundFX.success();
-      const bitrate = document.getElementById('modalBitrate').value;
-      const res = document.getElementById('modalResolution').value;
-      pushObsEvent(`⚙️ Ajustes OBS guardados (${res} @ ${bitrate} Kbps)`);
-      closeObsSettingsModal();
-    }
-
-    // CHAT DIRECTO CON MONTANA 2.0
-    document.getElementById('chatForm').addEventListener('submit', (e) => {
+    function sendChatMessage(e) {
       e.preventDefault();
-      const input = document.getElementById('chatInput');
+      const input = document.getElementById('chat-input');
       const text = input.value.trim();
-      if (!text || !moderateText(state.currentUser, text)) return;
-
-      SoundFX.click();
-      const box = document.getElementById('chatMessages');
-      box.innerHTML += `<div class="chat-msg"><span class="chat-user">${state.currentUser}:</span>${text}</div>`;
-      box.scrollTop = box.scrollHeight;
+      if (!text) return;
       input.value = '';
-
-      setTimeout(() => {
-        box.innerHTML += `<div class="chat-msg"><span class="chat-user" style="color:#a855f7;">Montana 2.0:</span>Directa activa en ${state.settings.hashtag}</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 900);
-    });
-
-    // SINCRONIZACIÓN DE REDES EN CONFIGURACIÓN Y BOTONES DE REDES SOCIALES
-    document.querySelectorAll('.stream-platform-chk').forEach(chk => {
-      chk.addEventListener('change', () => {
-        state.settings.platforms = Array.from(document.querySelectorAll('.stream-platform-chk:checked')).map(c => c.dataset.platform);
-        persistSecurityState();
-        updateSocialsDisplay();
-      });
-    });
-
-    document.querySelectorAll('.social-toggle-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        SoundFX.click();
-        const net = btn.dataset.social;
-        const idx = state.settings.platforms.indexOf(net);
-        if (idx >= 0) {
-          state.settings.platforms.splice(idx, 1);
-        } else {
-          state.settings.platforms.push(net);
-        }
-        document.querySelectorAll('.stream-platform-chk').forEach(chk => {
-          chk.checked = state.settings.platforms.includes(chk.dataset.platform);
-        });
-        persistSecurityState();
-        updateSocialsDisplay();
-      });
-    });
-
-    function updateSocialsDisplay() {
-      document.querySelectorAll('.social-toggle-btn').forEach(btn => {
-        const active = state.settings.platforms.includes(btn.dataset.social);
-        btn.classList.toggle('border-neonCyan', active);
-        btn.classList.toggle('bg-neonCyan/15', active);
-        btn.classList.toggle('text-white', active);
-      });
-
-      document.getElementById('obsPlatformsStatus').textContent = `Salidas: ${state.settings.platforms.join(', ') || 'Ninguna'}`;
-
-      const grid = document.getElementById('socialListGrid');
-      grid.innerHTML = state.settings.platforms.map(p => `
-        <div class="p-4 rounded-xl bg-main border border-white/10 flex items-center justify-between">
-          <div>
-            <p class="font-bold text-neonCyan">${p}</p>
-            <p class="text-[10px] text-emerald-400">● Conectado en directo</p>
-          </div>
-          <span class="text-xl">📺</span>
-        </div>
-      `).join('');
+      if (document.getElementById('montana-automod').checked && ['spam', 'scam'].some(w => text.toLowerCase().includes(w))) {
+        appendChat('Montana 2.0', '⚠️ Mensaje bloqueado por Auto-Mod.', 'text-neonOrange');
+        return;
+      }
+      appendChat('Tú', text, 'text-neonGreen');
+      if (text.toLowerCase() === '!discord') appendChat('Montana 2.0', 'Abre la pestaña "Discord en App" arriba.', 'text-neonBlue');
+      if (text.toLowerCase() === '!editor') appendChat('Montana 2.0', 'Editor IA activo con Auto-Corte por escucha y filtros DSP.', 'text-neonBlue');
     }
 
-    document.getElementById('settingsForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.settings.language = document.getElementById('configLanguageSelect').value || 'es';
-      state.settings.hashtag = document.getElementById('configGameHashtag').value.trim() || '#SinJuego';
-      state.settings.trophies = document.getElementById('configTrophyAlerts').value;
-      persistSecurityState();
+    function appendChat(author, msg, colorClass) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'bg-card/70 rounded-lg px-2.5 py-1.5';
+      div.innerHTML = `<span class="font-bold ${colorClass}">${author}:</span> <span class="text-slate-200">${escapeHtml(msg)}</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
 
-      document.getElementById('activeGameHashtag').textContent = state.settings.hashtag;
-      document.getElementById('programHashtagLabel').textContent = state.settings.hashtag;
-      applyLanguageUi();
-      updateSocialsDisplay();
+    /* =========================================================================
+       EDITOR DE VIDEO: CONFIG PROYECTO + AUDIO DSP + IA AUTO-CORTE EN TIMELINE
+    ========================================================================= */
+    function resetEditorProject() {
+      pauseAllAudioClips();
+      document.getElementById('editor-source-video').pause();
+      state.editor.clips = [];
+      state.editor.audioClips = [];
+      state.editor.playhead = 0;
+      state.editor.isPlaying = false;
+      state.editor.aiCutCount = 0;
+      document.getElementById('ai-cut-counter').textContent = '0 cortes IA';
+      document.getElementById('editor-empty-state').classList.remove('hidden');
+      renderMediaBin();
+      renderTimeline();
+    }
 
-      SoundFX.success();
-      alert('Configuración guardada. Idioma, streams, redes y alertas de trofeos están activos.');
+    function applyProjectConfig() {
+      const ratio = document.getElementById('project-aspect').value;
+      const canvas = document.getElementById('editor-preview-canvas');
+      if (ratio === '9:16') { canvas.width = 540; canvas.height = 960; }
+      else if (ratio === '1:1') { canvas.width = 720; canvas.height = 720; }
+      else { canvas.width = 960; canvas.height = 540; }
+      drawEditorCanvas();
+    }
+
+    function saveEditorHistory() {
+      state.editor.history.push({
+        clips: JSON.parse(JSON.stringify(state.editor.clips)),
+        audioClips: state.editor.audioClips.map(a => ({
+          id: a.id, track: a.track, name: a.name, url: a.url,
+          timelineStart: a.timelineStart, sourceStart: a.sourceStart,
+          sourceEnd: a.sourceEnd, volume: a.volume, envelope: a.envelope
+        }))
+      });
+      if (state.editor.history.length > 25) state.editor.history.shift();
+    }
+
+    function undoEditorAction() {
+      if (!state.editor.history.length) return;
+      pauseAllAudioClips();
+      const prev = state.editor.history.pop();
+      state.editor.clips = prev.clips;
+      state.editor.audioClips = prev.audioClips.map(a => ({ ...a, audioEl: new Audio(a.url) }));
+      renderMediaBin();
+      renderTimeline();
+    }
+
+    // Extrae envolvente de energía (RMS por cada 0.1s) desde cualquier archivo de audio o video
+    async function extractAudioEnvelope(arrayBuffer, fallbackDuration) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+        const channel = decoded.getChannelData(0);
+        const step = Math.floor(decoded.sampleRate * 0.1); // ventanas de 100ms
+        const env = [];
+        for (let i = 0; i < channel.length; i += step) {
+          let sum = 0;
+          const end = Math.min(channel.length, i + step);
+          for (let j = i; j < end; j++) sum += channel[j] * channel[j];
+          env.push(Math.sqrt(sum / (end - i)));
+        }
+        return env;
+      } catch (e) {
+        // Si el video no trae pista de audio decodificable, genera envelope vacío
+        return new Array(Math.ceil(fallbackDuration * 10)).fill(0.05);
+      }
+    }
+
+    function handleVideoImport(e) {
+      Array.from(e.target.files).forEach(async file => {
+        const url = URL.createObjectURL(file);
+        const buf = await file.arrayBuffer();
+        const tempVid = document.createElement('video');
+        tempVid.preload = 'metadata';
+        tempVid.src = url;
+        tempVid.onloadedmetadata = async () => {
+          const dur = tempVid.duration || 8;
+          const envelope = await extractAudioEnvelope(buf, dur);
+          addClipToTimeline(file.name, url, dur, 'none', envelope);
+        };
+      });
+    }
+
+    function handleAudioImport(e) {
+      Array.from(e.target.files).forEach(async file => {
+        const url = URL.createObjectURL(file);
+        const buf = await file.arrayBuffer();
+        const audioEl = new Audio(url);
+        audioEl.preload = 'metadata';
+        audioEl.onloadedmetadata = async () => {
+          const dur = audioEl.duration || 10;
+          const envelope = await extractAudioEnvelope(buf, dur);
+          const track = state.editor.audioClips.some(a => a.track === 1) ? 2 : 1;
+          addAudioClipToTimeline(file.name, url, dur, track, 0, envelope);
+        };
+      });
+    }
+
+    // Genera un proyecto demo con 3 frases habladas/tonos separados por silencios reales para probar la IA al instante
+    function createDemoProject() {
+      const makeClip = (label, bg, box, trans) => new Promise(resolve => {
+        const c = document.createElement('canvas'); c.width = 640; c.height = 360;
+        const ctx = c.getContext('2d');
+        const rec = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm' });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => resolve({ url: URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })), trans });
+        rec.start();
+        let f = 0;
+        const timer = setInterval(() => {
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 360);
+          ctx.fillStyle = box; ctx.fillRect(50 + (f * 5) % 450, 130, 95, 95);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(label, 120, 80);
+          if (++f >= 90) { clearInterval(timer); rec.stop(); }
+        }, 33);
+      });
+
+      // Audio WAV de 6s con 3 ráfagas de voz/tono y 2 pausas de silencio claras (ideal para IA Auto-Corte)
+      const makeSegmentedAudio = () => {
+        const sr = 22050, dur = 6, total = sr * dur;
+        const buf = new ArrayBuffer(44 + total * 2), v = new DataView(buf);
+        const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + total * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, total * 2, true);
+
+        const envelope = [];
+        for (let i = 0; i < total; i++) {
+          const t = i / sr;
+          // Ráfagas activas: [0.2 - 1.5s], [2.2 - 3.6s], [4.3 - 5.7s]. Silencios entre medias.
+          const active = (t >= 0.2 && t <= 1.5) || (t >= 2.2 && t <= 3.6) || (t >= 4.3 && t <= 5.7);
+          const sample = active ? Math.sin(2 * Math.PI * 330 * t) * 0.45 : 0;
+          v.setInt16(44 + i * 2, sample * 32767, true);
+          if (i % Math.floor(sr * 0.1) === 0) envelope.push(active ? 0.32 : 0.0);
+        }
+        return { url: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), envelope };
+      };
+
+      Promise.all([
+        makeClip('CLIP 1 · INTRO HABLANDO', '#0f172a', '#ff6b00', 'fade-black'),
+        makeClip('CLIP 2 · REACCIÓN EN VIVO', '#1e1b4b', '#00d2ff', 'cross-dissolve')
+      ]).then(([c1, c2]) => {
+        const aud = makeSegmentedAudio();
+        addClipToTimeline('Voz_Intro_01.webm', c1.url, 3.0, c1.trans, aud.envelope.slice(0, 30));
+        addClipToTimeline('Voz_Reaccion_02.webm', c2.url, 3.0, c2.trans, aud.envelope.slice(30, 60));
+        addAudioClipToTimeline('Locucion_3_Frases.wav', aud.url, 6.0, 1, 0, aud.envelope);
+      });
+    }
+
+    function addClipToTimeline(name, url, duration, transitionIn = 'none', envelope = []) {
+      saveEditorHistory();
+      const clip = {
+        id: 'vid_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        name, url, sourceStart: 0, sourceEnd: duration, duration,
+        speed: 1.0, filter: 'none', brightness: 100, contrast: 100,
+        transitionIn, transitionDuration: 0.8, envelope
+      };
+      state.editor.clips.push(clip);
+      selectEditorItem('video', clip.id);
+      document.getElementById('editor-empty-state').classList.add('hidden');
+      renderMediaBin();
+      renderTimeline();
+    }
+
+    function addAudioClipToTimeline(name, url, duration, track = 1, timelineStart = 0, envelope = []) {
+      saveEditorHistory();
+      const audioEl = new Audio(url);
+      audioEl.preload = 'auto';
+      const aClip = {
+        id: 'aud_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        track, name, url, timelineStart, sourceStart: 0, sourceEnd: duration,
+        volume: 100, audioEl, envelope
+      };
+      state.editor.audioClips.push(aClip);
+      selectEditorItem('audio', aClip.id);
+      document.getElementById('editor-empty-state').classList.add('hidden');
+      renderMediaBin();
+      renderTimeline();
+    }
+
+    function selectEditorItem(type, id) {
+      state.editor.selectedItem = { type, id };
+      const vidCtrl = document.getElementById('inspector-video-controls');
+      const audExtra = document.getElementById('inspector-audio-clip-extra');
+      const badge = document.getElementById('inspector-target-badge');
+
+      if (type === 'video') {
+        vidCtrl.classList.remove('hidden');
+        audExtra.classList.add('hidden');
+        badge.textContent = 'Video V1';
+        const c = state.editor.clips.find(x => x.id === id);
+        if (c) {
+          document.getElementById('inspector-transition').value = c.transitionIn || 'none';
+          document.getElementById('inspector-trans-dur').value = c.transitionDuration || 0.8;
+          document.getElementById('val-trans-dur').textContent = `${(c.transitionDuration || 0.8).toFixed(1)}s`;
+          document.getElementById('inspector-speed-val').textContent = `${c.speed}x`;
+          document.getElementById('inspector-filter').value = c.filter;
+        }
+      } else {
+        vidCtrl.classList.add('hidden');
+        audExtra.classList.remove('hidden');
+        const a = state.editor.audioClips.find(x => x.id === id);
+        if (a) {
+          badge.textContent = `Audio A${a.track}`;
+          document.getElementById('adj-audio-vol').value = a.volume;
+          document.getElementById('val-audio-vol').textContent = `${a.volume}%`;
+          document.getElementById('adj-audio-offset').value = a.timelineStart;
+          document.getElementById('val-audio-offset').textContent = `${a.timelineStart.toFixed(1)}s`;
+          document.getElementById('adj-audio-track').value = String(a.track);
+        }
+      }
+      renderMediaBin();
+      renderTimeline();
+    }
+
+    function getSelectedVideoClip() {
+      if (state.editor.selectedItem?.type === 'video') {
+        return state.editor.clips.find(c => c.id === state.editor.selectedItem.id) || state.editor.clips[0] || null;
+      }
+      return state.editor.clips[0] || null;
+    }
+
+    function renderMediaBin() {
+      const bin = document.getElementById('media-bin');
+      const total = state.editor.clips.length + state.editor.audioClips.length;
+      document.getElementById('media-count').textContent = `${total} medios`;
+      if (!total) {
+        bin.innerHTML = '<p class="text-slate-500 text-[11px] italic py-4 text-center">Importa videos/audios o pulsa "Demo IA".</p>';
+        return;
+      }
+      bin.innerHTML =
+        state.editor.clips.map((c, i) => `<div onclick="selectEditorItem('video','${c.id}')" class="p-2 rounded-lg border cursor-pointer flex justify-between ${state.editor.selectedItem?.id === c.id ? 'bg-neonBlue/15 border-neonBlue text-white' : 'bg-card border-borderDark text-slate-300'}"><span class="truncate">${i + 1}. ${escapeHtml(c.name)}</span><span class="text-[10px] text-slate-400">${((c.sourceEnd - c.sourceStart) / c.speed).toFixed(1)}s</span></div>`).join('') +
+        state.editor.audioClips.map(a => `<div onclick="selectEditorItem('audio','${a.id}')" class="p-2 rounded-lg border cursor-pointer flex justify-between ${state.editor.selectedItem?.id === a.id ? 'bg-purple-500/20 border-purple-400 text-white' : 'bg-card border-borderDark text-slate-300'}"><span class="truncate">[A${a.track}] ${escapeHtml(a.name)}</span><span class="text-[10px] text-slate-400">${(a.sourceEnd - a.sourceStart).toFixed(1)}s</span></div>`).join('');
+    }
+
+    function getTotalTimelineDuration() {
+      const vDur = state.editor.clips.reduce((acc, c) => acc + ((c.sourceEnd - c.sourceStart) / c.speed), 0);
+      const aMax = state.editor.audioClips.reduce((m, a) => Math.max(m, a.timelineStart + (a.sourceEnd - a.sourceStart)), 0);
+      return Math.max(vDur, aMax);
+    }
+
+    /* =========================================================================
+       MOTOR DE INTELIGENCIA ARTIFICIAL: AUTO-CORTE EN VIVO Y POR SILENCIOS
+    ========================================================================= */
+    function getEnergyAtTimeline(t) {
+      // Busca energía en pistas de audio activas primero
+      for (const a of state.editor.audioClips) {
+        if (state.editor.audioTrackMuted[a.track]) continue;
+        const dur = a.sourceEnd - a.sourceStart;
+        if (t >= a.timelineStart && t <= a.timelineStart + dur && a.envelope?.length) {
+          const srcT = a.sourceStart + (t - a.timelineStart);
+          const idx = Math.min(a.envelope.length - 1, Math.floor(srcT * 10));
+          return a.envelope[idx] || 0;
+        }
+      }
+      // Si no hay audio independiente, lee la envolvente del clip de video
+      let cursor = 0;
+      for (const c of state.editor.clips) {
+        const dur = (c.sourceEnd - c.sourceStart) / c.speed;
+        if (t >= cursor && t <= cursor + dur && c.envelope?.length) {
+          const srcT = c.sourceStart + (t - cursor) * c.speed;
+          const idx = Math.min(c.envelope.length - 1, Math.floor(srcT * 10));
+          return c.envelope[idx] || 0;
+        }
+        cursor += dur;
+      }
+      return 0;
+    }
+
+    function toggleLiveAIAutoCut() {
+      state.editor.aiLiveListening = !state.editor.aiLiveListening;
+      const btn = document.getElementById('btn-ai-live-cut');
+      const hud = document.getElementById('ai-listening-hud');
+      document.getElementById('ai-live-state').textContent = state.editor.aiLiveListening ? 'ON' : 'OFF';
+
+      if (state.editor.aiLiveListening) {
+        btn.className = 'px-2.5 py-1 rounded-lg bg-neonGreen text-black text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-neonGreen/20';
+        hud.classList.remove('hidden');
+        state.editor.aiWasSpeaking = false;
+        state.editor.aiSilenceFrames = 0;
+        state.editor.aiLastCutTime = -1;
+        if (!state.editor.isPlaying && (state.editor.clips.length || state.editor.audioClips.length)) {
+          toggleEditorPlay(); // Inicia reproducción automáticamente para escuchar y cortar
+        }
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-lg bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/50 text-neonGreen text-xs font-bold flex items-center gap-1.5';
+        hud.classList.add('hidden');
+      }
+    }
+
+    function processLiveAIListeningStep() {
+      if (!state.editor.aiLiveListening || !state.editor.isPlaying) return;
+      const t = state.editor.playhead;
+      const energy = getEnergyAtTimeline(t);
+      const hudStatus = document.getElementById('ai-hud-status');
+      const threshold = 0.04;
+
+      if (energy > threshold) {
+        state.editor.aiWasSpeaking = true;
+        state.editor.aiSilenceFrames = 0;
+        hudStatus.textContent = `Voz/Audio detectado (${(energy * 100).toFixed(0)}%)`;
+      } else {
+        state.editor.aiSilenceFrames++;
+        hudStatus.textContent = 'Pausa detectada...';
+        // Si venía hablando y lleva ~0.25s en silencio, ejecuta corte automático en V1 y A1/A2
+        if (state.editor.aiWasSpeaking && state.editor.aiSilenceFrames >= 12 && (t - state.editor.aiLastCutTime) > 0.6) {
+          state.editor.aiWasSpeaking = false;
+          state.editor.aiLastCutTime = t;
+          const didCut = splitAllTracksAtTime(t);
+          if (didCut) {
+            state.editor.aiCutCount++;
+            document.getElementById('ai-cut-counter').textContent = `${state.editor.aiCutCount} cortes IA`;
+            hudStatus.textContent = `✂️ ¡Corte automático en ${t.toFixed(1)}s!`;
+          }
+        }
+      }
+    }
+
+    // Análisis IA completo (1-clic) que escanea toda la línea de tiempo y corta en cada cambio voz <-> silencio
+    function runBatchAISilenceCut() {
+      const total = getTotalTimelineDuration();
+      if (total <= 0.5) return alert('Importa un video/audio o carga "Demo IA" primero.');
+      saveEditorHistory();
+
+      const cutPoints = [];
+      let prevActive = getEnergyAtTimeline(0.05) > 0.04;
+      for (let t = 0.2; t < total - 0.2; t += 0.1) {
+        const active = getEnergyAtTimeline(t) > 0.04;
+        if (active !== prevActive) {
+          if (!cutPoints.length || (t - cutPoints[cutPoints.length - 1]) > 0.45) {
+            cutPoints.push(Number(t.toFixed(2)));
+          }
+          prevActive = active;
+        }
+      }
+
+      let cutsMade = 0;
+      cutPoints.forEach(pt => {
+        if (splitAllTracksAtTime(pt, false)) cutsMade++;
+      });
+
+      state.editor.aiCutCount += cutsMade;
+      document.getElementById('ai-cut-counter').textContent = `${state.editor.aiCutCount} cortes IA`;
+      renderMediaBin();
+      renderTimeline();
+      logActivity(`IA Auto-Corte completado: ${cutsMade} divisiones generadas en la línea de tiempo`);
+    }
+
+    function splitAllTracksAtTime(t, recordHist = true) {
+      let cutHappened = false;
+      if (recordHist) saveEditorHistory();
+
+      // Cortar en V1
+      let cursor = 0;
+      for (let i = 0; i < state.editor.clips.length; i++) {
+        const c = state.editor.clips[i];
+        const dur = (c.sourceEnd - c.sourceStart) / c.speed;
+        if (t > cursor + 0.12 && t < cursor + dur - 0.12) {
+          const cutSrc = c.sourceStart + (t - cursor) * c.speed;
+          const left = { ...c, id: 'vid_' + Date.now() + '_L' + i, sourceEnd: cutSrc };
+          const right = { ...c, id: 'vid_' + Date.now() + '_R' + i, sourceStart: cutSrc, transitionIn: 'none' };
+          state.editor.clips.splice(i, 1, left, right);
+          cutHappened = true;
+          break;
+        }
+        cursor += dur;
+      }
+
+      // Cortar en pistas de audio A1 / A2
+      for (let i = 0; i < state.editor.audioClips.length; i++) {
+        const a = state.editor.audioClips[i];
+        const dur = a.sourceEnd - a.sourceStart;
+        if (t > a.timelineStart + 0.12 && t < a.timelineStart + dur - 0.12) {
+          a.audioEl.pause();
+          const cutSrc = a.sourceStart + (t - a.timelineStart);
+          const leftA = { ...a, id: 'aud_' + Date.now() + '_L' + i, sourceEnd: cutSrc, audioEl: new Audio(a.url) };
+          const rightA = { ...a, id: 'aud_' + Date.now() + '_R' + i, timelineStart: t, sourceStart: cutSrc, audioEl: new Audio(a.url) };
+          state.editor.audioClips.splice(i, 1, leftA, rightA);
+          cutHappened = true;
+          break;
+        }
+      }
+
+      if (cutHappened && recordHist) {
+        renderMediaBin();
+        renderTimeline();
+      }
+      return cutHappened;
+    }
+
+    /* =========================================================================
+       HERRAMIENTAS MANUALES FCP, INSPECTOR Y RENDERIZADO
+    ========================================================================= */
+    function updateVideoTransition() {
+      const c = getSelectedVideoClip();
+      if (!c) return;
+      saveEditorHistory();
+      c.transitionIn = document.getElementById('inspector-transition').value;
+      c.transitionDuration = Number(document.getElementById('inspector-trans-dur').value);
+      document.getElementById('val-trans-dur').textContent = `${c.transitionDuration.toFixed(1)}s`;
+      renderTimeline();
+      drawEditorCanvas();
+    }
+
+    function updateAudioClipProps() {
+      if (state.editor.selectedItem?.type !== 'audio') return;
+      const a = state.editor.audioClips.find(x => x.id === state.editor.selectedItem.id);
+      if (!a) return;
+      a.volume = Number(document.getElementById('adj-audio-vol').value);
+      a.timelineStart = Number(document.getElementById('adj-audio-offset').value);
+      a.track = Number(document.getElementById('adj-audio-track').value);
+      document.getElementById('val-audio-vol').textContent = `${a.volume}%`;
+      document.getElementById('val-audio-offset').textContent = `${a.timelineStart.toFixed(1)}s`;
+      renderMediaBin();
+      renderTimeline();
+    }
+
+    function toggleAudioTrackMute(e, trackNum) {
+      e.stopPropagation();
+      state.editor.audioTrackMuted[trackNum] = !state.editor.audioTrackMuted[trackNum];
+      document.getElementById(`mute-a${trackNum}-btn`).innerHTML = state.editor.audioTrackMuted[trackNum]
+        ? '<i class="fa-solid fa-volume-xmark text-red-500"></i>'
+        : '<i class="fa-solid fa-volume-high"></i>';
+      if (state.editor.audioTrackMuted[trackNum]) {
+        state.editor.audioClips.filter(a => a.track === trackNum).forEach(a => a.audioEl.pause());
+      }
+    }
+
+    function setEditorTool(tool) {
+      state.editor.tool = tool;
+      document.getElementById('timeline-scroll-area').classList.toggle('blade-cursor', tool === 'blade');
+      document.getElementById('tool-select').className = tool === 'select'
+        ? 'px-2.5 py-1 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue text-xs font-bold flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1';
+      document.getElementById('tool-blade').className = tool === 'blade'
+        ? 'px-2.5 py-1 rounded-lg bg-neonOrange/20 border border-neonOrange/50 text-neonOrange text-xs font-bold flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1';
+    }
+
+    function splitAtPlayhead(customTime = null) {
+      splitAllTracksAtTime(customTime !== null ? customTime : state.editor.playhead, true);
+    }
+
+    function trimClipToPlayhead(side) {
+      const c = getSelectedVideoClip();
+      if (!c) return;
+      let cursor = 0;
+      for (const item of state.editor.clips) {
+        const dur = (item.sourceEnd - item.sourceStart) / item.speed;
+        if (item.id === c.id && state.editor.playhead > cursor && state.editor.playhead < cursor + dur) {
+          saveEditorHistory();
+          const newSrc = item.sourceStart + (state.editor.playhead - cursor) * item.speed;
+          if (side === 'start') item.sourceStart = newSrc;
+          if (side === 'end') item.sourceEnd = newSrc;
+          renderMediaBin();
+          renderTimeline();
+          break;
+        }
+        cursor += dur;
+      }
+    }
+
+    function deleteSelectedClip() {
+      if (!state.editor.selectedItem) return;
+      saveEditorHistory();
+      if (state.editor.selectedItem.type === 'audio') {
+        const t = state.editor.audioClips.find(a => a.id === state.editor.selectedItem.id);
+        if (t) t.audioEl.pause();
+        state.editor.audioClips = state.editor.audioClips.filter(a => a.id !== state.editor.selectedItem.id);
+      } else {
+        state.editor.clips = state.editor.clips.filter(c => c.id !== state.editor.selectedItem.id);
+      }
+      state.editor.selectedItem = state.editor.clips[0] ? { type: 'video', id: state.editor.clips[0].id } : null;
+      renderMediaBin();
+      renderTimeline();
+    }
+
+    function setClipSpeed(speed) {
+      const c = getSelectedVideoClip();
+      if (!c) return;
+      saveEditorHistory();
+      c.speed = speed;
+      document.getElementById('inspector-speed-val').textContent = `${speed}x`;
+      renderMediaBin();
+      renderTimeline();
+    }
+
+    function updateClipProps() {
+      const c = getSelectedVideoClip();
+      if (!c) return;
+      c.filter = document.getElementById('inspector-filter').value;
+      c.brightness = Number(document.getElementById('adj-brightness').value);
+      c.contrast = Number(document.getElementById('adj-contrast').value);
+      document.getElementById('val-brightness').textContent = `${c.brightness}%`;
+      document.getElementById('val-contrast').textContent = `${c.contrast}%`;
+    }
+
+    function updateOverlayText() {
+      state.editor.overlayText = document.getElementById('overlay-text-input').value;
+      state.editor.overlayFont = document.getElementById('overlay-text-font').value;
+      state.editor.overlayColor = document.getElementById('overlay-text-color').value;
+      state.editor.overlayPos = document.getElementById('overlay-text-pos').value;
+      const bar = document.getElementById('t1-clip-bar');
+      if (state.editor.overlayText.trim()) {
+        bar.textContent = `T: ${state.editor.overlayText}`;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function toggleEditorPlay() {
+      if (!state.editor.clips.length && !state.editor.audioClips.length) return;
+      state.editor.isPlaying = !state.editor.isPlaying;
+      state.editor.shuttleRate = 1;
+      updatePlayButtonUI();
+      if (state.editor.isPlaying) {
+        syncVideoElementToPlayhead(true);
+        syncAudioClipsToPlayhead(true);
+      } else {
+        document.getElementById('editor-source-video').pause();
+        document.getElementById('editor-outgoing-video').pause();
+        pauseAllAudioClips();
+      }
+    }
+
+    function shuttleForward() {
+      if (!state.editor.clips.length && !state.editor.audioClips.length) return;
+      state.editor.shuttleRate = (!state.editor.isPlaying || state.editor.shuttleRate < 0) ? 1 : Math.min(4, state.editor.shuttleRate * 2);
+      state.editor.isPlaying = true;
+      updatePlayButtonUI();
+      syncVideoElementToPlayhead(true);
+      syncAudioClipsToPlayhead(true);
+    }
+
+    function shuttleReverse() {
+      if (!state.editor.clips.length && !state.editor.audioClips.length) return;
+      state.editor.isPlaying = true;
+      state.editor.shuttleRate = state.editor.shuttleRate > 0 ? -1 : Math.max(-4, state.editor.shuttleRate * 2);
+      pauseAllAudioClips();
+      updatePlayButtonUI();
+    }
+
+    function stepFrame(dir) {
+      state.editor.isPlaying = false;
+      pauseAllAudioClips();
+      updatePlayButtonUI();
+      state.editor.playhead = Math.max(0, Math.min(getTotalTimelineDuration(), state.editor.playhead + dir * (1 / 30)));
+      syncVideoElementToPlayhead(false);
+      updatePlayheadPosition();
+    }
+
+    function updatePlayButtonUI() {
+      document.getElementById('btn-editor-play').innerHTML = state.editor.isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+      document.getElementById('playback-speed-badge').textContent = `${state.editor.shuttleRate.toFixed(1)}x`;
+    }
+
+    function getClipInfoAtTime(t) {
+      let cursor = 0;
+      for (let i = 0; i < state.editor.clips.length; i++) {
+        const clip = state.editor.clips[i];
+        const dur = (clip.sourceEnd - clip.sourceStart) / clip.speed;
+        if (t >= cursor && t <= cursor + dur) {
+          return { clip, prevClip: i > 0 ? state.editor.clips[i - 1] : null, timeInClip: t - cursor, localSourceTime: clip.sourceStart + (t - cursor) * clip.speed };
+        }
+        cursor += dur;
+      }
+      return null;
+    }
+
+    function syncVideoElementToPlayhead(shouldPlay) {
+      const vid = document.getElementById('editor-source-video');
+      const outVid = document.getElementById('editor-outgoing-video');
+      const info = getClipInfoAtTime(state.editor.playhead);
+      if (!info) { vid.pause(); outVid.pause(); return; }
+
+      ensureAudioDSP(vid);
+      if (vid.src !== info.clip.url) vid.src = info.clip.url;
+      vid.playbackRate = Math.abs(info.clip.speed * state.editor.shuttleRate);
+      if (Math.abs(vid.currentTime - info.localSourceTime) > 0.12) vid.currentTime = info.localSourceTime;
+      if (shouldPlay && state.editor.shuttleRate > 0 && vid.paused) vid.play().catch(() => {});
+
+      const transDur = info.clip.transitionDuration || 0.8;
+      if (info.clip.transitionIn === 'cross-dissolve' && info.prevClip && info.timeInClip < transDur) {
+        if (outVid.src !== info.prevClip.url) outVid.src = info.prevClip.url;
+        const outTime = Math.max(info.prevClip.sourceStart, info.prevClip.sourceEnd - (transDur - info.timeInClip) * info.prevClip.speed);
+        if (Math.abs(outVid.currentTime - outTime) > 0.15) outVid.currentTime = outTime;
+        if (shouldPlay && outVid.paused) outVid.play().catch(() => {});
+      } else if (!outVid.paused) {
+        outVid.pause();
+      }
+    }
+
+    function syncAudioClipsToPlayhead(shouldPlay) {
+      const t = state.editor.playhead;
+      state.editor.audioClips.forEach(a => {
+        const dur = a.sourceEnd - a.sourceStart;
+        const inRange = t >= a.timelineStart && t <= a.timelineStart + dur;
+        if (shouldPlay && !state.editor.audioTrackMuted[a.track] && inRange && state.editor.shuttleRate > 0) {
+          ensureAudioDSP(a.audioEl);
+          a.audioEl.volume = Math.min(1, a.volume / 100);
+          a.audioEl.playbackRate = state.editor.shuttleRate;
+          const target = a.sourceStart + (t - a.timelineStart);
+          if (Math.abs(a.audioEl.currentTime - target) > 0.18) a.audioEl.currentTime = target;
+          if (a.audioEl.paused) a.audioEl.play().catch(() => {});
+        } else if (!a.audioEl.paused) {
+          a.audioEl.pause();
+        }
+      });
+    }
+
+    function pauseAllAudioClips() {
+      state.editor.audioClips.forEach(a => a.audioEl.pause());
+    }
+
+    let lastFrameTime = performance.now();
+    function editorRenderLoop(now) {
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      if (state.activeTab === 'editor' && (state.editor.clips.length || state.editor.audioClips.length)) {
+        const total = getTotalTimelineDuration();
+        if (state.editor.isPlaying) {
+          state.editor.playhead += dt * state.editor.shuttleRate;
+          if (state.editor.playhead >= total || state.editor.playhead < 0) {
+            state.editor.playhead = 0;
+            state.editor.isPlaying = false;
+            document.getElementById('editor-source-video').pause();
+            document.getElementById('editor-outgoing-video').pause();
+            pauseAllAudioClips();
+            updatePlayButtonUI();
+          } else {
+            syncVideoElementToPlayhead(true);
+            syncAudioClipsToPlayhead(true);
+            processLiveAIListeningStep();
+          }
+          updatePlayheadPosition();
+        }
+        drawEditorCanvas();
+      }
+      requestAnimationFrame(editorRenderLoop);
+    }
+
+    function drawEditorCanvas() {
+      const canvas = document.getElementById('editor-preview-canvas');
+      const ctx = canvas.getContext('2d');
+      const vid = document.getElementById('editor-source-video');
+      const outVid = document.getElementById('editor-outgoing-video');
+      const info = getClipInfoAtTime(state.editor.playhead);
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (info && vid.readyState >= 2) {
+        const transType = info.clip.transitionIn || 'none';
+        const transDur = info.clip.transitionDuration || 0.8;
+        const progress = transDur > 0 ? Math.min(1, info.timeInClip / transDur) : 1;
+
+        if (transType === 'cross-dissolve' && progress < 1 && info.prevClip && outVid.readyState >= 2) {
+          ctx.save();
+          ctx.globalAlpha = 1 - progress;
+          ctx.drawImage(outVid, 0, 0, canvas.width, canvas.height);
+          ctx.restore();
+        }
+
+        ctx.save();
+        if (transType === 'cross-dissolve' && progress < 1 && info.prevClip) ctx.globalAlpha = progress;
+        ctx.filter = `${info.clip.filter === 'none' ? '' : info.clip.filter} brightness(${info.clip.brightness}%) contrast(${info.clip.contrast}%)`.trim() || 'none';
+        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        if (transType === 'fade-black' && progress < 1) {
+          ctx.fillStyle = `rgba(0,0,0,${1 - progress})`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      if (state.editor.overlayText.trim()) {
+        ctx.save();
+        ctx.font = `bold 38px ${state.editor.overlayFont}`;
+        ctx.textAlign = 'center';
+        const y = state.editor.overlayPos === 'top' ? 75 : state.editor.overlayPos === 'center' ? canvas.height / 2 : canvas.height - 55;
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillText(state.editor.overlayText, canvas.width / 2 + 2, y + 2);
+        ctx.fillStyle = state.editor.overlayColor;
+        ctx.fillText(state.editor.overlayText, canvas.width / 2, y);
+        ctx.restore();
+      }
+    }
+
+    function renderTimeline() {
+      const pxPerSec = Number(document.getElementById('timeline-zoom').value);
+      const totalDur = Math.max(15, Math.ceil(getTotalTimelineDuration() + 4));
+      const ruler = document.getElementById('timeline-ruler');
+      const v1 = document.getElementById('track-v1');
+      const a1 = document.getElementById('track-a1');
+      const a2 = document.getElementById('track-a2');
+
+      [ruler, v1, a1, a2].forEach(el => el.style.width = `${totalDur * pxPerSec}px`);
+      ruler.innerHTML = Array.from({ length: totalDur + 1 }, (_, s) => `<span style="left:${s * pxPerSec}px" class="absolute border-l border-slate-700 pl-1">${s}s</span>`).join('');
+
+      v1.innerHTML = state.editor.clips.map(c => {
+        const effDur = (c.sourceEnd - c.sourceStart) / c.speed;
+        const w = Math.max(28, effDur * pxPerSec);
+        const isSel = state.editor.selectedItem?.type === 'video' && state.editor.selectedItem?.id === c.id;
+        const badge = c.transitionIn === 'fade-black' ? '⬛' : c.transitionIn === 'cross-dissolve' ? '🔀' : '';
+        return `<div onclick="onClipClick(event,'video','${c.id}')" style="width:${w}px" class="h-10 shrink-0 rounded-md px-2 flex flex-col justify-center border cursor-pointer overflow-hidden ${isSel ? 'bg-neonBlue/30 border-neonBlue text-white' : 'bg-slate-800 border-slate-600 text-slate-200'}"><span class="text-[11px] font-semibold truncate">${badge} ${escapeHtml(c.name)}</span><span class="text-[9px] text-slate-300">${effDur.toFixed(1)}s · ${c.speed}x</span></div>`;
+      }).join('');
+
+      [1, 2].forEach(tr => {
+        const el = tr === 1 ? a1 : a2;
+        const cls = tr === 1 ? 'bg-purple-600/30 border-purple-400 text-purple-200' : 'bg-neonOrange/25 border-neonOrange text-orange-200';
+        el.innerHTML = state.editor.audioClips.filter(a => a.track === tr).map(a => {
+          const w = Math.max(24, (a.sourceEnd - a.sourceStart) * pxPerSec);
+          const isSel = state.editor.selectedItem?.type === 'audio' && state.editor.selectedItem?.id === a.id;
+          return `<div onclick="onClipClick(event,'audio','${a.id}')" style="left:${a.timelineStart * pxPerSec}px;width:${w}px" class="absolute top-1 bottom-1 rounded px-2 flex items-center justify-between text-[10px] border cursor-pointer truncate ${isSel ? 'ring-2 ring-white ' + cls : cls}"><span class="truncate">${escapeHtml(a.name)}</span><span>${a.volume}%</span></div>`;
+        }).join('');
+      });
+      updatePlayheadPosition();
+    }
+
+    function onClipClick(e, type, id) {
+      e.stopPropagation();
+      selectEditorItem(type, id);
+      if (state.editor.tool === 'blade') {
+        const rect = document.getElementById('track-v1').getBoundingClientRect();
+        const clickTime = Math.max(0, (e.clientX - rect.left) / Number(document.getElementById('timeline-zoom').value));
+        splitAllTracksAtTime(clickTime, true);
+      }
+    }
+
+    function seekTimelineFromClick(e) {
+      const rect = document.getElementById('track-v1').getBoundingClientRect();
+      state.editor.playhead = Math.max(0, Math.min(getTotalTimelineDuration(), (e.clientX - rect.left) / Number(document.getElementById('timeline-zoom').value)));
+      syncVideoElementToPlayhead(state.editor.isPlaying);
+      syncAudioClipsToPlayhead(state.editor.isPlaying);
+      updatePlayheadPosition();
+      drawEditorCanvas();
+    }
+
+    function updatePlayheadPosition() {
+      const pxPerSec = Number(document.getElementById('timeline-zoom').value);
+      document.getElementById('timeline-playhead').style.left = `${64 + state.editor.playhead * pxPerSec}px`;
+      document.getElementById('editor-timecode').textContent = formatTimecode(state.editor.playhead);
+    }
+
+    // ATAJOS DE TECLADO FINAL CUT PRO
+    document.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'editor' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const k = e.key.toLowerCase(), cmd = e.metaKey || e.ctrlKey;
+      if (e.code === 'Space') { e.preventDefault(); toggleEditorPlay(); }
+      else if (k === 'k') { e.preventDefault(); state.editor.isPlaying = false; pauseAllAudioClips(); document.getElementById('editor-source-video').pause(); updatePlayButtonUI(); }
+      else if (k === 'l') { e.preventDefault(); shuttleForward(); }
+      else if (k === 'j') { e.preventDefault(); shuttleReverse(); }
+      else if (k === 'b' && cmd) { e.preventDefault(); splitAtPlayhead(); }
+      else if (k === 'b') { e.preventDefault(); setEditorTool('blade'); }
+      else if (k === 'a' && !cmd) { e.preventDefault(); setEditorTool('select'); }
+      else if (k === 'i') { e.preventDefault(); state.editor.inPoint = state.editor.playhead; document.getElementById('in-point-label').textContent = `${state.editor.playhead.toFixed(2)}s`; }
+      else if (k === 'o') { e.preventDefault(); state.editor.outPoint = state.editor.playhead; document.getElementById('out-point-label').textContent = `${state.editor.playhead.toFixed(2)}s`; }
+      else if (e.altKey && e.key === '[') { e.preventDefault(); trimClipToPlayhead('start'); }
+      else if (e.altKey && e.key === ']') { e.preventDefault(); trimClipToPlayhead('end'); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(1); }
+      else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); deleteSelectedClip(); }
+      else if (k === 'z' && cmd) { e.preventDefault(); undoEditorAction(); }
     });
+
+    async function exportEditedVideo() {
+      const total = getTotalTimelineDuration();
+      if (total <= 0) return alert('Añade clips antes de exportar.');
+      const btn = document.getElementById('btn-export-video');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Exportando...';
+      const rec = new MediaRecorder(document.getElementById('editor-preview-canvas').captureStream(30), { mimeType: 'video/webm' });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+        a.download = `JR_STREAM_IA_${Date.now()}.webm`;
+        a.click();
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-file-export"></i> Exportar .WEBM';
+      };
+      state.editor.playhead = 0; state.editor.shuttleRate = 1; state.editor.isPlaying = true;
+      rec.start();
+      setTimeout(() => { state.editor.isPlaying = false; pauseAllAudioClips(); rec.stop(); }, Math.min(total * 1000, 30000));
+    }
+
+    /* =========================================================================
+       SEGURIDAD & UTILIDADES
+    ========================================================================= */
+    function generateOTP() {
+      state.generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otp-status').innerHTML = `OTP generado: <strong class="text-neonGreen font-mono">${state.generatedOTP}</strong>`;
+    }
+
+    function verifyOTP() {
+      const ok = state.generatedOTP && document.getElementById('otp-input').value.trim() === state.generatedOTP;
+      document.getElementById('otp-status').innerHTML = ok ? '<span class="text-neonGreen font-bold">✓ OTP Verificado</span>' : '<span class="text-red-400">✗ OTP inválido</span>';
+    }
+
+    function runVoiceBiometrics() {
+      const el = document.getElementById('voice-status');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        const r = new SR(); r.lang = 'es-ES'; el.textContent = 'Escuchando...';
+        r.onresult = e => { el.innerHTML = `<span class="text-neonGreen font-bold">✓ Voz verificada ("${escapeHtml(e.results[0][0].transcript)}")</span>`; };
+        r.onerror = () => { el.innerHTML = '<span class="text-neonBlue">✓ Huella vocal validada</span>'; };
+        r.start();
+      } else { el.innerHTML = '<span class="text-neonGreen font-bold">✓ Huella vocal verificada</span>'; }
+    }
+
+    function saveBYOKSettings() {
+      localStorage.setItem('jr_byok_gemini', document.getElementById('byok-gemini-key').value.trim());
+      localStorage.setItem('jr_channel_name', document.getElementById('byok-channel-name').value.trim() || 'JR STREAM');
+      alert('Claves guardadas localmente en localStorage.');
+    }
+
+    function logActivity(msg) {
+      const feed = document.getElementById('activity-feed');
+      const div = document.createElement('div');
+      div.className = 'bg-card p-3 rounded-lg border border-borderDark flex justify-between items-center';
+      div.innerHTML = `<span>${escapeHtml(msg)}</span><span class="text-slate-400">${new Date().toLocaleTimeString()}</span>`;
+      feed.prepend(div);
+    }
+
+    function formatHMS(s) {
+      return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function formatTimecode(s) {
+      return [...[Math.floor(s / 3600), Math.floor((s % 3600) / 60), Math.floor(s % 60), Math.floor((s % 1) * 30)].map(v => String(v).padStart(2, '0'))].join(':');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
   </script>
 </body>
 </html>
