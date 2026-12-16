@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JR STREAM — Broadcast Suite OBS</title>
+  <title>JR STREAM — OBS Studio 30 Broadcast Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
@@ -30,14 +30,368 @@
     };
   </script>
   <style>
-    body { background-color: #050814; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    :root {
+      --bg-app: #19191c;
+      --bg-dock: #222226;
+      --bg-header: #2b2b30;
+      --bg-input: #151518;
+      --bg-hover: #36363d;
+      --obs-accent: #3b82f6;
+      --obs-accent-hover: #2563eb;
+      --obs-danger: #dc2626;
+      --obs-success: #16a34a;
+      --obs-text: #ededf0;
+      --obs-text-dim: #9ca3af;
+      --obs-border: #38383f;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #050814; color: #f8fafc; overflow-x: hidden; }
     .neon-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); }
-    .floating-anim { animation: float 4s ease-in-out infinite; }
     .mirror-cam { transform: scaleX(-1); }
-    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #050814; }
-    ::-webkit-scrollbar-thumb { background: #1f2942; border-radius: 4px; }
+
+    /* ESTILOS EXACTOS OBS STUDIO 30 */
+    .obs-shell {
+      background: var(--bg-app);
+      color: var(--obs-text);
+      height: calc(100vh - 65px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Barra de menús superior */
+    .menubar {
+      background: var(--bg-dock);
+      border-bottom: 1px solid var(--obs-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      height: 26px;
+      font-size: 12px;
+      position: relative;
+      z-index: 50;
+    }
+    .menubar-left { display: flex; align-items: center; }
+    .menu-item { position: relative; padding: 4px 10px; cursor: pointer; border-radius: 3px; color: var(--obs-text); }
+    .menu-item:hover { background: var(--bg-hover); }
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 230px;
+      background: var(--bg-dock);
+      border: 1px solid var(--obs-border);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+      border-radius: 4px;
+      padding: 4px 0;
+      z-index: 60;
+    }
+    .menu-item:hover .dropdown { display: block; }
+    .drop-opt {
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--obs-text);
+    }
+    .drop-opt:hover { background: var(--obs-accent); color: #fff; }
+    .drop-opt span.key { color: var(--obs-text-dim); font-size: 11px; }
+    .drop-opt:hover span.key { color: #e0e7ff; }
+    .drop-sep { height: 1px; background: var(--obs-border); margin: 4px 0; }
+
+    /* Área de trabajo principal (Docks laterales + Lienzo) */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      padding: 4px;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    /* Paneles laterales de Streamer (Chat y Actividad) */
+    .side-dock {
+      width: 265px;
+      background: var(--bg-dock);
+      border: 1px solid var(--obs-border);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .side-dock.hidden { display: none; }
+
+    /* Zona Central: Lienzos */
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #111113;
+      border: 1px solid var(--obs-border);
+      border-radius: 4px;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .canvas-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px;
+      position: relative;
+      min-height: 0;
+    }
+    .stage-box {
+      flex: 1;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid #3f3f46;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .stage-box.preview-mode { border-color: #eab308; }
+    .stage-box.program-mode { border-color: #ef4444; }
+    .stage-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.75);
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      z-index: 5;
+      color: #ededf0;
+    }
+    .grid-guides {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 33.33% 33.33%;
+      pointer-events: none;
+      display: none;
+      z-index: 4;
+    }
+    .grid-guides.show { display: block; }
+
+    /* Elemento simulado dentro del lienzo con marco rojo típico de OBS */
+    .obs-source-frame {
+      width: 68%;
+      height: 68%;
+      border: 2px solid #ef4444;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      font-size: 13px;
+      cursor: move;
+      z-index: 3;
+      padding: 10px;
+      text-align: center;
+    }
+    .obs-source-frame.locked { border-color: #64748b; cursor: default; }
+    .handle {
+      width: 8px; height: 8px; background: #ef4444; position: absolute;
+    }
+    .obs-source-frame.locked .handle { display: none; }
+    .tl { top: -5px; left: -5px; } .tr { top: -5px; right: -5px; }
+    .bl { bottom: -5px; left: -5px; } .br { bottom: -5px; right: -5px; }
+
+    /* Botón central de transición en Modo Estudio */
+    .studio-mid {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      width: 115px;
+    }
+    .studio-mid.active { display: flex; }
+
+    /* Barra inferior de Docks principales */
+    .bottom-docks {
+      height: 235px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.5fr 0.95fr 1.1fr;
+      gap: 4px;
+      padding: 0 4px 4px 4px;
+    }
+    @media (max-width: 1024px) {
+      .obs-shell { height: auto; overflow-y: auto; }
+      .bottom-docks { height: auto; grid-template-columns: 1fr; }
+      .side-dock { display: none; }
+    }
+    .dock {
+      background: var(--bg-dock);
+      border: 1px solid var(--obs-border);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .dock-title {
+      background: var(--bg-header);
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--obs-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: grab;
+      color: var(--obs-text);
+    }
+    .dock-content {
+      flex: 1;
+      padding: 6px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dock-toolbar {
+      background: var(--bg-header);
+      border-top: 1px solid var(--obs-border);
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Ítems de lista */
+    .row-item {
+      padding: 5px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: var(--obs-text);
+    }
+    .row-item:hover { background: var(--bg-hover); }
+    .row-item.selected { background: var(--obs-accent); color: #fff; }
+    .row-actions { display: flex; gap: 6px; opacity: 0.9; font-size: 12px; }
+
+    /* Botones e inputs estilo OBS */
+    .tool-btn {
+      background: transparent;
+      border: none;
+      color: var(--obs-text);
+      padding: 2px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tool-btn:hover { background: var(--bg-hover); }
+
+    .obs-btn {
+      width: 100%;
+      padding: 6px 8px;
+      background: var(--bg-header);
+      border: 1px solid var(--obs-border);
+      color: var(--obs-text);
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+    .obs-btn:hover { background: var(--bg-hover); }
+    .obs-btn.live-on { background: var(--obs-accent); border-color: var(--obs-accent); font-weight: 600; color: #fff; }
+    .obs-btn.rec-on { background: var(--obs-danger); border-color: var(--obs-danger); font-weight: 600; color: #fff; }
+    .obs-btn.active-toggle { background: #3f3f46; border-color: #71717a; }
+
+    .obs-shell select, .obs-shell input[type="number"], .obs-shell input[type="text"] {
+      background: var(--bg-input);
+      border: 1px solid var(--obs-border);
+      color: var(--obs-text);
+      padding: 4px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    /* Mezclador de Audio detallado */
+    .mixer-channel {
+      background: #1b1b1f;
+      border: 1px solid #2e2e34;
+      border-radius: 4px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mixer-top { display: flex; justify-content: space-between; font-size: 11.5px; }
+    .db-readout { color: var(--obs-text-dim); font-family: monospace; font-size: 11px; }
+    .meter-bar {
+      height: 7px;
+      background: #111114;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 55%;
+      background: linear-gradient(90deg, #22c55e 0%, #22c55e 70%, #eab308 88%, #ef4444 100%);
+      transition: width 0.09s linear;
+    }
+    .mixer-controls { display: flex; align-items: center; gap: 8px; }
+    .mixer-controls input[type="range"] { flex: 1; accent-color: var(--obs-accent); height: 4px; cursor: pointer; }
+
+    /* Chat y Feed de Streamer */
+    .chat-msg { font-size: 12px; line-height: 1.4; padding: 3px 4px; border-bottom: 1px solid #2a2a30; word-break: break-word; }
+    .chat-user { font-weight: 700; color: #60a5fa; margin-right: 4px; }
+    .feed-event { font-size: 11.5px; background: #1a1a1f; padding: 6px; border-left: 3px solid var(--obs-accent); border-radius: 3px; }
+
+    /* Barra de estado inferior */
+    .statusbar {
+      height: 24px;
+      background: var(--bg-dock);
+      border-top: 1px solid var(--obs-border);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--obs-text-dim);
+    }
+    .status-group { display: flex; align-items: center; gap: 16px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #52525b; margin-right: 5px; }
+    .dot.green { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .dot.red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+
+    /* Modal de Ajustes OBS */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 680px; max-width: 95vw; height: 440px; background: var(--bg-dock); border: 1px solid var(--obs-border);
+      border-radius: 6px; display: flex; flex-direction: column; overflow: hidden; color: var(--obs-text);
+    }
+    .modal-body { flex: 1; display: flex; overflow: hidden; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #141417; }
+    ::-webkit-scrollbar-thumb { background: #36363d; border-radius: 4px; }
   </style>
 </head>
 <body class="bg-main text-slate-100 min-h-screen flex flex-col neon-grid">
@@ -56,7 +410,7 @@
 
       <div class="text-center space-y-1">
         <h1 class="text-3xl font-black tracking-tight text-white uppercase">JR <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-neonCyan to-neonPurple">STREAM</span></h1>
-        <p class="text-xs font-medium text-slate-400">Broadcast Suite OBS & Comunidad</p>
+        <p class="text-xs font-medium text-slate-400">OBS Studio 30 Broadcast Suite & Comunidad</p>
         <p id="securityAiRememberBadge" class="text-[11px] font-semibold text-emerald-400 hidden"></p>
       </div>
 
@@ -144,218 +498,339 @@
     </div>
   </section>
 
-  <!-- PANTALLA 2: WORKSPACE DE PRODUCCIÓN ESTILO OBS -->
-  <div id="mainAppWorkspace" class="hidden flex-1 flex-col">
-    <!-- BARRA GLOBAL -->
-    <header class="sticky top-0 z-30 bg-main/90 backdrop-blur-xl border-b border-white/10 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+  <!-- PANTALLA 2: WORKSPACE DE PRODUCCIÓN -->
+  <div id="mainAppWorkspace" class="hidden flex-1 flex-col min-h-screen">
+    <!-- BARRA GLOBAL SUPERIOR -->
+    <header class="sticky top-0 z-40 bg-main/95 backdrop-blur-xl border-b border-white/10 px-5 py-2.5 flex flex-wrap justify-between items-center gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center font-black text-slate-950 shadow-glow-purple">JR</div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center font-black text-slate-950 shadow-glow-purple text-xs">JR</div>
         <div>
-          <h2 class="font-bold text-white tracking-wide flex items-center gap-2">
-            JR STREAM OBS
+          <h2 class="font-bold text-sm text-white tracking-wide flex items-center gap-2">
+            JR STREAM · OBS STUDIO 30
             <span id="activeUserTagBadge" class="text-xs font-extrabold text-accent"></span>
           </h2>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-neonCyan/10 text-neonCyan border border-neonCyan/30">MONTANA 2.0 · IA SEGURIDAD ACTIVA</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-neonCyan/10 text-neonCyan border border-neonCyan/30">MONTANA 2.0 · IA SEGURIDAD ACTIVA</span>
         </div>
       </div>
 
-      <!-- NAVEGACIÓN PRINCIPAL (POST-VERIFICACIÓN) -->
-      <nav class="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-panel/80 border border-white/10">
-        <button data-tab="streaming" class="tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Streaming (Directas)</button>
-        <button data-tab="socials" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Redes Sociales</button>
-        <button data-tab="settings" class="tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition">Configuración</button>
+      <!-- NAVEGACIÓN PRINCIPAL -->
+      <nav class="flex flex-wrap gap-1.5 p-1 rounded-xl bg-panel/80 border border-white/10">
+        <button data-tab="streaming" class="tab-btn px-3.5 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Streaming (OBS Studio 30)</button>
+        <button data-tab="socials" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">Redes Sociales</button>
+        <button data-tab="settings" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition" title="Configuración">⚙️ Configuración</button>
       </nav>
 
       <div class="flex items-center gap-2">
-        <button id="logoutBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500 hover:text-white transition cursor-pointer">Cerrar Sesión</button>
+        <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500 hover:text-white transition cursor-pointer">Cerrar Sesión</button>
       </div>
     </header>
 
-    <!-- ÁREA CENTRAL DE TRABAJO -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6 pb-32">
-      <!-- ALERTA DE SEGURIDAD MONTANA 2.0 -->
-      <div id="moderationAlertBox" class="hidden p-4 rounded-2xl bg-rose-950/90 border border-rose-500 text-rose-200 flex items-center justify-between gap-4 shadow-lg">
-        <div class="flex items-center gap-3">
-          <span class="text-xl">🚨</span>
-          <div>
-            <p class="text-xs font-black uppercase tracking-wider text-white">Alerta Autónoma Montana 2.0 — Usuario Bloqueado</p>
-            <p id="moderationAlertText" class="text-xs text-rose-300 mt-0.5"></p>
+    <!-- ALERTA DE SEGURIDAD MONTANA 2.0 -->
+    <div id="moderationAlertBox" class="hidden mx-4 mt-2 p-3 rounded-xl bg-rose-950/95 border border-rose-500 text-rose-200 flex items-center justify-between gap-4 shadow-lg z-50">
+      <div class="flex items-center gap-3">
+        <span class="text-lg">🚨</span>
+        <div>
+          <p class="text-xs font-black uppercase tracking-wider text-white">Alerta Autónoma Montana 2.0 — Usuario Bloqueado</p>
+          <p id="moderationAlertText" class="text-xs text-rose-300 mt-0.5"></p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('moderationAlertBox').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-xs font-bold">Cerrar</button>
+    </div>
+
+    <!-- PESTAÑA 1: INTERFAZ CLONADA EXACTA DE OBS STUDIO 30 -->
+    <section id="tab-streaming" class="tab-panel obs-shell">
+      <!-- BARRA DE MENÚS SUPERIOR OBS STUDIO 30 -->
+      <div class="menubar">
+        <div class="menubar-left">
+          <div class="menu-item">Archivo
+            <div class="dropdown">
+              <div class="drop-opt" onclick="pushObsEvent('📁 Abriendo carpeta de grabaciones...')"><span>Mostrar grabaciones</span><span class="key">Ctrl+R</span></div>
+              <div class="drop-opt" onclick="pushObsEvent('🎞️ Convertidor Remux MKV → MP4 listo')"><span>Convertir grabaciones</span></div>
+              <div class="drop-sep"></div>
+              <div class="drop-opt" onclick="openObsSettingsModal()"><span>⚙️ Ajustes</span><span class="key">Ctrl+,</span></div>
+              <div class="drop-sep"></div>
+              <div class="drop-opt" onclick="document.getElementById('logoutBtn').click()"><span>Salir</span><span class="key">Alt+F4</span></div>
+            </div>
+          </div>
+
+          <div class="menu-item">Editar
+            <div class="dropdown">
+              <div class="drop-opt" onclick="pushObsEvent('↩️ Acción deshecha')"><span>Deshacer</span><span class="key">Ctrl+Z</span></div>
+              <div class="drop-opt" onclick="pushObsEvent('↪️ Acción rehecha')"><span>Rehacer</span><span class="key">Ctrl+Y</span></div>
+              <div class="drop-sep"></div>
+              <div class="drop-opt" onclick="fitSourceToScreen()"><span>Ajustar a la pantalla</span><span class="key">Ctrl+F</span></div>
+              <div class="drop-opt" onclick="centerSourceOnScreen()"><span>Centrar en pantalla</span><span class="key">Ctrl+D</span></div>
+              <div class="drop-opt" onclick="toggleLockSourceFrame()"><span>Bloquear / Desbloquear fuente</span><span class="key">Ctrl+L</span></div>
+            </div>
+          </div>
+
+          <div class="menu-item">Vista
+            <div class="dropdown">
+              <div class="drop-opt" onclick="toggleGridGuides()"><span>Cuadrícula de guías (Tercios)</span><span class="key">Ctrl+G</span></div>
+              <div class="drop-opt" onclick="toggleSideDock('leftDock')"><span>Panel de Chat (Montana 2.0)</span></div>
+              <div class="drop-opt" onclick="toggleSideDock('rightDock')"><span>Panel de Actividad</span></div>
+              <div class="drop-sep"></div>
+              <div class="drop-opt" onclick="toggleObsFullscreen()"><span>Pantalla completa</span><span class="key">F11</span></div>
+            </div>
+          </div>
+
+          <div class="menu-item">Perfiles
+            <div class="dropdown">
+              <div class="drop-opt" onclick="selectObsProfile('Directo Gaming 1080p60')"><span>✓ Directo Gaming 1080p60</span></div>
+              <div class="drop-opt" onclick="selectObsProfile('Just Chatting / Podcast')"><span>Just Chatting / Podcast</span></div>
+              <div class="drop-sep"></div>
+              <div class="drop-opt" onclick="createNewObsProfile()"><span>Nuevo perfil...</span></div>
+            </div>
+          </div>
+
+          <div class="menu-item">Colección de escenas
+            <div class="dropdown">
+              <div class="drop-opt" onclick="selectObsCollection('Escenas Principales')"><span>✓ Escenas Principales</span></div>
+              <div class="drop-opt" onclick="selectObsCollection('Torneo / Eventos')"><span>Torneo / Eventos</span></div>
+              <div class="drop-sep"></div>
+              <div class="drop-opt" onclick="createNewObsCollection()"><span>Nueva colección...</span></div>
+            </div>
+          </div>
+
+          <div class="menu-item">Herramientas
+            <div class="dropdown">
+              <div class="drop-opt" onclick="pushObsEvent('⚙️ Asistente de configuración automática ejecutado')"><span>Asistente de configuración automática</span></div>
+              <div class="drop-opt" onclick="pushObsEvent('⏱️ Temporizador de salida preparado')"><span>Temporizador de salida</span></div>
+              <div class="drop-opt" onclick="pushObsEvent('📜 Motor de Scripts Lua/Python activo')"><span>Scripts</span></div>
+            </div>
+          </div>
+
+          <div class="menu-item">Ayuda
+            <div class="dropdown">
+              <div class="drop-opt" onclick="pushObsEvent('📋 Registros de sesión sin errores')"><span>Archivos de registro</span></div>
+              <div class="drop-opt" onclick="pushObsEvent('ℹ️ OBS Studio 30.2.3 (64-bit) — JR STREAM')"><span>Acerca de OBS Studio 30</span></div>
+            </div>
           </div>
         </div>
-        <button type="button" onclick="document.getElementById('moderationAlertBox').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-xs font-bold">Cerrar</button>
+
+        <div class="flex items-center gap-3 text-[11px] text-slate-400 pr-2">
+          <span id="obsProfileIndicator">Perfil: Directo Gaming 1080p60</span>
+          <span>|</span>
+          <span id="obsCollectionIndicator">Colección: Escenas Principales</span>
+        </div>
       </div>
 
-      <!-- PESTAÑA 1: STREAMING (DIRECTAS) ESTILO OBS -->
-      <section id="tab-streaming" class="tab-panel space-y-4">
-
-        <!-- BARRA DE MENÚS SUPERIOR ESTILO OBS -->
-        <div class="bg-panel border border-white/10 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-1 relative">
-            <button type="button" onclick="toggleObsMenu('archivo')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Archivo</button>
-            <button type="button" onclick="toggleObsMenu('editar')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Editar</button>
-            <button type="button" onclick="toggleObsMenu('vista')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Vista</button>
-            <button type="button" onclick="toggleObsMenu('perfiles')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Perfiles</button>
-            <button type="button" onclick="toggleObsMenu('coleccion')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Colección de escenas</button>
-            <button type="button" onclick="toggleObsMenu('herramientas')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Herramientas</button>
-            <button type="button" onclick="toggleObsMenu('ayuda')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 font-semibold text-slate-200 transition">Ayuda</button>
+      <!-- ÁREA DE TRABAJO PRINCIPAL (DOCKS LATERALES + LIENZOS) -->
+      <div class="workspace">
+        <!-- DOCK IZQUIERDO: CHAT EN VIVO + MONTANA 2.0 -->
+        <aside id="leftDock" class="side-dock">
+          <div class="dock-title">
+            <span>💬 Chat del Stream (Montana 2.0)</span>
+            <button type="button" class="tool-btn" onclick="toggleSideDock('leftDock')" title="Ocultar">✕</button>
           </div>
-          <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
-            <span id="obsActiveProfileBadge" class="text-neonCyan">Perfil: Directo Gaming</span>
-            <span id="obsActiveCollectionBadge" class="text-neonPurple">Colección: Principal</span>
+          <div id="chatMessages" class="dock-content">
+            <div class="chat-msg"><span class="chat-user" style="color:#a855f7;">Montana 2.0:</span>Moderación automática activa. Chat listo.</div>
+            <div class="chat-msg"><span class="chat-user">Sistema:</span>Conecta tus redes en la pestaña Redes Sociales.</div>
           </div>
-        </div>
+          <form id="chatForm" class="dock-toolbar">
+            <input id="chatInput" type="text" placeholder="Enviar mensaje al chat..." />
+            <button type="submit" class="tool-btn" title="Enviar">➤</button>
+          </form>
+        </aside>
 
-        <!-- DROPDOWN DE MENÚ SUPERIOR OBS -->
-        <div id="obsMenuDropdown" class="hidden bg-panel border border-neonCyan/30 rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div id="obsMenuOptions" class="flex flex-wrap gap-2"></div>
-          <button type="button" onclick="document.getElementById('obsMenuDropdown').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold px-2">✕</button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- LIENZO CENTRAL DE PREVISUALIZACIÓN + PANELES INFERIORES -->
-          <div class="lg:col-span-9 space-y-4">
-            <div class="flex items-center justify-between bg-panel border border-white/10 rounded-2xl px-5 py-3">
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Lienzo de Previsualización</span>
-                <span id="studioModeBadge" class="hidden text-[10px] px-2 py-0.5 rounded bg-accent/20 text-accent font-bold">MODO ESTUDIO</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="liveStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-                <span id="liveStatusText" class="text-xs font-bold text-slate-400">Offline</span>
-              </div>
-            </div>
-
-            <!-- LIENZO DE PREVISUALIZACIÓN -->
-            <div id="previewCanvasBox" class="w-full aspect-video bg-black rounded-2xl border border-white/10 flex items-center justify-center relative overflow-hidden transition-all">
+        <!-- ZONA CENTRAL: LIENZO DE PREVISUALIZACIÓN / PROGRAMA -->
+        <div class="center-stage">
+          <div class="canvas-container">
+            <!-- LIENZO VISTA PREVIA / ÚNICO -->
+            <div id="previewStageBox" class="stage-box">
+              <span id="previewStageLabel" class="stage-label">VISTA PREVIA</span>
+              <div id="gridGuides" class="grid-guides"></div>
               <video id="studioCamVideo" autoplay playsinline muted class="hidden w-full h-full object-cover mirror-cam"></video>
-              <div id="obsPreview" class="text-center space-y-3 z-10 p-6 bg-main/80 backdrop-blur border border-white/5 rounded-xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neonCyan/10 border border-neonCyan/30 text-neonCyan font-bold text-xs">
-                  <span>🎮 Juego:</span>
-                  <span id="activeGameHashtag" class="font-mono">#SinJuego</span>
+
+              <div id="obsSourceFrame" class="obs-source-frame">
+                <span class="handle tl"></span>
+                <span class="handle tr"></span>
+                <span class="handle bl"></span>
+                <span class="handle br"></span>
+                <div class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 font-mono mb-2">
+                  🎮 <span id="activeGameHashtag">#SinJuego</span>
                 </div>
-                <p id="activeSceneTitle" class="text-lg font-black text-white">Escena: Pantalla de inicio</p>
-                <p id="activeTransitionLabel" class="text-[11px] text-slate-400">Transición: Corte rápido</p>
+                <strong id="activeSceneTitle" class="text-sm text-white">Escena: Juego Principal</strong>
+                <span id="activeSourceSummary" class="text-[11px] text-slate-400 mt-1">Captura de Juego + Cámara Web</span>
               </div>
             </div>
 
-            <!-- PANELES MODULARES INFERIORES OBS -->
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-              <!-- PANEL ESCENAS -->
-              <div id="panel-scenes" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-neonCyan">Escenas</h3>
-                <div id="scenesContainer" class="space-y-1.5">
-                  <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs text-white" data-scene="Pantalla de inicio">Pantalla de inicio</button>
-                  <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-slate-950 text-slate-400 font-bold text-xs border border-white/5" data-scene="Editor de código">Editor de código</button>
-                  <button type="button" class="scene-btn w-full text-left py-2 px-3 rounded-xl bg-slate-950 text-slate-400 font-bold text-xs border border-white/5" data-scene="Navegador">Navegador</button>
-                </div>
-              </div>
-
-              <!-- PANEL FUENTES -->
-              <div id="panel-sources" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-neonPurple">Fuentes</h3>
-                  <button type="button" id="addSourceBtn" class="text-[11px] px-2 py-0.5 rounded bg-neonPurple/20 text-neonPurple font-bold hover:bg-neonPurple/30">+ Fuente</button>
-                </div>
-                <ul id="sourcesList" class="space-y-1.5 text-xs">
-                  <li class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5">
-                    <span>📷 Cámara web</span>
-                    <span class="text-[10px] text-emerald-400 font-mono">Activa</span>
-                  </li>
-                  <li class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5">
-                    <span>🎙️ Micrófono</span>
-                    <span class="text-[10px] text-emerald-400 font-mono">Activa</span>
-                  </li>
-                  <li class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5">
-                    <span>🖥️ Captura de pantalla</span>
-                    <span class="text-[10px] text-slate-400 font-mono">Lista</span>
-                  </li>
-                </ul>
-              </div>
-
-              <!-- PANEL MEZCLADOR DE AUDIO -->
-              <div id="panel-mixer" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-3">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-accent">Mezclador de audio</h3>
-                <div class="space-y-2.5 text-xs">
-                  <div>
-                    <div class="flex justify-between items-center mb-1">
-                      <span>🎙️ Micrófono</span>
-                      <div class="flex items-center gap-1.5">
-                        <span id="micVolLabel" class="text-neonCyan font-mono">85%</span>
-                        <button type="button" id="muteMicBtn" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-rose-500/30">🔊</button>
-                      </div>
-                    </div>
-                    <input id="micSlider" type="range" min="0" max="100" value="85" class="w-full accent-neonCyan" />
-                  </div>
-                  <div>
-                    <div class="flex justify-between items-center mb-1">
-                      <span>🔊 Audio del sistema</span>
-                      <div class="flex items-center gap-1.5">
-                        <span id="sysVolLabel" class="text-neonPurple font-mono">75%</span>
-                        <button type="button" id="muteSysBtn" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-rose-500/30">🔊</button>
-                      </div>
-                    </div>
-                    <input id="sysSlider" type="range" min="0" max="100" value="75" class="w-full accent-neonPurple" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- PANEL TRANSICIONES DE ESCENA -->
-              <div id="panel-transitions" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-neonGreen">Transiciones de escena</h3>
-                <select id="sceneTransitionSelect" class="w-full bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
-                  <option value="Corte rápido">Corte rápido</option>
-                  <option value="Desvanecimiento">Desvanecimiento</option>
-                  <option value="Deslizar">Deslizar</option>
-                </select>
-                <button type="button" id="applyTransitionBtn" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 transition">
-                  Aplicar transición
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- COLUMNA DERECHA OBS (CONTROLES + CHAT MONTANA 2.0) -->
-          <div class="lg:col-span-3 space-y-6">
-            <!-- PANEL CONTROLES -->
-            <div id="panel-controls" class="bg-panel border border-white/10 rounded-2xl p-4 space-y-2.5">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Controles</h3>
-              <button id="toggleStreamBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-accent to-orange-500 text-slate-950 font-black text-xs uppercase shadow-lg transition cursor-pointer">
-                Iniciar Transmisión
-              </button>
-              <button id="recordStreamBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-rose-500/50 text-xs font-bold text-slate-200 transition">
-                ⏺ Grabar
-              </button>
-              <button id="virtualCamBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-neonCyan/50 text-xs font-bold text-slate-200 transition">
-                🎥 Cámara virtual: OFF
-              </button>
-              <button id="studioModeBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-neonPurple/50 text-xs font-bold text-slate-200 transition">
-                🎛️ Modo estudio: OFF
-              </button>
-              <button id="openSettingsShortcutBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-main border border-white/10 hover:border-white/30 text-xs font-bold text-slate-300 transition">
-                ⚙️ Ajustes
-              </button>
+            <!-- BOTÓN CENTRAL TRANSICIÓN MODO ESTUDIO -->
+            <div id="studioMidControls" class="studio-mid">
+              <button type="button" class="obs-btn" onclick="executeStudioTransition()">Transición →</button>
+              <div class="text-[10px] text-center text-slate-400" id="studioTransName">Desvanecimiento</div>
             </div>
 
-            <!-- Chat con Montana 2.0 -->
-            <div class="bg-panel border border-white/10 rounded-2xl p-4 flex flex-col h-72 justify-between">
-              <div class="flex justify-between items-center mb-3">
-                <span class="text-xs font-bold text-white">Chat en vivo</span>
-                <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">IA ACTIVA</span>
+            <!-- LIENZO PROGRAMA (SOLO EN MODO ESTUDIO) -->
+            <div id="programStageBox" class="stage-box program-mode hidden">
+              <span class="stage-label" style="color:#fca5a5;">PROGRAMA (EN VIVO)</span>
+              <div class="obs-source-frame locked" style="border-color:#22c55e;">
+                <div class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-mono mb-2">
+                  📡 AL AIRE · <span id="programHashtagLabel">#SinJuego</span>
+                </div>
+                <strong id="programSceneTitle" class="text-sm text-white">Escena: Juego Principal</strong>
+                <span class="text-[11px] text-slate-400 mt-1">Salida en directo</span>
               </div>
-              <div id="chatMessages" class="flex-1 space-y-2 overflow-y-auto pr-1 text-xs">
-                <div class="p-2 rounded-lg bg-main border border-white/5"><span class="text-neonPurple font-bold">Montana 2.0:</span> Chat listo.</div>
-              </div>
-              <form id="chatForm" class="mt-3 flex gap-2">
-                <input id="chatInput" type="text" placeholder="Escribe..." class="flex-1 bg-main border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
-                <button type="submit" class="bg-gradient-to-r from-neonPurple to-neonCyan px-3.5 rounded-xl text-slate-950 font-black text-xs">-></button>
-              </form>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- PESTAÑA 2: REDES SOCIALES -->
-      <section id="tab-socials" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+        <!-- DOCK DERECHO: ACTIVIDAD DEL STREAMER -->
+        <aside id="rightDock" class="side-dock">
+          <div class="dock-title">
+            <span>🔔 Fuente de Actividad</span>
+            <button type="button" class="tool-btn" onclick="toggleSideDock('rightDock')" title="Ocultar">✕</button>
+          </div>
+          <div id="activityFeedList" class="dock-content">
+            <div class="feed-event">🛡️ <strong>Montana 2.0:</strong> Filtro de protección activo</div>
+            <div class="feed-event">📺 <strong>OBS Studio 30:</strong> Motor listo a 60 FPS</div>
+          </div>
+          <div class="dock-toolbar justify-between text-[11px] text-slate-400">
+            <span>Alertas en vivo</span>
+            <button type="button" class="tool-btn text-xs" onclick="simulateFollowEvent()">+ Probar Alerta</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- BARRA INFERIOR DE 5 DOCKS PRINCIPALES OBS -->
+      <div class="bottom-docks">
+        <!-- DOCK 1: ESCENAS -->
+        <div class="dock">
+          <div class="dock-title"><span>Escenas</span></div>
+          <div id="obsScenesList" class="dock-content">
+            <div class="row-item selected" data-scene="Juego Principal"><span>Juego Principal</span></div>
+            <div class="row-item" data-scene="Charlando (Just Chatting)"><span>Charlando (Just Chatting)</span></div>
+            <div class="row-item" data-scene="Inicio / Ya Volvemos"><span>Inicio / Ya Volvemos</span></div>
+            <div class="row-item" data-scene="Pantalla Final"><span>Pantalla Final</span></div>
+          </div>
+          <div class="dock-toolbar">
+            <button type="button" class="tool-btn" onclick="addObsScene()" title="Agregar escena">+</button>
+            <button type="button" class="tool-btn" onclick="removeSelectedObsScene()" title="Eliminar escena">-</button>
+            <button type="button" class="tool-btn" onclick="moveObsScene(-1)" title="Subir">↑</button>
+            <button type="button" class="tool-btn" onclick="moveObsScene(1)" title="Bajar">↓</button>
+          </div>
+        </div>
+
+        <!-- DOCK 2: FUENTES -->
+        <div class="dock">
+          <div class="dock-title"><span>Fuentes</span></div>
+          <div id="obsSourcesList" class="dock-content">
+            <div class="row-item selected" data-source="Captura de Juego">
+              <span>🎮 Captura de Juego</span>
+              <span class="row-actions">
+                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
+                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
+              </span>
+            </div>
+            <div class="row-item" data-source="Dispositivo de captura de video">
+              <span>📷 Cámara Web</span>
+              <span class="row-actions">
+                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
+                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
+              </span>
+            </div>
+            <div class="row-item" data-source="Captura de entrada de audio">
+              <span>🎙️ Micrófono / Aux</span>
+              <span class="row-actions">
+                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
+                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
+              </span>
+            </div>
+            <div class="row-item" data-source="Alerta Overlay">
+              <span>✨ Alertas Stream</span>
+              <span class="row-actions">
+                <span onclick="toggleSourceEye(event, this)" title="Visibilidad">👁️</span>
+                <span onclick="toggleSourceLock(event, this)" title="Bloquear">🔓</span>
+              </span>
+            </div>
+          </div>
+          <div class="dock-toolbar">
+            <button type="button" class="tool-btn" onclick="addObsSource()" title="Agregar fuente">+</button>
+            <button type="button" class="tool-btn" onclick="removeSelectedObsSource()" title="Eliminar fuente">-</button>
+            <button type="button" class="tool-btn" onclick="pushObsEvent('⚙️ Propiedades de fuente abiertas')" title="Propiedades">⚙️</button>
+          </div>
+        </div>
+
+        <!-- DOCK 3: MEZCLADOR DE AUDIO -->
+        <div class="dock">
+          <div class="dock-title"><span>Mezclador de Audio</span></div>
+          <div class="dock-content">
+            <div class="mixer-channel">
+              <div class="mixer-top">
+                <span>Audio del escritorio</span>
+                <span id="deskDbLabel" class="db-readout">-6.2 dB</span>
+              </div>
+              <div class="meter-bar"><div id="deskMeterFill" class="meter-fill" style="width:68%;"></div></div>
+              <div class="mixer-controls">
+                <input id="deskVolumeSlider" type="range" min="0" max="100" value="80" />
+                <button type="button" id="deskMuteBtn" class="tool-btn" title="Silenciar">🔊</button>
+              </div>
+            </div>
+
+            <div class="mixer-channel">
+              <div class="mixer-top">
+                <span>Mic/Aux</span>
+                <span id="micDbLabel" class="db-readout">-4.5 dB</span>
+              </div>
+              <div class="meter-bar"><div id="micMeterFill" class="meter-fill" style="width:76%;"></div></div>
+              <div class="mixer-controls">
+                <input id="micVolumeSlider" type="range" min="0" max="100" value="90" />
+                <button type="button" id="micMuteBtn" class="tool-btn" title="Silenciar">🔊</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCK 4: TRANSICIONES DE ESCENA -->
+        <div class="dock">
+          <div class="dock-title"><span>Transiciones de escena</span></div>
+          <div class="dock-content" style="gap:6px;">
+            <select id="obsTransitionType">
+              <option value="Desvanecimiento">Desvanecimiento</option>
+              <option value="Corte">Corte</option>
+              <option value="Deslizar">Deslizar</option>
+              <option value="Stinger">Stinger</option>
+            </select>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-slate-400">Duración:</span>
+              <input id="obsTransitionDuration" type="number" value="300" min="50" max="5000" step="50" />
+              <span class="text-slate-400">ms</span>
+            </div>
+            <button type="button" class="obs-btn" onclick="triggerObsTransition()">Probar transición</button>
+          </div>
+        </div>
+
+        <!-- DOCK 5: CONTROLES -->
+        <div class="dock">
+          <div class="dock-title"><span>Controles</span></div>
+          <div class="dock-content" style="gap:4px;">
+            <button type="button" id="obsLiveBtn" class="obs-btn">Iniciar transmisión</button>
+            <button type="button" id="obsRecBtn" class="obs-btn">Iniciar grabación</button>
+            <button type="button" id="obsVirtualCamBtn" class="obs-btn">Iniciar cámara virtual</button>
+            <button type="button" id="obsStudioModeBtn" class="obs-btn">Modo estudio</button>
+            <button type="button" id="obsSettingsBtn" class="obs-btn" onclick="openObsSettingsModal()">⚙️ Ajustes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DE ESTADO INFERIOR OBS STUDIO 30 -->
+      <div class="statusbar">
+        <div class="status-group">
+          <span><i id="liveStatusDot" class="dot"></i>LIVE: <strong id="liveTimerLabel">00:00:00</strong></span>
+          <span><i id="recStatusDot" class="dot"></i>REC: <strong id="recTimerLabel">00:00:00</strong></span>
+        </div>
+        <div class="status-group">
+          <span id="obsPlatformsStatus">Salidas: Twitch</span>
+          <span id="obsLangStatus">Idioma: Español (es)</span>
+          <span>CPU: <strong id="cpuUsageLabel">4.2%</strong></span>
+          <span>60.00 FPS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: REDES SOCIALES EN BOTONES -->
+    <section id="tab-socials" class="tab-panel hidden max-w-6xl w-full mx-auto p-6 space-y-6">
+      <div class="bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
         <div>
           <h3 class="font-bold text-lg text-white">Redes Sociales Vinculadas</h3>
           <p class="text-xs text-slate-400">Pulsa cualquier red para activar o desactivar tu conexión o directo</p>
@@ -376,17 +851,34 @@
         <div id="socialListGrid" class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <!-- Contenido dinámico -->
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- PESTAÑA 3: CONFIGURACIÓN (REDES, TROFEOS, HASHTAGS) -->
-      <section id="tab-settings" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
-        <div>
-          <h3 class="font-bold text-lg text-white">Configuración de Transmisión & Alertas</h3>
-          <p class="text-xs text-slate-400">Gestiona tus redes, hashtag de juego actual y notificaciones de trofeos</p>
+    <!-- PESTAÑA 3: CONFIGURACIÓN (ENGRANAJE, IDIOMAS DEL MUNDO, REDES, TROFEOS, HASHTAGS) -->
+    <section id="tab-settings" class="tab-panel hidden max-w-5xl w-full mx-auto p-6">
+      <div class="bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-neonCyan/15 border border-neonCyan/40 flex items-center justify-center text-2xl">⚙️</div>
+            <div>
+              <h3 class="font-bold text-lg text-white">⚙️ Configuración</h3>
+              <p class="text-xs text-slate-400">Gestiona el idioma del mundo, tus redes, hashtag de juego actual y notificaciones de trofeos</p>
+            </div>
+          </div>
+          <span id="currentLanguagePill" class="text-xs font-mono px-3 py-1 rounded-full bg-main border border-white/10 text-neonCyan">Idioma: Español (es)</span>
         </div>
 
         <form id="settingsForm" class="space-y-6">
-          <!-- SECCIÓN: PLATAFORMAS DE STREAMING -->
+          <!-- SECCIÓN 0: MENÚ DE IDIOMA (TODOS LOS IDIOMAS DEL MUNDO) -->
+          <div class="space-y-2 p-4 rounded-2xl bg-main/70 border border-white/10">
+            <label for="configLanguageSelect" class="block text-xs font-bold uppercase tracking-wider text-neonCyan">⚙️ Menú de Idioma (Todos los idiomas del mundo)</label>
+            <input id="languageSearchFilter" type="text" placeholder="Filtrar idioma por nombre o código (ej. Japanese, Arabic, Quechua, Português, fr)..." class="w-full bg-main border border-white/10 rounded-xl px-4 py-2 text-xs text-white mb-2" />
+            <select id="configLanguageSelect" class="w-full bg-main border border-white/15 rounded-xl px-4 py-3 text-sm text-white">
+              <!-- Poblado dinámicamente con todos los idiomas del mundo -->
+            </select>
+          </div>
+
+          <!-- SECCIÓN 1: PLATAFORMAS DE STREAMING -->
           <div class="space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-neonCyan">1. Plataformas de Streaming (Redes)</h4>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -405,13 +897,13 @@
             </div>
           </div>
 
-          <!-- SECCIÓN: HASHTAG DEL JUEGO -->
+          <!-- SECCIÓN 2: HASHTAG DEL JUEGO -->
           <div class="space-y-2">
             <label class="block text-xs font-bold uppercase tracking-wider text-neonPurple">2. Hashtag del Juego Actual</label>
             <input id="configGameHashtag" type="text" placeholder="Ej. #Cyberpunk2077" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white" />
           </div>
 
-          <!-- SECCIÓN: NOTIFICACIONES DE TROFEOS -->
+          <!-- SECCIÓN 3: NOTIFICACIONES DE TROFEOS -->
           <div class="space-y-2">
             <label class="block text-xs font-bold uppercase tracking-wider text-amber-400">3. Notificación de Trofeos en Vivo</label>
             <select id="configTrophyAlerts" class="w-full bg-main border border-white/10 rounded-xl px-4 py-3 text-sm text-white">
@@ -420,14 +912,243 @@
             </select>
           </div>
 
-          <button type="submit" class="py-3.5 px-8 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-xs uppercase tracking-wider shadow-glow-purple">Guardar Configuración</button>
+          <button type="submit" class="py-3.5 px-8 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-xs uppercase tracking-wider shadow-glow-purple">⚙️ Guardar Configuración</button>
         </form>
-      </section>
-    </main>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DE AJUSTES OBS STUDIO 30 -->
+  <div id="obsSettingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="dock-title">
+        <span>⚙️ Ajustes — OBS Studio 30</span>
+        <button type="button" class="tool-btn" onclick="closeObsSettingsModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="w-44 bg-[#1b1b1f] border-r border-[#38383f] p-2 space-y-1 text-xs">
+          <div class="row-item selected">General</div>
+          <div class="row-item">Emisión (Stream)</div>
+          <div class="row-item">Salida (Bitrate)</div>
+          <div class="row-item">Audio</div>
+          <div class="row-item">Video (1080p60)</div>
+        </div>
+        <div class="flex-1 p-4 space-y-3 text-xs overflow-y-auto">
+          <div>
+            <label class="block text-slate-400 mb-1">Servidor RTMP Principal</label>
+            <input id="modalRtmpServer" type="text" value="rtmp://live.twitch.tv/app" class="w-full bg-[#151518] border border-[#38383f] rounded px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Bitrate de Video (Kbps)</label>
+            <input id="modalBitrate" type="number" value="6000" class="w-full bg-[#151518] border border-[#38383f] rounded px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Resolución de Salida</label>
+            <select id="modalResolution" class="w-full bg-[#151518] border border-[#38383f] rounded px-3 py-2 text-white">
+              <option value="1920x1080">1920x1080 (Full HD 60 FPS)</option>
+              <option value="1280x720">1280x720 (HD 60 FPS)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="dock-toolbar justify-end gap-2 p-2">
+        <button type="button" class="obs-btn" style="width:auto;padding:5px 14px;" onclick="closeObsSettingsModal()">Cancelar</button>
+        <button type="button" class="obs-btn live-on" style="width:auto;padding:5px 14px;" onclick="saveObsModalSettings()">Aceptar</button>
+      </div>
+    </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'jr_stream_security_ai_v1';
+
+    // CATÁLOGO AMPLIO DE IDIOMAS DEL MUNDO (código, nombre en español / nativo)
+    const WORLD_LANGUAGES = [
+      ['ab', 'Abjasio (Аҧсуа)'],
+      ['aa', 'Afar (Afaraf)'],
+      ['af', 'Afrikáans (Afrikaans)'],
+      ['ak', 'Akan (Akan)'],
+      ['sq', 'Albanés (Shqip)'],
+      ['de', 'Alemán (Deutsch)'],
+      ['am', 'Amárico (አማርኛ)'],
+      ['ar', 'Árabe (العربية)'],
+      ['an', 'Aragonés (Aragonés)'],
+      ['hy', 'Armenio (Հայերեն)'],
+      ['as', 'Asamés (অসমীয়া)'],
+      ['av', 'Avar (Авар мацӀ)'],
+      ['ae', 'Avéstico (Avesta)'],
+      ['ay', 'Aimara (Aymar aru)'],
+      ['az', 'Azerbaiyano (Azərbaycan dili)'],
+      ['bm', 'Bambara (Bamanankan)'],
+      ['ba', 'Baskir (Башҡорт теле)'],
+      ['eu', 'Euskera / Vasco (Euskara)'],
+      ['be', 'Bielorruso (Беларуская мова)'],
+      ['bn', 'Bengalí (বাংলা)'],
+      ['bh', 'Bhojpuri (भोजपुरी)'],
+      ['bi', 'Bislama (Bislama)'],
+      ['bs', 'Bosnio (Bosanski jezik)'],
+      ['br', 'Bretón (Brezhoneg)'],
+      ['bg', 'Búlgaro (Български език)'],
+      ['my', 'Birmano (ဗမာစာ)'],
+      ['ca', 'Catalán (Català)'],
+      ['ch', 'Chamorro (Chamoru)'],
+      ['ce', 'Checheno (Нохчийн мотт)'],
+      ['ny', 'Chichewa / Nyanja (ChiCheŵa)'],
+      ['zh', 'Chino Mandarín (中文 / 汉语)'],
+      ['zh-TW', 'Chino Tradicional (繁體中文)'],
+      ['cv', 'Chuvasio (Чӑваш чӗлхи)'],
+      ['kw', 'Córnico (Kernewek)'],
+      ['co', 'Corso (Corsu)'],
+      ['cr', 'Cree (ᓀᐦᐃᔭPW)'],
+      ['hr', 'Croata (Hrvatski jezik)'],
+      ['cs', 'Checo (Čeština)'],
+      ['da', 'Danés (Dansk)'],
+      ['dv', 'Divehi / Maldivo (ދިވެހި)'],
+      ['nl', 'Neerlandés / Holandés (Nederlands)'],
+      ['dz', 'Dzongkha (རྫོང་ཁ)'],
+      ['en', 'Inglés (English)'],
+      ['eo', 'Esperanto (Esperanto)'],
+      ['et', 'Estonio (Eesti)'],
+      ['ee', 'Ewé (Eʋegbe)'],
+      ['fo', 'Feroés (Føroyskt)'],
+      ['fj', 'Fiyiano (Vosa Vakaviti)'],
+      ['fi', 'Finés / Finlandés (Suomi)'],
+      ['fr', 'Francés (Français)'],
+      ['ff', 'Fula (Fulfulde)'],
+      ['gl', 'Gallego (Galego)'],
+      ['ka', 'Georgiano (ქართული)'],
+      ['el', 'Griego (Ελληνικά)'],
+      ['gn', 'Guaraní (Avañeʼẽ)'],
+      ['gu', 'Gujarati (ગુજરાતી)'],
+      ['ht', 'Criollo haitiano (Kreyòl ayisyen)'],
+      ['ha', 'Hausa (Hausa / هَوُسَ)'],
+      ['he', 'Hebreo (עברית)'],
+      ['hz', 'Herero (Otjiherero)'],
+      ['hi', 'Hindi (हिन्दी)'],
+      ['ho', 'Hiri Motu (Hiri Motu)'],
+      ['hu', 'Húngaro (Magyar)'],
+      ['ia', 'Interlingua (Interlingua)'],
+      ['id', 'Indonesio (Bahasa Indonesia)'],
+      ['ie', 'Interlingue (Interlingue)'],
+      ['ga', 'Irlandés (Gaeilge)'],
+      ['ig', 'Igbo (Asụsụ Igbo)'],
+      ['ik', 'Inupiaq (Iñupiaq)'],
+      ['io', 'Ido (Ido)'],
+      ['is', 'Islandés (Íslenska)'],
+      ['it', 'Italiano (Italiano)'],
+      ['iu', 'Inuktitut (ᐃᓄᒃᑎᑐᑦ)'],
+      ['ja', 'Japonés (日本語)'],
+      ['jv', 'Javanés (Basa Jawa)'],
+      ['kl', 'Groenlandés (Kalaallisut)'],
+      ['kn', 'Canarés / Kannada (ಕನ್ನಡ)'],
+      ['kr', 'Kanuri (Kanuri)'],
+      ['ks', 'Cachemiro (कश्मीरी / كشميري)'],
+      ['kk', 'Kazajo (Қазақ тілі)'],
+      ['km', 'Jemer / Camboyano (ខ្មែរ)'],
+      ['ki', 'Kikuyu (Gĩkũyũ)'],
+      ['rw', 'Kinyarwanda (Ikinyarwanda)'],
+      ['ky', 'Kirguís (Кыргызча)'],
+      ['kv', 'Komi (Коми кыв)'],
+      ['kg', 'Kongo (Kikongo)'],
+      ['ko', 'Coreano (한국어)'],
+      ['ku', 'Kurdo (Kurdî / كوردی)'],
+      ['kj', 'Kwanyama (Kuanyama)'],
+      ['la', 'Latín (Latine)'],
+      ['lb', 'Luxemburgués (Lëtzebuergesch)'],
+      ['lg', 'Luganda (Luganda)'],
+      ['li', 'Limburgués (Limburgs)'],
+      ['ln', 'Lingala (Lingála)'],
+      ['lo', 'Lao (ພາສາລາວ)'],
+      ['lt', 'Lituano (Lietuvių kalba)'],
+      ['lu', 'Luba-Katanga (Tshiluba)'],
+      ['lv', 'Letón (Latviešu valoda)'],
+      ['gv', 'Manés (Gaelg)'],
+      ['mk', 'Macedonio (Македонски јазик)'],
+      ['mg', 'Malgache (Fiteny malagasy)'],
+      ['ms', 'Malayo (Bahasa Melayu)'],
+      ['ml', 'Malayalam (മലയാളം)'],
+      ['mt', 'Maltés (Malti)'],
+      ['mi', 'Maorí (Te reo Māori)'],
+      ['mr', 'Maratí (मराठी)'],
+      ['mh', 'Marshalés (Kajin M̧ajeļ)'],
+      ['mn', 'Mongol (Монгол хэл)'],
+      ['na', 'Nauruano (Dorerin Naoero)'],
+      ['nv', 'Navajo (Diné bizaad)'],
+      ['nd', 'Ndebele del norte (IsiNdebele)'],
+      ['ne', 'Nepalí (नेपाली)'],
+      ['ng', 'Ndonga (Owambo)'],
+      ['nb', 'Noruego Bokmål (Norsk bokmål)'],
+      ['nn', 'Noruego Nynorsk (Norsk nynorsk)'],
+      ['no', 'Noruego (Norsk)'],
+      ['ii', 'Yi de Sichuan (ꆈꌠ꒿ Nuosuhxop)'],
+      ['nr', 'Ndebele del sur (IsiNdebele)'],
+      ['oc', 'Occitano (Occitan)'],
+      ['oj', 'Ojibwa (ᐊᓂᔑᓈᐯᒧᐎᓐ)'],
+      ['cu', 'Eslavo eclesiástico antiguo (Ѩзыкъ словѣньскъ)'],
+      ['om', 'Oromo (Afaan Oromoo)'],
+      ['or', 'Oriya / Odia (ଓଡ଼ିଆ)'],
+      ['os', 'Osetio (Ирон æвзаг)'],
+      ['pa', 'Panyabí (ਪੰਜਾਬੀ / پنجابی)'],
+      ['pi', 'Pali (पाऴि)'],
+      ['fa', 'Persa / Farsi (فارسی)'],
+      ['pl', 'Polaco (Polski)'],
+      ['ps', 'Pastún (پښتو)'],
+      ['pt', 'Portugués (Português)'],
+      ['qu', 'Quechua (Runa Simi)'],
+      ['rm', 'Romanche (Rumantsch grischun)'],
+      ['rn', 'Kirundi (Ikirundi)'],
+      ['ro', 'Rumano (Română)'],
+      ['ru', 'Ruso (Русский язык)'],
+      ['sa', 'Sánscrito (संस्कृतम्)'],
+      ['sc', 'Sardo (Sardu)'],
+      ['sd', 'Sindhi (सिन्धी / سنڌي)'],
+      ['se', 'Sami septentrional (Davvisámegiella)'],
+      ['sm', 'Samoano (Gagana faʻa Samoa)'],
+      ['sg', 'Sango (Yângâ tî sängö)'],
+      ['sr', 'Serbio (Српски језик)'],
+      ['gd', 'Gaélico escocés (Gàidhlig)'],
+      ['sn', 'Shona (ChiShona)'],
+      ['si', 'Cingalés (සිංහල)'],
+      ['sk', 'Eslovaco (Slovenčina)'],
+      ['sl', 'Esloveno (Slovenščina)'],
+      ['so', 'Somalí (Soomaaliga)'],
+      ['st', 'Sesotho (Sesotho)'],
+      ['es', 'Español (Español)'],
+      ['su', 'Sundanés (Basa Sunda)'],
+      ['sw', 'Suajili / Swahili (Kiswahili)'],
+      ['ss', 'Suazi (SiSwati)'],
+      ['sv', 'Sueco (Svenska)'],
+      ['ta', 'Tamil (தமிழ்)'],
+      ['te', 'Telugu (తెలుగు)'],
+      ['tg', 'Tayiko (Тоҷикӣ)'],
+      ['th', 'Tailandés (ไทย)'],
+      ['ti', 'Tigriña (ትግርኛ)'],
+      ['bo', 'Tibetano (བོད་ཡིག)'],
+      ['tk', 'Turcomano (Türkmen)'],
+      ['tl', 'Tagalo / Filipino (Wikang Tagalog)'],
+      ['tn', 'Setsuana (Setswana)'],
+      ['to', 'Tongano (Faka Tonga)'],
+      ['tr', 'Turco (Türkçe)'],
+      ['ts', 'Tsonga (Xitsonga)'],
+      ['tt', 'Tártaro (Татар теле)'],
+      ['tw', 'Twi (Twi)'],
+      ['ty', 'Tahitiano (Reo Tahiti)'],
+      ['ug', 'Uigur (Uyƣurqə / ئۇيغۇرچە)'],
+      ['uk', 'Ucraniano (Українська)'],
+      ['ur', 'Urdu (اردو)'],
+      ['uz', 'Uzbeko (Oʻzbek)'],
+      ['ve', 'Venda (Tshivenḓa)'],
+      ['vi', 'Vietnamita (Tiếng Việt)'],
+      ['vo', 'Volapük (Volapük)'],
+      ['wa', 'Valón (Walon)'],
+      ['cy', 'Galés (Cymraeg)'],
+      ['wo', 'Wólof (Wolof)'],
+      ['fy', 'Frisón occidental (Frysk)'],
+      ['xh', 'Xhosa (IsiXhosa)'],
+      ['yi', 'Yidis (ייִדיש)'],
+      ['yo', 'Yoruba (Yorùbá)'],
+      ['za', 'Zhuang (Saɯ cueŋƅ)'],
+      ['zu', 'Zulú (IsiZulu)']
+    ];
 
     // CONFIGURACIÓN DE ENVÍO DE CÓDIGO POR CORREO (EMAILJS)
     const EMAIL_CONFIG = {
@@ -451,7 +1172,7 @@
       });
     }
 
-    // 1. MOTOR DE SONIDO (AUDIO)
+    // 1. MOTOR DE SONIDO
     const SoundFX = {
       ctx: null,
       enabled: true,
@@ -501,11 +1222,14 @@
       recording: false,
       virtualCam: false,
       studioMode: false,
+      liveSeconds: 0,
+      recSeconds: 0,
       users: {},
       settings: {
         platforms: ['Twitch'],
         hashtag: '#SinJuego',
-        trophies: 'enabled'
+        trophies: 'enabled',
+        language: 'es'
       }
     };
 
@@ -545,8 +1269,53 @@
       }
     }
 
+    function getLanguageLabel(code) {
+      const found = WORLD_LANGUAGES.find(([c]) => c === code);
+      return found ? `${found[1]} (${found[0]})` : `Español (${code || 'es'})`;
+    }
+
+    function populateLanguageMenu(filterText = '') {
+      const select = document.getElementById('configLanguageSelect');
+      if (!select) return;
+      const q = filterText.trim().toLowerCase();
+      const filtered = WORLD_LANGUAGES.filter(([code, label]) => {
+        if (!q) return true;
+        return code.toLowerCase().includes(q) || label.toLowerCase().includes(q);
+      });
+      const listToRender = filtered.length ? filtered : WORLD_LANGUAGES;
+      const currentVal = state.settings.language || 'es';
+
+      select.innerHTML = listToRender.map(([code, label]) => {
+        const selectedAttr = code === currentVal ? ' selected' : '';
+        return `<option value="${code}"${selectedAttr}>${label} [${code}]</option>`;
+      }).join('');
+    }
+
+    function applyLanguageUi() {
+      const code = state.settings.language || 'es';
+      document.documentElement.setAttribute('lang', code);
+      const labelText = getLanguageLabel(code);
+      const pill = document.getElementById('currentLanguagePill');
+      const statusLang = document.getElementById('obsLangStatus');
+      if (pill) pill.textContent = `⚙️ Idioma: ${labelText}`;
+      if (statusLang) statusLang.textContent = `Idioma: ${labelText}`;
+    }
+
     loadSecurityState();
     applyRememberedUserBadge();
+    populateLanguageMenu();
+    applyLanguageUi();
+
+    document.getElementById('languageSearchFilter').addEventListener('input', (e) => {
+      populateLanguageMenu(e.target.value);
+    });
+
+    document.getElementById('configLanguageSelect').addEventListener('change', (e) => {
+      SoundFX.click();
+      state.settings.language = e.target.value;
+      persistSecurityState();
+      applyLanguageUi();
+    });
 
     // 3. SEGURIDAD MONTANA 2.0
     const SAFETY_RULES = [
@@ -794,6 +1563,7 @@
         document.getElementById('mainAppWorkspace').classList.add('flex');
         SoundFX.success();
         updateSocialsDisplay();
+        applyLanguageUi();
       } else {
         SoundFX.error();
         alert('Credenciales incorrectas');
@@ -804,6 +1574,7 @@
       SoundFX.logout();
       state.currentUser = null;
       state.live = false;
+      state.recording = false;
       document.getElementById('mainAppWorkspace').classList.add('hidden');
       document.getElementById('mainAppWorkspace').classList.remove('flex');
       document.getElementById('loginPortalScreen').classList.remove('hidden');
@@ -815,8 +1586,8 @@
       SoundFX.click();
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.className = b.dataset.tab === tabName
-          ? 'tab-btn px-4 py-2 rounded-xl bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition'
-          : 'tab-btn px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold text-xs transition';
+          ? 'tab-btn px-3.5 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition'
+          : 'tab-btn px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
       });
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -826,157 +1597,275 @@
       btn.addEventListener('click', () => openTab(btn.dataset.tab));
     });
 
-    // BARRA DE MENÚS SUPERIOR OBS
-    const OBS_MENUS = {
-      archivo: [
-        { label: 'Carpeta de grabaciones', action: () => pushChatNotice('Archivo: Carpeta /JR-Stream/Grabaciones lista.') },
-        { label: 'Convertir video (Remux)', action: () => pushChatNotice('Archivo: Remux MKV -> MP4 preparado.') },
-        { label: 'Ajustes generales', action: () => openTab('settings') }
-      ],
-      editar: [
-        { label: 'Transformar / Rotar lienzo', action: () => {
-          const box = document.getElementById('previewCanvasBox');
-          box.classList.toggle('ring-2');
-          box.classList.toggle('ring-neonCyan');
-          pushChatNotice('Editar: Elemento transformado en previsualización.');
-        }},
-        { label: 'Bloquear posición', action: () => pushChatNotice('Editar: Posición de elementos bloqueada.') }
-      ],
-      vista: [
-        { label: 'Alternar Mezclador', action: () => document.getElementById('panel-mixer').classList.toggle('hidden') },
-        { label: 'Alternar Transiciones', action: () => document.getElementById('panel-transitions').classList.toggle('hidden') },
-        { label: 'Vista múltiple', action: () => pushChatNotice('Vista: Vista múltiple activada en monitor.') }
-      ],
-      perfiles: [
-        { label: 'Directo Gaming', action: () => {
-          document.getElementById('obsActiveProfileBadge').textContent = 'Perfil: Directo Gaming';
-          pushChatNotice('Perfiles: Cambiado a Directo Gaming.');
-        }},
-        { label: 'Tutoriales Alta Calidad', action: () => {
-          document.getElementById('obsActiveProfileBadge').textContent = 'Perfil: Tutoriales HD';
-          pushChatNotice('Perfiles: Cambiado a Tutoriales Alta Calidad.');
-        }}
-      ],
-      coleccion: [
-        { label: 'Colección: Principal', action: () => document.getElementById('obsActiveCollectionBadge').textContent = 'Colección: Principal' },
-        { label: 'Colección: Código & Dev', action: () => document.getElementById('obsActiveCollectionBadge').textContent = 'Colección: Código & Dev' }
-      ],
-      herramientas: [
-        { label: 'Asistente automático', action: () => pushChatNotice('Herramientas: Bitrate y escena optimizados.') },
-        { label: 'Scripts Python / Lua', action: () => pushChatNotice('Herramientas: Motor de scripts listo.') }
-      ],
-      ayuda: [
-        { label: 'Ver logs', action: () => pushChatNotice('Ayuda: Registro sin errores en sesión actual.') },
-        { label: 'Buscar actualizaciones', action: () => pushChatNotice('Ayuda: JR STREAM OBS está al día.') }
-      ]
-    };
-
-    function pushChatNotice(msg) {
+    // =========================================================
+    // LÓGICA EXACTA INTERFAZ OBS STUDIO 30
+    // =========================================================
+    function pushObsEvent(msg) {
       SoundFX.click();
-      const box = document.getElementById('chatMessages');
-      box.innerHTML += `<div class="p-2 rounded-lg bg-main border border-neonCyan/20 text-neonCyan text-[11px]">${msg}</div>`;
-      box.scrollTop = box.scrollHeight;
+      const feed = document.getElementById('activityFeedList');
+      const div = document.createElement('div');
+      div.className = 'feed-event';
+      div.textContent = msg;
+      feed.prepend(div);
     }
 
-    function toggleObsMenu(key) {
+    function simulateFollowEvent() {
+      const names = ['AlexGamer99', 'LunaStream', 'CarlosTV', 'Valeria_GG', 'NeoPixel'];
+      const pick = names[Math.floor(Math.random() * names.length)];
+      SoundFX.success();
+      pushObsEvent(`⭐ Nuevo seguidor: ${pick}`);
+    }
+
+    function toggleSideDock(id) {
       SoundFX.click();
-      const drop = document.getElementById('obsMenuDropdown');
-      const opts = document.getElementById('obsMenuOptions');
-      const items = OBS_MENUS[key] || [];
-      opts.innerHTML = items.map((it, idx) => `<button type="button" data-menu-idx="${idx}" class="px-3 py-1.5 rounded-lg bg-main border border-white/10 hover:border-neonCyan text-slate-200 font-semibold">${it.label}</button>`).join('');
-      opts.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          items[Number(btn.dataset.menuIdx)].action();
-          drop.classList.add('hidden');
-        });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function toggleGridGuides() {
+      SoundFX.click();
+      document.getElementById('gridGuides').classList.toggle('show');
+    }
+
+    function fitSourceToScreen() {
+      SoundFX.click();
+      const frame = document.getElementById('obsSourceFrame');
+      frame.style.width = '94%';
+      frame.style.height = '94%';
+    }
+
+    function centerSourceOnScreen() {
+      SoundFX.click();
+      const frame = document.getElementById('obsSourceFrame');
+      frame.style.width = '68%';
+      frame.style.height = '68%';
+    }
+
+    function toggleLockSourceFrame() {
+      SoundFX.click();
+      document.getElementById('obsSourceFrame').classList.toggle('locked');
+    }
+
+    function selectObsProfile(name) {
+      document.getElementById('obsProfileIndicator').textContent = `Perfil: ${name}`;
+      pushObsEvent(`👤 Perfil cambiado a: ${name}`);
+    }
+
+    function createNewObsProfile() {
+      const name = prompt('Nombre del nuevo perfil OBS:');
+      if (name && name.trim()) selectObsProfile(name.trim());
+    }
+
+    function selectObsCollection(name) {
+      document.getElementById('obsCollectionIndicator').textContent = `Colección: ${name}`;
+      pushObsEvent(`🗂️ Colección activa: ${name}`);
+    }
+
+    function createNewObsCollection() {
+      const name = prompt('Nombre de la nueva colección de escenas:');
+      if (name && name.trim()) selectObsCollection(name.trim());
+    }
+
+    function toggleObsFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    // Escenas OBS
+    function bindObsSceneRows() {
+      document.querySelectorAll('#obsScenesList .row-item').forEach(row => {
+        row.onclick = () => {
+          SoundFX.click();
+          document.querySelectorAll('#obsScenesList .row-item').forEach(r => r.classList.remove('selected'));
+          row.classList.add('selected');
+          const sceneName = row.dataset.scene;
+          document.getElementById('activeSceneTitle').textContent = `Escena: ${sceneName}`;
+          if (!state.studioMode) {
+            document.getElementById('programSceneTitle').textContent = `Escena: ${sceneName}`;
+          }
+        };
       });
-      drop.classList.remove('hidden');
     }
+    bindObsSceneRows();
 
-    // ESCENAS, FUENTES, AUDIO Y TRANSICIONES
-    document.querySelectorAll('.scene-btn').forEach(btn => {
-      btn.onclick = () => {
-        SoundFX.click();
-        document.querySelectorAll('.scene-btn').forEach(b => {
-          b.className = 'scene-btn w-full text-left py-2 px-3 rounded-xl bg-slate-950 text-slate-400 font-bold text-xs border border-white/5';
-        });
-        btn.className = 'scene-btn w-full text-left py-2 px-3 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 font-bold text-xs text-white';
-        document.getElementById('activeSceneTitle').textContent = `Escena: ${btn.dataset.scene}`;
-      };
-    });
-
-    document.getElementById('addSourceBtn').addEventListener('click', () => {
-      const name = prompt('Nombre de la fuente (ej. Ventana VS Code):');
+    function addObsScene() {
+      const name = prompt('Nombre de la nueva escena:');
       if (!name || !name.trim()) return;
       SoundFX.click();
-      const ul = document.getElementById('sourcesList');
-      const li = document.createElement('li');
-      li.className = 'flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-main border border-white/5';
-      li.innerHTML = `<span>🧩 ${name.trim()}</span><span class="text-[10px] text-neonCyan font-mono">Activa</span>`;
-      ul.appendChild(li);
-    });
+      const list = document.getElementById('obsScenesList');
+      const div = document.createElement('div');
+      div.className = 'row-item';
+      div.dataset.scene = name.trim();
+      div.innerHTML = `<span>${name.trim()}</span>`;
+      list.appendChild(div);
+      bindObsSceneRows();
+      div.click();
+    }
 
-    const micSlider = document.getElementById('micSlider');
-    const sysSlider = document.getElementById('sysSlider');
-    micSlider.addEventListener('input', () => {
-      document.getElementById('micVolLabel').textContent = `${micSlider.value}%`;
-    });
-    sysSlider.addEventListener('input', () => {
-      document.getElementById('sysVolLabel').textContent = `${sysSlider.value}%`;
-    });
+    function removeSelectedObsScene() {
+      const list = document.getElementById('obsScenesList');
+      if (list.children.length <= 1) return;
+      const sel = list.querySelector('.row-item.selected');
+      if (sel) {
+        SoundFX.click();
+        sel.remove();
+        list.firstElementChild?.click();
+      }
+    }
 
-    document.getElementById('muteMicBtn').addEventListener('click', (e) => {
+    function moveObsScene(dir) {
+      const list = document.getElementById('obsScenesList');
+      const sel = list.querySelector('.row-item.selected');
+      if (!sel) return;
       SoundFX.click();
-      const muted = micSlider.value === '0';
-      micSlider.value = muted ? '85' : '0';
-      document.getElementById('micVolLabel').textContent = `${micSlider.value}%`;
-      e.target.textContent = muted ? '🔊' : '🔇';
-    });
+      if (dir < 0 && sel.previousElementSibling) {
+        list.insertBefore(sel, sel.previousElementSibling);
+      } else if (dir > 0 && sel.nextElementSibling) {
+        list.insertBefore(sel.nextElementSibling, sel);
+      }
+    }
 
-    document.getElementById('muteSysBtn').addEventListener('click', (e) => {
+    // Fuentes OBS
+    function bindObsSourceRows() {
+      document.querySelectorAll('#obsSourcesList .row-item').forEach(row => {
+        row.onclick = () => {
+          SoundFX.click();
+          document.querySelectorAll('#obsSourcesList .row-item').forEach(r => r.classList.remove('selected'));
+          row.classList.add('selected');
+        };
+      });
+    }
+    bindObsSourceRows();
+
+    function toggleSourceEye(ev, el) {
+      ev.stopPropagation();
       SoundFX.click();
-      const muted = sysSlider.value === '0';
-      sysSlider.value = muted ? '75' : '0';
-      document.getElementById('sysVolLabel').textContent = `${sysSlider.value}%`;
-      e.target.textContent = muted ? '🔊' : '🔇';
-    });
+      const hidden = el.textContent === '🚫';
+      el.textContent = hidden ? '👁️' : '🚫';
+    }
 
-    document.getElementById('applyTransitionBtn').addEventListener('click', () => {
+    function toggleSourceLock(ev, el) {
+      ev.stopPropagation();
       SoundFX.click();
-      const tr = document.getElementById('sceneTransitionSelect').value;
-      document.getElementById('activeTransitionLabel').textContent = `Transición: ${tr}`;
-      const box = document.getElementById('previewCanvasBox');
-      box.style.opacity = '0.35';
-      setTimeout(() => { box.style.opacity = '1'; }, 180);
+      const locked = el.textContent === '🔒';
+      el.textContent = locked ? '🔓' : '🔒';
+    }
+
+    function addObsSource() {
+      const name = prompt('Nombre de la fuente (ej. Captura de Ventana, Navegador):');
+      if (!name || !name.trim()) return;
+      SoundFX.click();
+      const list = document.getElementById('obsSourcesList');
+      const div = document.createElement('div');
+      div.className = 'row-item';
+      div.dataset.source = name.trim();
+      div.innerHTML = `<span>🧩 ${name.trim()}</span><span class="row-actions"><span onclick="toggleSourceEye(event, this)">👁️</span><span onclick="toggleSourceLock(event, this)">🔓</span></span>`;
+      list.appendChild(div);
+      bindObsSourceRows();
+    }
+
+    function removeSelectedObsSource() {
+      const list = document.getElementById('obsSourcesList');
+      const sel = list.querySelector('.row-item.selected');
+      if (sel) {
+        SoundFX.click();
+        sel.remove();
+      }
+    }
+
+    // Mezclador de audio animado
+    const deskSlider = document.getElementById('deskVolumeSlider');
+    const micSlider = document.getElementById('micVolumeSlider');
+    let deskMuted = false;
+    let micMuted = false;
+
+    document.getElementById('deskMuteBtn').addEventListener('click', (e) => {
+      SoundFX.click();
+      deskMuted = !deskMuted;
+      e.target.textContent = deskMuted ? '🔇' : '🔊';
     });
 
-    // CONTROLES OBS
-    document.getElementById('toggleStreamBtn').addEventListener('click', (e) => {
+    document.getElementById('micMuteBtn').addEventListener('click', (e) => {
+      SoundFX.click();
+      micMuted = !micMuted;
+      e.target.textContent = micMuted ? '🔇' : '🔊';
+    });
+
+    setInterval(() => {
+      const deskVal = deskMuted ? 0 : Number(deskSlider.value);
+      const micVal = micMuted ? 0 : Number(micSlider.value);
+      const deskPulse = deskVal === 0 ? 0 : Math.max(5, Math.min(100, deskVal * (0.55 + Math.random() * 0.45)));
+      const micPulse = micVal === 0 ? 0 : Math.max(5, Math.min(100, micVal * (0.5 + Math.random() * 0.5)));
+
+      document.getElementById('deskMeterFill').style.width = `${deskPulse}%`;
+      document.getElementById('micMeterFill').style.width = `${micPulse}%`;
+      document.getElementById('deskDbLabel').textContent = deskVal === 0 ? '-∞ dB' : `${(-60 + (deskPulse * 0.58)).toFixed(1)} dB`;
+      document.getElementById('micDbLabel').textContent = micVal === 0 ? '-∞ dB' : `${(-60 + (micPulse * 0.58)).toFixed(1)} dB`;
+    }, 140);
+
+    // Transiciones y Modo Estudio
+    function triggerObsTransition() {
+      SoundFX.click();
+      const type = document.getElementById('obsTransitionType').value;
+      const dur = Number(document.getElementById('obsTransitionDuration').value) || 300;
+      document.getElementById('studioTransName').textContent = type;
+      const box = document.getElementById('previewStageBox');
+      box.style.opacity = '0.25';
+      setTimeout(() => { box.style.opacity = '1'; }, Math.min(dur, 600));
+    }
+
+    function executeStudioTransition() {
+      triggerObsTransition();
+      const title = document.getElementById('activeSceneTitle').textContent;
+      document.getElementById('programSceneTitle').textContent = title;
+      document.getElementById('programHashtagLabel').textContent = state.settings.hashtag;
+      pushObsEvent(`🎬 Transición aplicada a Programa (${title})`);
+    }
+
+    // Controles principales OBS
+    document.getElementById('obsLiveBtn').addEventListener('click', (e) => {
       state.live = !state.live;
       const dot = document.getElementById('liveStatusDot');
-      const text = document.getElementById('liveStatusText');
       if (state.live) {
         SoundFX.success();
-        e.target.textContent = 'Detener Transmisión';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
-        text.textContent = 'LIVE EN VIVO';
+        e.target.textContent = 'Detener transmisión';
+        e.target.classList.add('live-on');
+        dot.classList.add('green');
+        pushObsEvent(`🔴 Transmisión iniciada en: ${state.settings.platforms.join(', ') || 'Local'}`);
       } else {
         SoundFX.logout();
-        e.target.textContent = 'Iniciar Transmisión';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
-        text.textContent = 'Offline';
+        e.target.textContent = 'Iniciar transmisión';
+        e.target.classList.remove('live-on');
+        dot.classList.remove('green');
+        state.liveSeconds = 0;
+        document.getElementById('liveTimerLabel').textContent = '00:00:00';
+        pushObsEvent('⏹️ Transmisión detenida');
       }
     });
 
-    document.getElementById('recordStreamBtn').addEventListener('click', (e) => {
-      SoundFX.click();
+    document.getElementById('obsRecBtn').addEventListener('click', (e) => {
       state.recording = !state.recording;
-      e.target.textContent = state.recording ? '⏹ Detener Grabación' : '⏺ Grabar';
-      e.target.classList.toggle('border-rose-500', state.recording);
-      e.target.classList.toggle('text-rose-400', state.recording);
+      const dot = document.getElementById('recStatusDot');
+      if (state.recording) {
+        SoundFX.click();
+        e.target.textContent = 'Detener grabación';
+        e.target.classList.add('rec-on');
+        dot.classList.add('red');
+        pushObsEvent('⏺️ Grabación iniciada');
+      } else {
+        SoundFX.click();
+        e.target.textContent = 'Iniciar grabación';
+        e.target.classList.remove('rec-on');
+        dot.classList.remove('red');
+        state.recSeconds = 0;
+        document.getElementById('recTimerLabel').textContent = '00:00:00';
+        pushObsEvent('💾 Grabación guardada');
+      }
     });
 
-    document.getElementById('virtualCamBtn').addEventListener('click', async (e) => {
+    document.getElementById('obsVirtualCamBtn').addEventListener('click', async (e) => {
       state.virtualCam = !state.virtualCam;
       const vid = document.getElementById('studioCamVideo');
       if (state.virtualCam) {
@@ -986,7 +1875,9 @@
           vid.classList.remove('hidden');
         } catch {}
         SoundFX.success();
-        e.target.textContent = '🎥 Cámara virtual: ON';
+        e.target.textContent = 'Detener cámara virtual';
+        e.target.classList.add('active-toggle');
+        pushObsEvent('🎥 Cámara virtual activada');
       } else {
         if (state.studioStream) {
           state.studioStream.getTracks().forEach(t => t.stop());
@@ -994,21 +1885,59 @@
         }
         vid.classList.add('hidden');
         SoundFX.click();
-        e.target.textContent = '🎥 Cámara virtual: OFF';
+        e.target.textContent = 'Iniciar cámara virtual';
+        e.target.classList.remove('active-toggle');
+        pushObsEvent('🎥 Cámara virtual desactivada');
       }
     });
 
-    document.getElementById('studioModeBtn').addEventListener('click', (e) => {
+    document.getElementById('obsStudioModeBtn').addEventListener('click', (e) => {
       SoundFX.click();
       state.studioMode = !state.studioMode;
-      e.target.textContent = state.studioMode ? '🎛️ Modo estudio: ON' : '🎛️ Modo estudio: OFF';
-      document.getElementById('studioModeBadge').classList.toggle('hidden', !state.studioMode);
-      document.getElementById('previewCanvasBox').classList.toggle('border-accent', state.studioMode);
+      e.target.classList.toggle('active-toggle', state.studioMode);
+      document.getElementById('previewStageBox').classList.toggle('preview-mode', state.studioMode);
+      document.getElementById('studioMidControls').classList.toggle('active', state.studioMode);
+      document.getElementById('programStageBox').classList.toggle('hidden', !state.studioMode);
     });
 
-    document.getElementById('openSettingsShortcutBtn').addEventListener('click', () => openTab('settings'));
+    function formatHms(totalSec) {
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
 
-    // CHAT DIRECTO CON MONTANA
+    setInterval(() => {
+      if (state.live) {
+        state.liveSeconds++;
+        document.getElementById('liveTimerLabel').textContent = formatHms(state.liveSeconds);
+      }
+      if (state.recording) {
+        state.recSeconds++;
+        document.getElementById('recTimerLabel').textContent = formatHms(state.recSeconds);
+      }
+      const cpu = state.live || state.recording ? (6.8 + Math.random() * 3.4).toFixed(1) : (2.9 + Math.random() * 1.4).toFixed(1);
+      document.getElementById('cpuUsageLabel').textContent = `${cpu}%`;
+    }, 1000);
+
+    // Modal Ajustes OBS
+    function openObsSettingsModal() {
+      SoundFX.click();
+      document.getElementById('obsSettingsModal').classList.add('open');
+    }
+    function closeObsSettingsModal() {
+      SoundFX.click();
+      document.getElementById('obsSettingsModal').classList.remove('open');
+    }
+    function saveObsModalSettings() {
+      SoundFX.success();
+      const bitrate = document.getElementById('modalBitrate').value;
+      const res = document.getElementById('modalResolution').value;
+      pushObsEvent(`⚙️ Ajustes OBS guardados (${res} @ ${bitrate} Kbps)`);
+      closeObsSettingsModal();
+    }
+
+    // CHAT DIRECTO CON MONTANA 2.0
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
@@ -1017,14 +1946,14 @@
 
       SoundFX.click();
       const box = document.getElementById('chatMessages');
-      box.innerHTML += `<div class="p-2 rounded-lg bg-slate-950"><span class="text-neonCyan font-bold">${state.currentUser}:</span> ${text}</div>`;
+      box.innerHTML += `<div class="chat-msg"><span class="chat-user">${state.currentUser}:</span>${text}</div>`;
       box.scrollTop = box.scrollHeight;
       input.value = '';
 
       setTimeout(() => {
-        box.innerHTML += `<div class="p-2 rounded-lg bg-neonPurple/15 text-neonPurple text-xs"><strong>Montana 2.0:</strong> Directa activa en ${state.settings.hashtag}</div>`;
+        box.innerHTML += `<div class="chat-msg"><span class="chat-user" style="color:#a855f7;">Montana 2.0:</span>Directa activa en ${state.settings.hashtag}</div>`;
         box.scrollTop = box.scrollHeight;
-      }, 1000);
+      }, 900);
     });
 
     // SINCRONIZACIÓN DE REDES EN CONFIGURACIÓN Y BOTONES DE REDES SOCIALES
@@ -1062,6 +1991,8 @@
         btn.classList.toggle('text-white', active);
       });
 
+      document.getElementById('obsPlatformsStatus').textContent = `Salidas: ${state.settings.platforms.join(', ') || 'Ninguna'}`;
+
       const grid = document.getElementById('socialListGrid');
       grid.innerHTML = state.settings.platforms.map(p => `
         <div class="p-4 rounded-xl bg-main border border-white/10 flex items-center justify-between">
@@ -1076,15 +2007,18 @@
 
     document.getElementById('settingsForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      state.settings.language = document.getElementById('configLanguageSelect').value || 'es';
       state.settings.hashtag = document.getElementById('configGameHashtag').value.trim() || '#SinJuego';
       state.settings.trophies = document.getElementById('configTrophyAlerts').value;
       persistSecurityState();
 
       document.getElementById('activeGameHashtag').textContent = state.settings.hashtag;
+      document.getElementById('programHashtagLabel').textContent = state.settings.hashtag;
+      applyLanguageUi();
       updateSocialsDisplay();
 
       SoundFX.success();
-      alert('Configuración guardada. Tus streams, redes y alertas de trofeos están activos.');
+      alert('Configuración guardada. Idioma, streams, redes y alertas de trofeos están activos.');
     });
   </script>
 </body>
