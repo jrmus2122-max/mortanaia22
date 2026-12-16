@@ -37,7 +37,6 @@
     .mirror-video { transform: scaleX(-1); }
     @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     .animate-live { animation: pulse-live 1.3s infinite; }
-    /* Estilos adicionales para respuesta responsive */
     .whitespace-nowrap { white-space: nowrap; }
   </style>
 </head>
@@ -51,7 +50,7 @@
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="font-bold text-white tracking-wide text-sm sm:text-base">JR STREAM <span class="text-neonBlue">+ Montana 2.0</span></h1>
+          <h1 id="header-brand-title" class="font-bold text-white tracking-wide text-sm sm:text-base">JR STREAM <span class="text-neonBlue">+ Montana 2.0</span></h1>
           <span id="live-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-red-600 text-white animate-live">EN VIVO</span>
           <span id="rec-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-neonOrange text-black">REC</span>
         </div>
@@ -60,27 +59,27 @@
     </div>
 
     <!-- PESTAÑAS DE NAVEGACIÓN -->
-    <nav id="mainTabs" class="flex items-center bg-obsidian p-1 rounded-xl border border-borderDark overflow-x-auto gap-1">
-      <button onclick="switchTab('studio')" id="tab-btn-studio" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition">
+    <nav id="mainTabs" class="flex items-center bg-obsidian p-1 rounded-xl border border-borderDark overflow-x-auto gap-1 max-w-full">
+      <button type="button" onclick="switchTab('studio')" id="tab-btn-studio" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition">
         <i class="fa-solid fa-video"></i> Estudio OBS 30
       </button>
-      <button onclick="switchTab('editor')" id="tab-btn-editor" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+      <button type="button" onclick="switchTab('editor')" id="tab-btn-editor" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
         <i class="fa-solid fa-scissors text-neonOrange"></i> Editor Video IA
       </button>
-      <button onclick="switchTab('community')" id="tab-btn-community" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+      <button type="button" onclick="switchTab('community')" id="tab-btn-community" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
         <i class="fa-solid fa-trophy text-neonGreen"></i> Comunidad
       </button>
-      <button onclick="switchTab('security')" id="tab-btn-security" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
-        <i class="fa-solid fa-shield-halved text-purple-400"></i> Seguridad & BYOK
+      <button type="button" onclick="switchTab('security')" id="tab-btn-security" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-gear text-purple-400"></i> Configuración
       </button>
     </nav>
 
     <!-- ACCESOS RÁPIDOS: CONFIGURACIÓN Y CERRAR SESIÓN -->
     <div class="flex items-center gap-2">
-      <button id="btnHeaderConfig" onclick="switchTab('security')" class="px-3 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5" title="Configuración de proyecto y claves">
+      <button type="button" id="btnHeaderConfig" onclick="switchTab('security')" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5" title="Abrir Configuración">
         <i class="fa-solid fa-gear text-neonBlue"></i> Configuración
       </button>
-      <button id="btnLogout" onclick="logoutSession()" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-semibold transition flex items-center gap-1.5" title="Cerrar sesión y limpiar datos">
+      <button type="button" id="btnLogout" onclick="logoutSession()" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-semibold transition flex items-center gap-1.5" title="Cerrar sesión y limpiar datos">
         <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
       </button>
       <span class="hidden xl:inline-block text-xs text-slate-500 pl-2 border-l border-borderDark">
@@ -101,16 +100,16 @@
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-card border border-borderDark text-neonBlue font-semibold" id="active-scene-label">Escena Principal (Cámara + Juego)</span>
-              <span class="text-slate-400">1920x1080 · 60fps</span>
+              <span id="studio-res-label" class="text-slate-400">1920x1080 · 60fps</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleMirror()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="toggleMirror()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 flex items-center gap-1.5">
                 <i class="fa-solid fa-arrows-left-right text-neonBlue"></i> Espejo: <span id="mirror-state">OFF</span>
               </button>
-              <button onclick="startCamera()" class="px-2.5 py-1 rounded bg-neonBlue/15 hover:bg-neonBlue/25 border border-neonBlue/40 text-neonBlue flex items-center gap-1.5">
+              <button type="button" onclick="startCamera()" class="px-2.5 py-1 rounded bg-neonBlue/15 hover:bg-neonBlue/25 border border-neonBlue/40 text-neonBlue flex items-center gap-1.5">
                 <i class="fa-solid fa-camera"></i> Cámara
               </button>
-              <button onclick="shareScreen()" class="px-2.5 py-1 rounded bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange flex items-center gap-1.5">
+              <button type="button" onclick="shareScreen()" class="px-2.5 py-1 rounded bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange flex items-center gap-1.5">
                 <i class="fa-solid fa-desktop"></i> Pantalla
               </button>
             </div>
@@ -129,7 +128,7 @@
             <div id="overlay-jr" class="absolute bottom-3 left-3 bg-obsidian/85 backdrop-blur border border-neonOrange/50 px-3 py-1.5 rounded-lg flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-neonGreen"></span>
               <div class="text-xs">
-                <span class="font-bold text-white">@JR_STREAM</span>
+                <span id="overlay-channel-tag" class="font-bold text-white">@JR_STREAM</span>
                 <span class="text-slate-400 mx-1">|</span>
                 <span class="text-neonBlue">Montana 2.0 Activa</span>
               </div>
@@ -150,10 +149,10 @@
           <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-layer-group text-neonBlue mr-1"></i> Escenas</h3>
             <div class="space-y-1.5 flex-1 text-xs">
-              <button onclick="selectScene(this, 'Escena Principal (Cámara + Juego)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-white font-medium">1. Escena Principal</button>
-              <button onclick="selectScene(this, 'Solo Cámara / Charlando')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">2. Just Chatting</button>
-              <button onclick="selectScene(this, 'Gameplay Pantalla Completa')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">3. Gameplay Full</button>
-              <button onclick="selectScene(this, 'Vuelvo Enseguida (BRB)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">4. Vuelvo Enseguida</button>
+              <button type="button" onclick="selectScene(this, 'Escena Principal (Cámara + Juego)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-white font-medium">1. Escena Principal</button>
+              <button type="button" onclick="selectScene(this, 'Solo Cámara / Charlando')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">2. Just Chatting</button>
+              <button type="button" onclick="selectScene(this, 'Gameplay Pantalla Completa')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">3. Gameplay Full</button>
+              <button type="button" onclick="selectScene(this, 'Vuelvo Enseguida (BRB)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">4. Vuelvo Enseguida</button>
             </div>
           </div>
 
@@ -162,15 +161,15 @@
             <div class="space-y-1.5 text-xs">
               <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
                 <span><i class="fa-solid fa-camera text-neonBlue mr-1.5"></i>Cámara Web</span>
-                <button onclick="toggleSource(this, 'obs-video')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
+                <button type="button" onclick="toggleSource(this, 'obs-video')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
               </div>
               <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
                 <span><i class="fa-solid fa-id-badge text-neonOrange mr-1.5"></i>Overlay JR Neon</span>
-                <button onclick="toggleSource(this, 'overlay-jr')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
+                <button type="button" onclick="toggleSource(this, 'overlay-jr')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
               </div>
               <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
                 <span><i class="fa-brands fa-discord text-discord mr-1.5"></i>Alerta Discord</span>
-                <button onclick="triggerDiscordBanner('¡Nuevo miembro en Discord!')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-bolt"></i></button>
+                <button type="button" onclick="triggerDiscordBanner('¡Nuevo miembro en Discord!')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-bolt"></i></button>
               </div>
               <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
                 <span><i class="fa-solid fa-microphone text-neonGreen mr-1.5"></i>Micrófono Aux</span>
@@ -183,17 +182,17 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-sliders text-neonGreen mr-1"></i> Mezclador</h3>
             <div class="space-y-2.5 text-xs">
               <div>
-                <div class="flex justify-between mb-1"><span>Mic / Aux</span><button onclick="toggleMute('mic')" id="mute-mic" class="text-neonGreen"><i class="fa-solid fa-volume-high"></i></button></div>
+                <div class="flex justify-between mb-1"><span>Mic / Aux</span><button type="button" onclick="toggleMute('mic')" id="mute-mic" class="text-neonGreen"><i class="fa-solid fa-volume-high"></i></button></div>
                 <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-mic" class="vu-bar h-full bg-gradient-to-r from-neonGreen via-yellow-400 to-red-500 w-3/5"></div></div>
                 <input type="range" min="0" max="100" value="85" class="w-full accent-neonGreen h-1" />
               </div>
               <div>
-                <div class="flex justify-between mb-1"><span>Escritorio</span><button onclick="toggleMute('desk')" id="mute-desk" class="text-neonBlue"><i class="fa-solid fa-volume-high"></i></button></div>
+                <div class="flex justify-between mb-1"><span>Escritorio</span><button type="button" onclick="toggleMute('desk')" id="mute-desk" class="text-neonBlue"><i class="fa-solid fa-volume-high"></i></button></div>
                 <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-desk" class="vu-bar h-full bg-gradient-to-r from-neonBlue to-purple-500 w-2/5"></div></div>
                 <input type="range" min="0" max="100" value="70" class="w-full accent-neonBlue h-1" />
               </div>
               <div>
-                <div class="flex justify-between mb-1"><span>Discord Voz</span><button onclick="toggleMute('disc')" id="mute-disc" class="text-discord"><i class="fa-solid fa-volume-high"></i></button></div>
+                <div class="flex justify-between mb-1"><span>Discord Voz</span><button type="button" onclick="toggleMute('disc')" id="mute-disc" class="text-discord"><i class="fa-solid fa-volume-high"></i></button></div>
                 <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-disc" class="vu-bar h-full bg-discord w-1/3"></div></div>
                 <input type="range" min="0" max="100" value="80" class="w-full accent-indigo-500 h-1" />
               </div>
@@ -203,13 +202,13 @@
           <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-tower-broadcast text-red-500 mr-1"></i> Controles</h3>
             <div class="space-y-1.5 text-xs">
-              <button onclick="toggleStream()" id="btn-stream" class="w-full py-2 px-3 rounded-lg bg-neonBlue hover:bg-cyan-400 text-black font-bold transition flex items-center justify-center gap-2">
+              <button type="button" onclick="toggleStream()" id="btn-stream" class="w-full py-2 px-3 rounded-lg bg-neonBlue hover:bg-cyan-400 text-black font-bold transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-play"></i> Iniciar Transmisión
               </button>
-              <button onclick="toggleRecord()" id="btn-record" class="w-full py-2 px-3 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white font-semibold transition flex items-center justify-center gap-2">
+              <button type="button" onclick="toggleRecord()" id="btn-record" class="w-full py-2 px-3 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white font-semibold transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-circle text-red-500"></i> Iniciar Grabación
               </button>
-              <button onclick="switchTab('editor')" class="w-full py-2 px-3 rounded-lg bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange font-semibold transition flex items-center justify-center gap-2">
+              <button type="button" onclick="switchTab('editor')" class="w-full py-2 px-3 rounded-lg bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange font-semibold transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-scissors"></i> Abrir Editor IA
               </button>
             </div>
@@ -220,10 +219,10 @@
       <!-- COLUMNA DERECHA: CHAT + MONTANA 2.0 / DISCORD -->
       <div class="lg:col-span-4 bg-panel border border-borderDark rounded-xl flex flex-col h-[calc(100vh-84px)] min-h-[540px]">
         <div class="p-2.5 border-b border-borderDark flex items-center gap-2">
-          <button onclick="switchSideChat('stream')" id="side-btn-stream" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-neonBlue/20 text-neonBlue border border-neonBlue/40 flex items-center justify-center gap-1.5">
+          <button type="button" onclick="switchSideChat('stream')" id="side-btn-stream" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-neonBlue/20 text-neonBlue border border-neonBlue/40 flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-robot"></i> Chat + Montana 2.0
           </button>
-          <button onclick="switchSideChat('discord')" id="side-btn-discord" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 hover:text-white border border-borderDark flex items-center justify-center gap-1.5">
+          <button type="button" onclick="switchSideChat('discord')" id="side-btn-discord" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 hover:text-white border border-borderDark flex items-center justify-center gap-1.5">
             <i class="fa-brands fa-discord text-discord"></i> Discord en App
           </button>
         </div>
@@ -238,7 +237,7 @@
           <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
             <div class="bg-card/80 border border-neonBlue/25 rounded-lg p-2.5">
               <span class="font-bold text-neonBlue"><i class="fa-solid fa-shield-cat mr-1"></i>Montana 2.0:</span>
-              <span class="text-slate-300">¡Estudio listo! Prueba <code>!discord</code> o <code>!editor</code>.</span>
+              <span class="text-slate-300">¡Estudio listo! Prueba <code class="text-neonGreen">!discord</code> o <code class="text-neonOrange">!editor</code>.</span>
             </div>
           </div>
           <form onsubmit="sendChatMessage(event)" class="p-2.5 border-t border-borderDark flex gap-2">
@@ -257,7 +256,7 @@
               <label class="block text-[11px] text-slate-400 mb-1">ID del Servidor Discord (Widget)</label>
               <div class="flex gap-1.5">
                 <input type="text" id="discord-server-id" placeholder="Ej: 123456789012345678" class="flex-1 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white" />
-                <button onclick="loadDiscordWidget()" class="px-3 py-1.5 rounded-lg bg-discord hover:bg-indigo-500 text-white text-xs font-semibold">Cargar</button>
+                <button type="button" onclick="loadDiscordWidget()" class="px-3 py-1.5 rounded-lg bg-discord hover:bg-indigo-500 text-white text-xs font-semibold">Cargar</button>
               </div>
             </div>
             <div>
@@ -268,7 +267,7 @@
               <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
                 <input type="checkbox" id="discord-auto-live" checked onchange="saveDiscordConfig()" class="accent-indigo-500" /> Avisar al iniciar stream
               </label>
-              <button onclick="sendManualDiscordEmbed()" class="px-2.5 py-1 rounded bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/40 text-neonGreen text-[11px] font-semibold">
+              <button type="button" onclick="sendManualDiscordEmbed()" class="px-2.5 py-1 rounded bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/40 text-neonGreen text-[11px] font-semibold">
                 <i class="fa-solid fa-paper-plane mr-1"></i>Enviar Embed
               </button>
             </div>
@@ -291,21 +290,17 @@
          APARTADO 2: EDITOR DE VIDEO IA (CAPCUT + FCP + AUDIO DSP + AUTO-CORTE IA)
     ========================================================== -->
     <section id="view-editor" class="hidden flex-1 flex flex-col p-3 gap-3">
-      
-      <!-- BARRA DE ARCHIVO / CONFIGURACIÓN / IMPORTAR / IA / EXPORTAR -->
       <div class="bg-panel border border-borderDark rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <!-- CREAR ARCHIVO / CONFIGURACIÓN PROYECTO -->
-          <button onclick="resetEditorProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold flex items-center gap-1.5" title="Nuevo archivo de proyecto">
+          <button type="button" onclick="resetEditorProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold flex items-center gap-1.5">
             <i class="fa-solid fa-file-circle-plus text-neonGreen"></i> Nuevo Archivo
           </button>
-          <select id="project-aspect" onchange="applyProjectConfig()" class="bg-obsidian border border-borderDark rounded-lg px-2 py-1.5 text-xs text-slate-200" title="Configuración de formato">
+          <select id="project-aspect" onchange="applyProjectConfig()" class="bg-obsidian border border-borderDark rounded-lg px-2 py-1.5 text-xs text-slate-200">
             <option value="16:9">Config: 16:9 YouTube (1920x1080)</option>
             <option value="9:16">Config: 9:16 Reels/TikTok (1080x1920)</option>
             <option value="1:1">Config: 1:1 Cuadrado (1080x1080)</option>
           </select>
 
-          <!-- IMPORTAR VIDEO Y AUDIO -->
           <label class="px-3 py-1.5 rounded-lg bg-neonOrange hover:bg-orange-500 text-black font-bold text-xs cursor-pointer flex items-center gap-1.5">
             <i class="fa-solid fa-film"></i> Importar Video
             <input type="file" id="editor-file-input" accept="video/*" multiple class="hidden" onchange="handleVideoImport(event)" />
@@ -314,22 +309,19 @@
             <i class="fa-solid fa-music"></i> Importar Audio
             <input type="file" id="editor-audio-input" accept="audio/*" multiple class="hidden" onchange="handleAudioImport(event)" />
           </label>
-          <button onclick="createDemoProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-neonBlue font-semibold text-xs flex items-center gap-1.5">
+          <button type="button" onclick="createDemoProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-neonBlue font-semibold text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Demo IA (Clips + Voz)
           </button>
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="exportEditedVideo()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5">
+          <button type="button" onclick="exportEditedVideo()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-file-export"></i> Exportar .WEBM
           </button>
         </div>
       </div>
 
-      <!-- ZONA MEDIA: MEDIOS & ATAJOS | MONITOR | INSPECTOR CAPCUT (TRANSICIONES, FILTROS VIDEO/AUDIO, TIPOGRAFÍA) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[360px]">
-        
-        <!-- BIBLIOTECA DE MEDIOS + CHULETA FINAL CUT PRO (3 cols) -->
         <div class="lg:col-span-3 bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
@@ -356,7 +348,6 @@
           </div>
         </div>
 
-        <!-- MONITOR CENTRAL DEL EDITOR (6 cols) -->
         <div class="lg:col-span-6 bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
           <div class="flex items-center justify-between text-xs mb-2">
             <span class="font-mono text-neonOrange font-bold text-sm" id="editor-timecode">00:00:00:00</span>
@@ -375,7 +366,6 @@
               <i class="fa-solid fa-clapperboard text-3xl text-slate-600 mb-2"></i>
               <p class="text-xs text-slate-400">Monitor de Programa · Añade clips de video y audio o prueba "Demo IA"</p>
             </div>
-            <!-- INDICADOR FLOTANTE DE IA ESCUCHANDO -->
             <div id="ai-listening-hud" class="hidden absolute top-3 left-3 bg-obsidian/90 border border-neonGreen/60 px-3 py-1.5 rounded-lg flex items-center gap-2 text-[11px]">
               <span class="w-2 h-2 rounded-full bg-neonGreen animate-live"></span>
               <span class="text-neonGreen font-bold">IA Escuchando Audio:</span>
@@ -384,24 +374,22 @@
           </div>
 
           <div class="flex items-center justify-center gap-3 mt-2.5">
-            <button onclick="stepFrame(-1)" title="Fotograma anterior (←)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-backward-step"></i></button>
-            <button onclick="shuttleReverse()" title="Rebobinar (J)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">J</button>
-            <button onclick="toggleEditorPlay()" id="btn-editor-play" title="Play/Pausa (Espacio / K)" class="w-10 h-10 rounded-full bg-neonOrange hover:bg-orange-500 text-black font-bold text-sm flex items-center justify-center shadow-lg shadow-neonOrange/20">
+            <button type="button" onclick="stepFrame(-1)" title="Fotograma anterior (←)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-backward-step"></i></button>
+            <button type="button" onclick="shuttleReverse()" title="Rebobinar (J)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">J</button>
+            <button type="button" onclick="toggleEditorPlay()" id="btn-editor-play" title="Play/Pausa (Espacio / K)" class="w-10 h-10 rounded-full bg-neonOrange hover:bg-orange-500 text-black font-bold text-sm flex items-center justify-center shadow-lg shadow-neonOrange/20">
               <i class="fa-solid fa-play"></i>
             </button>
-            <button onclick="shuttleForward()" title="Avance rápido (L)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">L</button>
-            <button onclick="stepFrame(1)" title="Fotograma siguiente (→)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-forward-step"></i></button>
+            <button type="button" onclick="shuttleForward()" title="Avance rápido (L)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">L</button>
+            <button type="button" onclick="stepFrame(1)" title="Fotograma siguiente (→)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-forward-step"></i></button>
           </div>
         </div>
 
-        <!-- INSPECTOR DERECHO: TRANSICIONES, FILTROS VIDEO, FILTROS DE AUDIO DSP Y TIPOGRAFÍA (3 cols) -->
         <div class="lg:col-span-3 bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-3 overflow-y-auto text-xs max-h-[465px]">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-borderDark pb-1.5 flex items-center justify-between">
             <span><i class="fa-solid fa-sliders text-neonBlue mr-1"></i> Inspector CapCut</span>
             <span id="inspector-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-neonBlue/20 text-neonBlue font-bold">Video V1</span>
           </h3>
 
-          <!-- CONTROLES DE VIDEO (TRANSICIONES + FILTROS + VELOCIDAD) -->
           <div id="inspector-video-controls" class="space-y-2.5">
             <div class="bg-obsidian/80 border border-neonBlue/30 rounded-lg p-2 space-y-1.5">
               <span class="block text-neonBlue font-bold text-[11px]"><i class="fa-solid fa-wand-sparkles mr-1"></i> Transiciones</span>
@@ -419,11 +407,11 @@
             <div>
               <div class="flex justify-between mb-1"><span class="text-slate-300 font-semibold">Velocidad</span><span id="inspector-speed-val" class="text-neonBlue font-bold">1.0x</span></div>
               <div class="grid grid-cols-5 gap-1">
-                <button onclick="setClipSpeed(0.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">0.5x</button>
-                <button onclick="setClipSpeed(1.0)" class="py-1 rounded bg-neonBlue/20 border border-neonBlue/40 text-neonBlue text-[11px] font-bold">1.0x</button>
-                <button onclick="setClipSpeed(1.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">1.5x</button>
-                <button onclick="setClipSpeed(2.0)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.0x</button>
-                <button onclick="setClipSpeed(2.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.5x</button>
+                <button type="button" onclick="setClipSpeed(0.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">0.5x</button>
+                <button type="button" onclick="setClipSpeed(1.0)" class="py-1 rounded bg-neonBlue/20 border border-neonBlue/40 text-neonBlue text-[11px] font-bold">1.0x</button>
+                <button type="button" onclick="setClipSpeed(1.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">1.5x</button>
+                <button type="button" onclick="setClipSpeed(2.0)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.0x</button>
+                <button type="button" onclick="setClipSpeed(2.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.5x</button>
               </div>
             </div>
 
@@ -450,7 +438,6 @@
             </div>
           </div>
 
-          <!-- FILTROS DE AUDIO DSP (WEB AUDIO API) -->
           <div class="bg-obsidian/80 border border-purple-500/40 rounded-lg p-2 space-y-2">
             <span class="block text-purple-300 font-bold text-[11px]"><i class="fa-solid fa-wave-square mr-1"></i> Filtros de Audio (DSP IA)</span>
             <select id="inspector-audio-filter" onchange="updateAudioFilterPreset()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1.5 text-xs text-white">
@@ -461,7 +448,6 @@
               <option value="radio-vhs">Efecto Radio / Megáfono</option>
             </select>
 
-            <!-- CONTROLES EXTRA SI HAY CLIP DE AUDIO INDEPENDIENTE SELECCIONADO -->
             <div id="inspector-audio-clip-extra" class="hidden space-y-1.5 pt-1 border-t border-borderDark">
               <div class="flex justify-between text-[10px] text-slate-400"><span>Volumen Pista</span><span id="val-audio-vol" class="text-white font-bold">100%</span></div>
               <input type="range" id="adj-audio-vol" min="0" max="150" value="100" oninput="updateAudioClipProps()" class="w-full accent-purple-500 h-1" />
@@ -474,7 +460,6 @@
             </div>
           </div>
 
-          <!-- TIPOGRAFÍA / TEXTO SUPERPUESTO -->
           <div class="pt-2 border-t border-borderDark space-y-1.5">
             <span class="block text-slate-300 font-semibold"><i class="fa-solid fa-font text-neonGreen mr-1"></i> Tipografía & Títulos</span>
             <input type="text" id="overlay-text-input" placeholder="Escribe un título..." oninput="updateOverlayText()" class="w-full bg-obsidian border border-borderDark rounded-lg px-2.5 py-1 text-xs text-white" />
@@ -501,32 +486,31 @@
         </div>
       </div>
 
-      <!-- LÍNEA DE TIEMPO MULTIPISTA + BARRA DE INTELIGENCIA ARTIFICIAL AUTO-CORTE -->
+      <!-- LÍNEA DE TIEMPO MULTIPISTA -->
       <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borderDark">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="setEditorTool('select')" id="tool-select" class="px-2.5 py-1 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue text-xs font-bold flex items-center gap-1">
+            <button type="button" onclick="setEditorTool('select')" id="tool-select" class="px-2.5 py-1 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue text-xs font-bold flex items-center gap-1">
               <i class="fa-solid fa-arrow-pointer"></i> Selección (A)
             </button>
-            <button onclick="setEditorTool('blade')" id="tool-blade" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1">
+            <button type="button" onclick="setEditorTool('blade')" id="tool-blade" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1">
               <i class="fa-solid fa-scissors text-neonOrange"></i> Cuchilla (B)
             </button>
-            <button onclick="splitAtPlayhead()" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold">
+            <button type="button" onclick="splitAtPlayhead()" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold">
               Dividir (⌘B)
             </button>
-            <button onclick="deleteSelectedClip()" class="px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs" title="Eliminar (Delete)">
+            <button type="button" onclick="deleteSelectedClip()" class="px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs" title="Eliminar (Delete)">
               <i class="fa-solid fa-trash"></i>
             </button>
-            <button onclick="undoEditorAction()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs" title="Deshacer (⌘Z)">
+            <button type="button" onclick="undoEditorAction()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs" title="Deshacer (⌘Z)">
               <i class="fa-solid fa-rotate-left"></i>
             </button>
 
-            <!-- CONTROLES DE IA AUTO-CORTE EN LÍNEA DE TIEMPO -->
-            <div class="flex items-center gap-1.5 pl-2 ml-1 border-l border-borderDark">
-              <button onclick="toggleLiveAIAutoCut()" id="btn-ai-live-cut" class="px-2.5 py-1 rounded-lg bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/50 text-neonGreen text-xs font-bold flex items-center gap-1.5 transition">
+            <div class="flex flex-wrap items-center gap-1.5 pl-2 ml-1 border-l border-borderDark">
+              <button type="button" onclick="toggleLiveAIAutoCut()" id="btn-ai-live-cut" class="px-2.5 py-1 rounded-lg bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/50 text-neonGreen text-xs font-bold flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-ear-listen"></i> IA Escuchar & Cortar en Vivo: <span id="ai-live-state">OFF</span>
               </button>
-              <button onclick="runBatchAISilenceCut()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-neonBlue/25 to-purple-600/25 hover:from-neonBlue/35 hover:to-purple-600/35 border border-neonBlue/50 text-white text-xs font-bold flex items-center gap-1.5 transition" title="Analiza toda la pista y corta automáticamente en cada pausa detectada">
+              <button type="button" onclick="runBatchAISilenceCut()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-neonBlue/25 to-purple-600/25 hover:from-neonBlue/35 hover:to-purple-600/35 border border-neonBlue/50 text-white text-xs font-bold flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-robot text-neonBlue"></i> IA Auto-Cortar Pausas
               </button>
             </div>
@@ -538,7 +522,6 @@
           </div>
         </div>
 
-        <!-- ÁREA VISUAL DE PISTAS (T1, V1, A1, A2) -->
         <div class="relative overflow-x-auto bg-obsidian rounded-lg border border-borderDark p-2 min-h-[205px]" id="timeline-scroll-area" onclick="seekTimelineFromClick(event)">
           <div id="timeline-ruler" class="h-5 border-b border-borderDark relative text-[10px] text-slate-500 font-mono mb-2 ml-14"></div>
 
@@ -557,7 +540,7 @@
           <div class="flex items-center gap-2 mb-1.5">
             <div class="w-12 shrink-0 flex items-center justify-between pr-1">
               <span class="text-[10px] font-bold text-purple-400">A1</span>
-              <button onclick="toggleAudioTrackMute(event, 1)" id="mute-a1-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
+              <button type="button" onclick="toggleAudioTrackMute(event, 1)" id="mute-a1-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
             </div>
             <div id="track-a1" class="h-8 flex-1 bg-card/40 rounded relative overflow-hidden"></div>
           </div>
@@ -565,7 +548,7 @@
           <div class="flex items-center gap-2">
             <div class="w-12 shrink-0 flex items-center justify-between pr-1">
               <span class="text-[10px] font-bold text-neonOrange">A2</span>
-              <button onclick="toggleAudioTrackMute(event, 2)" id="mute-a2-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
+              <button type="button" onclick="toggleAudioTrackMute(event, 2)" id="mute-a2-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
             </div>
             <div id="track-a2" class="h-8 flex-1 bg-card/40 rounded relative overflow-hidden"></div>
           </div>
@@ -606,23 +589,23 @@
     </section>
 
     <!-- =========================================================
-         APARTADO 4: SEGURIDAD OTP + BIOMETRÍA VOZ + BYOK
+         APARTADO 4: CONFIGURACIÓN, SEGURIDAD OTP/VOZ & BYOK
     ========================================================== -->
     <section id="view-security" class="hidden flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
       <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-4">
         <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-fingerprint text-purple-400"></i> Verificación OTP + Biometría por Voz</h2>
         <div class="bg-obsidian border border-borderDark rounded-xl p-3 space-y-2.5 text-xs">
           <p class="text-slate-300 font-semibold">1. Código OTP de Seguridad (6 dígitos)</p>
-          <div class="flex gap-2">
-            <button onclick="generateOTP()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold">Generar OTP</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="generateOTP()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold">Generar OTP</button>
             <input type="text" id="otp-input" maxlength="6" placeholder="OTP" class="w-28 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-center font-mono text-white" />
-            <button onclick="verifyOTP()" class="px-3 py-1.5 rounded-lg bg-neonGreen text-black font-bold">Validar</button>
+            <button type="button" onclick="verifyOTP()" class="px-3 py-1.5 rounded-lg bg-neonGreen text-black font-bold">Validar</button>
           </div>
           <p id="otp-status" class="text-[11px] text-slate-400">Estado OTP: Pendiente</p>
         </div>
         <div class="bg-obsidian border border-borderDark rounded-xl p-3 space-y-2.5 text-xs">
           <p class="text-slate-300 font-semibold">2. Autenticación Vocal</p>
-          <button onclick="runVoiceBiometrics()" class="px-4 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue font-bold flex items-center gap-2">
+          <button type="button" onclick="runVoiceBiometrics()" class="px-4 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue font-bold flex items-center gap-2">
             <i class="fa-solid fa-microphone-lines"></i> Iniciar Escaneo Vocal
           </button>
           <p id="voice-status" class="text-[11px] text-slate-400">Huella vocal: Sin verificar</p>
@@ -630,24 +613,33 @@
       </div>
 
       <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-3 text-xs">
-        <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-key text-neonGreen"></i> Configuración BYOK (localStorage)</h2>
-        <div>
-          <label class="block text-slate-300 mb-1">Gemini API Key</label>
-          <input type="password" id="byok-gemini-key" placeholder="AIzaSy..." class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white" />
-        </div>
+        <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gear text-neonGreen"></i> Configuración del Estudio & BYOK (localStorage)</h2>
         <div>
           <label class="block text-slate-300 mb-1">Nombre del Canal / Streamer</label>
           <input type="text" id="byok-channel-name" placeholder="JR STREAM" class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white" />
         </div>
-        <button onclick="saveBYOKSettings()" class="px-4 py-2 rounded-lg bg-neonGreen text-black font-bold hover:bg-emerald-400">Guardar en localStorage</button>
+        <div>
+          <label class="block text-slate-300 mb-1">Formato / Resolución Predeterminada</label>
+          <select id="settings-default-aspect" class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white">
+            <option value="16:9">16:9 Horizontal (1920x1080)</option>
+            <option value="9:16">9:16 Vertical Reels/TikTok (1080x1920)</option>
+            <option value="1:1">1:1 Cuadrado (1080x1080)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Gemini API Key</label>
+          <input type="password" id="byok-gemini-key" placeholder="AIzaSy..." class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" onclick="saveBYOKSettings()" class="px-4 py-2 rounded-lg bg-neonGreen text-black font-bold hover:bg-emerald-400">Guardar Configuración</button>
+          <button type="button" onclick="logoutSession()" class="px-4 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold">Cerrar Sesión</button>
+        </div>
+        <p id="settings-save-status" class="text-[11px] text-slate-400"></p>
       </div>
     </section>
   </main>
 
   <script>
-    /* =========================================================================
-       ESTADO GLOBAL & MOTOR WEB AUDIO DSP + IA AUTO-CORTE
-    ========================================================================= */
     const state = {
       activeTab: 'studio',
       isStreaming: false,
@@ -757,18 +749,30 @@
       requestAnimationFrame(editorRenderLoop);
     });
 
+    function applyChannelBranding(name) {
+      const clean = (name || 'JR STREAM').trim();
+      document.getElementById('header-brand-title').innerHTML = `${escapeHtml(clean)} <span class="text-neonBlue">+ Montana 2.0</span>`;
+      const tag = clean.startsWith('@') ? clean : `@${clean.replace(/\s+/g, '_')}`;
+      document.getElementById('overlay-channel-tag').textContent = tag;
+    }
+
     function loadSavedSettings() {
       document.getElementById('discord-server-id').value = localStorage.getItem('jr_discord_server_id') || '';
       document.getElementById('discord-webhook-url').value = localStorage.getItem('jr_discord_webhook') || '';
       document.getElementById('discord-auto-live').checked = localStorage.getItem('jr_discord_autolive') !== 'false';
       document.getElementById('byok-gemini-key').value = localStorage.getItem('jr_byok_gemini') || '';
-      document.getElementById('byok-channel-name').value = localStorage.getItem('jr_channel_name') || 'JR STREAM';
+      const chName = localStorage.getItem('jr_channel_name') || 'JR STREAM';
+      document.getElementById('byok-channel-name').value = chName;
+      applyChannelBranding(chName);
+
+      const savedAspect = localStorage.getItem('jr_default_aspect') || '16:9';
+      document.getElementById('settings-default-aspect').value = savedAspect;
+      document.getElementById('project-aspect').value = savedAspect;
+      applyProjectConfig();
+
       if (document.getElementById('discord-server-id').value) loadDiscordWidget();
     }
 
-    /* =========================================================================
-       NAVEGACIÓN, CERRAR SESIÓN Y ESTUDIO OB 30 + DISCORD
-    ========================================================================= */
     function switchTab(tab) {
       state.activeTab = tab;
       ['studio', 'editor', 'community', 'security'].forEach(t => {
@@ -786,10 +790,18 @@
       document.getElementById('discord-server-id').value = '';
       document.getElementById('discord-webhook-url').value = '';
       document.getElementById('byok-gemini-key').value = '';
-      document.getElementById('byok-channel-name').value = 'JR STREAM (Invitado)';
+      document.getElementById('byok-channel-name').value = 'JR STREAM';
+      document.getElementById('settings-default-aspect').value = '16:9';
+      document.getElementById('project-aspect').value = '16:9';
+      document.getElementById('discord-widget-container').innerHTML = `
+        <i class="fa-brands fa-discord text-4xl text-discord mb-2"></i>
+        <p class="text-xs font-semibold text-white">Widget de Discord listo</p>
+        <p class="text-[11px] text-slate-400 mt-1">Pega el ID de tu servidor arriba y pulsa <strong>Cargar</strong>.</p>`;
+      applyChannelBranding('JR STREAM');
+      applyProjectConfig();
       resetEditorProject();
-      logActivity('Sesión cerrada. Datos eliminados de localStorage');
-      alert('Sesión cerrada correctamente. Los ajustes locales han sido borrados.');
+      logActivity('Sesión cerrada y datos locales limpiados');
+      document.getElementById('settings-save-status').textContent = 'Sesión cerrada y datos locales borrados.';
     }
 
     function switchSideChat(panel) {
@@ -810,7 +822,9 @@
         video.srcObject = stream;
         video.classList.remove('hidden');
         document.getElementById('obs-placeholder').classList.add('hidden');
-      } catch (e) { alert('No se pudo activar la cámara.'); }
+      } catch (e) {
+        triggerDiscordBanner('No se pudo acceder a la cámara en este navegador');
+      }
     }
 
     async function shareScreen() {
@@ -837,7 +851,9 @@
     }
 
     function toggleSource(btn, id) {
-      const hidden = document.getElementById(id).classList.toggle('hidden');
+      const el = document.getElementById(id);
+      if (!el) return;
+      const hidden = el.classList.toggle('hidden');
       btn.innerHTML = hidden ? '<i class="fa-solid fa-eye-slash text-slate-500"></i>' : '<i class="fa-solid fa-eye text-neonGreen"></i>';
     }
 
@@ -864,10 +880,7 @@
         btn.innerHTML = '<i class="fa-solid fa-stop"></i> Detener Transmisión';
         btn.className = 'w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold flex items-center justify-center gap-2';
         badge.classList.remove('hidden');
-        state.streamInterval = setInterval(() => {
-          state.streamSeconds++;
-          document.getElementById('stream-timer').textContent = formatHMS(state.streamSeconds);
-        }, 1000);
+        state.streamInterval = setInterval(() => { state.streamSeconds++; }, 1000);
         if (document.getElementById('discord-auto-live').checked) {
           sendDiscordWebhookEmbed('🔴 ¡ESTAMOS EN VIVO EN JR STREAM!', 'Transmisión iniciada. Únete al directo.', 16738816);
         }
@@ -895,7 +908,10 @@
 
     function loadDiscordWidget() {
       const serverId = document.getElementById('discord-server-id').value.trim();
-      if (!serverId) return alert('Ingresa un ID de servidor de Discord.');
+      if (!serverId) {
+        triggerDiscordBanner('Ingresa primero el ID del servidor de Discord');
+        return;
+      }
       saveDiscordConfig();
       document.getElementById('discord-widget-container').innerHTML = `
         <iframe src="https://discord.com/widget?id=${encodeURIComponent(serverId)}&theme=dark" width="100%" height="100%" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" class="w-full h-full min-h-[310px]"></iframe>`;
@@ -945,14 +961,11 @@
       const box = document.getElementById('chat-messages');
       const div = document.createElement('div');
       div.className = 'bg-card/70 rounded-lg px-2.5 py-1.5';
-      div.innerHTML = `<span class="font-bold ${colorClass}">${author}:</span> <span class="text-slate-200">${escapeHtml(msg)}</span>`;
+      div.innerHTML = `<span class="font-bold ${colorClass}">${escapeHtml(author)}:</span> <span class="text-slate-200">${escapeHtml(msg)}</span>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
 
-    /* =========================================================================
-       EDITOR DE VIDEO: CONFIG PROYECTO + AUDIO DSP + IA AUTO-CORTE EN TIMELINE
-    ========================================================================= */
     function resetEditorProject() {
       pauseAllAudioClips();
       document.getElementById('editor-source-video').pause();
@@ -970,9 +983,17 @@
     function applyProjectConfig() {
       const ratio = document.getElementById('project-aspect').value;
       const canvas = document.getElementById('editor-preview-canvas');
-      if (ratio === '9:16') { canvas.width = 540; canvas.height = 960; }
-      else if (ratio === '1:1') { canvas.width = 720; canvas.height = 720; }
-      else { canvas.width = 960; canvas.height = 540; }
+      const resLabel = document.getElementById('studio-res-label');
+      if (ratio === '9:16') {
+        canvas.width = 540; canvas.height = 960;
+        if (resLabel) resLabel.textContent = '1080x1920 (9:16) · 60fps';
+      } else if (ratio === '1:1') {
+        canvas.width = 720; canvas.height = 720;
+        if (resLabel) resLabel.textContent = '1080x1080 (1:1) · 60fps';
+      } else {
+        canvas.width = 960; canvas.height = 540;
+        if (resLabel) resLabel.textContent = '1920x1080 (16:9) · 60fps';
+      }
       drawEditorCanvas();
     }
 
@@ -1188,9 +1209,6 @@
       return Math.max(vDur, aMax);
     }
 
-    /* =========================================================================
-       MOTOR DE INTELIGENCIA ARTIFICIAL: AUTO-CORTE EN VIVO Y POR SILENCIOS
-    ========================================================================= */
     function getEnergyAtTimeline(t) {
       for (const a of state.editor.audioClips) {
         if (state.editor.audioTrackMuted[a.track]) continue;
@@ -1264,7 +1282,7 @@
 
     function runBatchAISilenceCut() {
       const total = getTotalTimelineDuration();
-      if (total <= 0.5) return alert('Importa un video/audio o carga "Demo IA" primero.');
+      if (total <= 0.5) return;
       saveEditorHistory();
 
       const cutPoints = [];
@@ -1331,9 +1349,6 @@
       return cutHappened;
     }
 
-    /* =========================================================================
-       HERRAMIENTAS MANUALES FCP, INSPECTOR Y RENDERIZADO
-    ========================================================================= */
     function updateVideoTransition() {
       const c = getSelectedVideoClip();
       if (!c) return;
@@ -1709,7 +1724,7 @@
 
     async function exportEditedVideo() {
       const total = getTotalTimelineDuration();
-      if (total <= 0) return alert('Añade clips antes de exportar.');
+      if (total <= 0) return;
       const btn = document.getElementById('btn-export-video');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Exportando...';
@@ -1751,9 +1766,16 @@
     }
 
     function saveBYOKSettings() {
+      const chName = document.getElementById('byok-channel-name').value.trim() || 'JR STREAM';
+      const aspect = document.getElementById('settings-default-aspect').value;
       localStorage.setItem('jr_byok_gemini', document.getElementById('byok-gemini-key').value.trim());
-      localStorage.setItem('jr_channel_name', document.getElementById('byok-channel-name').value.trim() || 'JR STREAM');
-      alert('Claves guardadas localmente en localStorage.');
+      localStorage.setItem('jr_channel_name', chName);
+      localStorage.setItem('jr_default_aspect', aspect);
+      document.getElementById('project-aspect').value = aspect;
+      applyChannelBranding(chName);
+      applyProjectConfig();
+      document.getElementById('settings-save-status').textContent = 'Configuración guardada en localStorage.';
+      logActivity('Configuración actualizada y guardada');
     }
 
     function logActivity(msg) {
@@ -1764,16 +1786,18 @@
       feed.prepend(div);
     }
 
-    function formatHMS(s) {
-      return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
-    }
-
     function formatTimecode(s) {
       return [...[Math.floor(s / 3600), Math.floor((s % 3600) / 60), Math.floor(s % 60), Math.floor((s % 1) * 30)].map(v => String(v).padStart(2, '0'))].join(':');
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&', '<': '&lt;', '>': '&gt;', '"': '"', "'": ''' }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
     }
   </script>
 </body>
