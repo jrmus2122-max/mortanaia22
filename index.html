@@ -61,7 +61,7 @@
       user-select: none;
     }
 
-    /* Barra de menús superior */
+    /* Barra de menús superior táctil y responsiva */
     .menubar {
       background: var(--bg-dock);
       border-bottom: 1px solid var(--obs-border);
@@ -69,37 +69,64 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 8px;
-      height: 26px;
+      min-height: 32px;
       font-size: 12px;
       position: relative;
-      z-index: 50;
+      z-index: 60;
+      gap: 8px;
     }
-    .menubar-left { display: flex; align-items: center; }
-    .menu-item { position: relative; padding: 4px 10px; cursor: pointer; border-radius: 3px; color: var(--obs-text); }
-    .menu-item:hover { background: var(--bg-hover); }
-    .dropdown {
+    .menubar-left {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      gap: 2px;
+      flex: 1;
+    }
+    .menubar-left::-webkit-scrollbar { display: none; }
+
+    .menu-item {
+      position: relative;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      color: var(--obs-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.12s;
+    }
+    .menu-item:hover, .menu-item.open {
+      background: var(--obs-accent);
+      color: #fff;
+    }
+
+    /* Menú desplegable flotante controlado por clic/tap */
+    .floating-obs-dropdown {
       display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      min-width: 230px;
+      position: fixed;
+      min-width: 235px;
+      max-width: 92vw;
       background: var(--bg-dock);
       border: 1px solid var(--obs-border);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.55);
-      border-radius: 4px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.7);
+      border-radius: 6px;
       padding: 4px 0;
-      z-index: 60;
+      z-index: 120;
     }
-    .menu-item:hover .dropdown { display: block; }
+    .floating-obs-dropdown.open { display: block; }
+
     .drop-opt {
-      padding: 6px 14px;
+      padding: 8px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       font-size: 12px;
       color: var(--obs-text);
+      cursor: pointer;
     }
-    .drop-opt:hover { background: var(--obs-accent); color: #fff; }
+    .drop-opt:hover, .drop-opt:active { background: var(--obs-accent); color: #fff; }
     .drop-opt span.key { color: var(--obs-text-dim); font-size: 11px; }
     .drop-opt:hover span.key { color: #e0e7ff; }
     .drop-sep { height: 1px; background: var(--obs-border); margin: 4px 0; }
@@ -235,6 +262,7 @@
       .obs-shell { height: auto; overflow-y: auto; }
       .bottom-docks { height: auto; grid-template-columns: 1fr; }
       .side-dock { display: none; }
+      .obs-meta-indicators { display: none; }
     }
     .dock {
       background: var(--bg-dock);
@@ -371,8 +399,11 @@
       justify-content: space-between;
       font-size: 11.5px;
       color: var(--obs-text-dim);
+      overflow-x: auto;
+      white-space: nowrap;
+      gap: 12px;
     }
-    .status-group { display: flex; align-items: center; gap: 16px; }
+    .status-group { display: flex; align-items: center; gap: 14px; }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #52525b; margin-right: 5px; }
     .dot.green { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
     .dot.red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
@@ -501,8 +532,8 @@
   <!-- PANTALLA 2: WORKSPACE DE PRODUCCIÓN -->
   <div id="mainAppWorkspace" class="hidden flex-1 flex-col min-h-screen">
     <!-- BARRA GLOBAL SUPERIOR -->
-    <header class="sticky top-0 z-40 bg-main/95 backdrop-blur-xl border-b border-white/10 px-5 py-2.5 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-3">
+    <header class="sticky top-0 z-40 bg-main/95 backdrop-blur-xl border-b border-white/10 px-4 py-2.5 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center font-black text-slate-950 shadow-glow-purple text-xs">JR</div>
         <div>
           <h2 class="font-bold text-sm text-white tracking-wide flex items-center gap-2">
@@ -515,13 +546,20 @@
 
       <!-- NAVEGACIÓN PRINCIPAL -->
       <nav class="flex flex-wrap gap-1.5 p-1 rounded-xl bg-panel/80 border border-white/10">
-        <button data-tab="streaming" class="tab-btn px-3.5 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Streaming (OBS Studio 30)</button>
-        <button data-tab="socials" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">Redes Sociales</button>
-        <button data-tab="settings" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition" title="Configuración">⚙️ Configuración</button>
+        <button data-tab="streaming" class="tab-btn px-3 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition">Streaming</button>
+        <button data-tab="socials" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">Redes Sociales</button>
+        <button data-tab="settings" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition" title="Configuración">⚙️ Configuración</button>
       </nav>
 
+      <!-- BOTÓN DE CERRAR SESIÓN COMO SÍMBOLO DE SALIDA -->
       <div class="flex items-center gap-2">
-        <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500 hover:text-white transition cursor-pointer">Cerrar Sesión</button>
+        <button id="logoutBtn" type="button" title="Cerrar Sesión" aria-label="Cerrar Sesión" class="p-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 hover:bg-rose-500 hover:text-white transition cursor-pointer flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -539,81 +577,27 @@
 
     <!-- PESTAÑA 1: INTERFAZ CLONADA EXACTA DE OBS STUDIO 30 -->
     <section id="tab-streaming" class="tab-panel obs-shell">
-      <!-- BARRA DE MENÚS SUPERIOR OBS STUDIO 30 -->
+      <!-- BARRA DE MENÚS SUPERIOR OBS STUDIO 30 (FUNCIONAL EN TÁCTIL Y ESCRITORIO) -->
       <div class="menubar">
-        <div class="menubar-left">
-          <div class="menu-item">Archivo
-            <div class="dropdown">
-              <div class="drop-opt" onclick="pushObsEvent('📁 Abriendo carpeta de grabaciones...')"><span>Mostrar grabaciones</span><span class="key">Ctrl+R</span></div>
-              <div class="drop-opt" onclick="pushObsEvent('🎞️ Convertidor Remux MKV → MP4 listo')"><span>Convertir grabaciones</span></div>
-              <div class="drop-sep"></div>
-              <div class="drop-opt" onclick="openObsSettingsModal()"><span>⚙️ Ajustes</span><span class="key">Ctrl+,</span></div>
-              <div class="drop-sep"></div>
-              <div class="drop-opt" onclick="document.getElementById('logoutBtn').click()"><span>Salir</span><span class="key">Alt+F4</span></div>
-            </div>
-          </div>
-
-          <div class="menu-item">Editar
-            <div class="dropdown">
-              <div class="drop-opt" onclick="pushObsEvent('↩️ Acción deshecha')"><span>Deshacer</span><span class="key">Ctrl+Z</span></div>
-              <div class="drop-opt" onclick="pushObsEvent('↪️ Acción rehecha')"><span>Rehacer</span><span class="key">Ctrl+Y</span></div>
-              <div class="drop-sep"></div>
-              <div class="drop-opt" onclick="fitSourceToScreen()"><span>Ajustar a la pantalla</span><span class="key">Ctrl+F</span></div>
-              <div class="drop-opt" onclick="centerSourceOnScreen()"><span>Centrar en pantalla</span><span class="key">Ctrl+D</span></div>
-              <div class="drop-opt" onclick="toggleLockSourceFrame()"><span>Bloquear / Desbloquear fuente</span><span class="key">Ctrl+L</span></div>
-            </div>
-          </div>
-
-          <div class="menu-item">Vista
-            <div class="dropdown">
-              <div class="drop-opt" onclick="toggleGridGuides()"><span>Cuadrícula de guías (Tercios)</span><span class="key">Ctrl+G</span></div>
-              <div class="drop-opt" onclick="toggleSideDock('leftDock')"><span>Panel de Chat (Montana 2.0)</span></div>
-              <div class="drop-opt" onclick="toggleSideDock('rightDock')"><span>Panel de Actividad</span></div>
-              <div class="drop-sep"></div>
-              <div class="drop-opt" onclick="toggleObsFullscreen()"><span>Pantalla completa</span><span class="key">F11</span></div>
-            </div>
-          </div>
-
-          <div class="menu-item">Perfiles
-            <div class="dropdown">
-              <div class="drop-opt" onclick="selectObsProfile('Directo Gaming 1080p60')"><span>✓ Directo Gaming 1080p60</span></div>
-              <div class="drop-opt" onclick="selectObsProfile('Just Chatting / Podcast')"><span>Just Chatting / Podcast</span></div>
-              <div class="drop-sep"></div>
-              <div class="drop-opt" onclick="createNewObsProfile()"><span>Nuevo perfil...</span></div>
-            </div>
-          </div>
-
-          <div class="menu-item">Colección de escenas
-            <div class="dropdown">
-              <div class="drop-opt" onclick="selectObsCollection('Escenas Principales')"><span>✓ Escenas Principales</span></div>
-              <div class="drop-opt" onclick="selectObsCollection('Torneo / Eventos')"><span>Torneo / Eventos</span></div>
-              <div class="drop-sep"></div>
-              <div class="drop-opt" onclick="createNewObsCollection()"><span>Nueva colección...</span></div>
-            </div>
-          </div>
-
-          <div class="menu-item">Herramientas
-            <div class="dropdown">
-              <div class="drop-opt" onclick="pushObsEvent('⚙️ Asistente de configuración automática ejecutado')"><span>Asistente de configuración automática</span></div>
-              <div class="drop-opt" onclick="pushObsEvent('⏱️ Temporizador de salida preparado')"><span>Temporizador de salida</span></div>
-              <div class="drop-opt" onclick="pushObsEvent('📜 Motor de Scripts Lua/Python activo')"><span>Scripts</span></div>
-            </div>
-          </div>
-
-          <div class="menu-item">Ayuda
-            <div class="dropdown">
-              <div class="drop-opt" onclick="pushObsEvent('📋 Registros de sesión sin errores')"><span>Archivos de registro</span></div>
-              <div class="drop-opt" onclick="pushObsEvent('ℹ️ OBS Studio 30.2.3 (64-bit) — JR STREAM')"><span>Acerca de OBS Studio 30</span></div>
-            </div>
-          </div>
+        <div class="menubar-left" id="obsMenubarTriggers">
+          <button type="button" class="menu-item" data-menu="archivo">Archivo</button>
+          <button type="button" class="menu-item" data-menu="editar">Editar</button>
+          <button type="button" class="menu-item" data-menu="vista">Vista</button>
+          <button type="button" class="menu-item" data-menu="perfiles">Perfiles</button>
+          <button type="button" class="menu-item" data-menu="coleccion">Colección de escenas</button>
+          <button type="button" class="menu-item" data-menu="herramientas">Herramientas</button>
+          <button type="button" class="menu-item" data-menu="ayuda">Ayuda</button>
         </div>
 
-        <div class="flex items-center gap-3 text-[11px] text-slate-400 pr-2">
+        <div class="obs-meta-indicators flex items-center gap-3 text-[11px] text-slate-400 pr-2">
           <span id="obsProfileIndicator">Perfil: Directo Gaming 1080p60</span>
           <span>|</span>
           <span id="obsCollectionIndicator">Colección: Escenas Principales</span>
         </div>
       </div>
+
+      <!-- CONTENEDOR FLOTANTE DE SUBMENÚS OBS -->
+      <div id="obsFloatingDropdown" class="floating-obs-dropdown"></div>
 
       <!-- ÁREA DE TRABAJO PRINCIPAL (DOCKS LATERALES + LIENZOS) -->
       <div class="workspace">
@@ -1224,6 +1208,7 @@
       studioMode: false,
       liveSeconds: 0,
       recSeconds: 0,
+      openObsMenuKey: null,
       users: {},
       settings: {
         platforms: ['Twitch'],
@@ -1572,6 +1557,7 @@
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       SoundFX.logout();
+      closeObsTopMenu();
       state.currentUser = null;
       state.live = false;
       state.recording = false;
@@ -1584,10 +1570,11 @@
     // SISTEMA DE PESTAÑAS
     function openTab(tabName) {
       SoundFX.click();
+      closeObsTopMenu();
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.className = b.dataset.tab === tabName
-          ? 'tab-btn px-3.5 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition'
-          : 'tab-btn px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
+          ? 'tab-btn px-3 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shadow-glow-purple transition'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
       });
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -1595,6 +1582,112 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => openTab(btn.dataset.tab));
+    });
+
+    // =========================================================
+    // MENÚ SUPERIOR INTERACTIVO (CLIC / TAP) OBS STUDIO 30
+    // =========================================================
+    const OBS_MENU_ITEMS = {
+      archivo: [
+        { label: 'Mostrar grabaciones', key: 'Ctrl+R', action: () => pushObsEvent('📁 Carpeta /JR-Stream/Grabaciones abierta.') },
+        { label: 'Convertir grabaciones (Remux)', key: '', action: () => pushObsEvent('🎞️ Convertidor Remux MKV → MP4 listo.') },
+        { sep: true },
+        { label: '⚙️ Ajustes de OBS', key: 'Ctrl+,', action: () => openObsSettingsModal() },
+        { label: '⚙️ Configuración General', key: '', action: () => openTab('settings') },
+        { sep: true },
+        { label: '🚪 Cerrar Sesión', key: 'Alt+F4', action: () => document.getElementById('logoutBtn').click() }
+      ],
+      editar: [
+        { label: 'Deshacer', key: 'Ctrl+Z', action: () => pushObsEvent('↩️ Acción deshecha.') },
+        { label: 'Rehacer', key: 'Ctrl+Y', action: () => pushObsEvent('↪️ Acción rehecha.') },
+        { sep: true },
+        { label: 'Ajustar a la pantalla', key: 'Ctrl+F', action: () => fitSourceToScreen() },
+        { label: 'Centrar en pantalla', key: 'Ctrl+D', action: () => centerSourceOnScreen() },
+        { label: 'Bloquear / Desbloquear fuente', key: 'Ctrl+L', action: () => toggleLockSourceFrame() }
+      ],
+      vista: [
+        { label: 'Cuadrícula de guías (Tercios)', key: 'Ctrl+G', action: () => toggleGridGuides() },
+        { label: 'Mostrar / Ocultar Chat', key: '', action: () => toggleSideDock('leftDock') },
+        { label: 'Mostrar / Ocultar Actividad', key: '', action: () => toggleSideDock('rightDock') },
+        { sep: true },
+        { label: 'Pantalla completa', key: 'F11', action: () => toggleObsFullscreen() }
+      ],
+      perfiles: [
+        { label: '✓ Directo Gaming 1080p60', key: '', action: () => selectObsProfile('Directo Gaming 1080p60') },
+        { label: 'Just Chatting / Podcast', key: '', action: () => selectObsProfile('Just Chatting / Podcast') },
+        { sep: true },
+        { label: '+ Nuevo perfil...', key: '', action: () => createNewObsProfile() }
+      ],
+      coleccion: [
+        { label: '✓ Escenas Principales', key: '', action: () => selectObsCollection('Escenas Principales') },
+        { label: 'Torneo / Eventos', key: '', action: () => selectObsCollection('Torneo / Eventos') },
+        { sep: true },
+        { label: '+ Nueva colección...', key: '', action: () => createNewObsCollection() }
+      ],
+      herramientas: [
+        { label: 'Asistente de configuración automática', key: '', action: () => pushObsEvent('⚙️ Asistente automático: 1080p 60fps 6000kbps.') },
+        { label: 'Temporizador de salida', key: '', action: () => pushObsEvent('⏱️ Temporizador de salida preparado.') },
+        { label: 'Scripts Lua / Python', key: '', action: () => pushObsEvent('📜 Motor de Scripts activo.') }
+      ],
+      ayuda: [
+        { label: 'Archivos de registro', key: '', action: () => pushObsEvent('📋 Registros de sesión sin errores.') },
+        { label: 'Acerca de OBS Studio 30', key: '', action: () => pushObsEvent('ℹ️ OBS Studio 30.2.3 (64-bit) — JR STREAM.') }
+      ]
+    };
+
+    const obsFloatingDropdown = document.getElementById('obsFloatingDropdown');
+
+    function closeObsTopMenu() {
+      state.openObsMenuKey = null;
+      obsFloatingDropdown.classList.remove('open');
+      document.querySelectorAll('#obsMenubarTriggers .menu-item').forEach(btn => btn.classList.remove('open'));
+    }
+
+    function openObsTopMenu(menuKey, triggerEl) {
+      if (state.openObsMenuKey === menuKey) {
+        closeObsTopMenu();
+        return;
+      }
+      SoundFX.click();
+      state.openObsMenuKey = menuKey;
+
+      document.querySelectorAll('#obsMenubarTriggers .menu-item').forEach(btn => {
+        btn.classList.toggle('open', btn === triggerEl);
+      });
+
+      const entries = OBS_MENU_ITEMS[menuKey] || [];
+      obsFloatingDropdown.innerHTML = entries.map((item, idx) => {
+        if (item.sep) return '<div class="drop-sep"></div>';
+        return `<div class="drop-opt" data-drop-idx="${idx}"><span>${item.label}</span>${item.key ? `<span class="key">${item.key}</span>` : ''}</div>`;
+      }).join('');
+
+      obsFloatingDropdown.querySelectorAll('.drop-opt').forEach(optEl => {
+        optEl.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const entry = entries[Number(optEl.dataset.dropIdx)];
+          closeObsTopMenu();
+          if (entry && entry.action) entry.action();
+        });
+      });
+
+      const rect = triggerEl.getBoundingClientRect();
+      const leftPos = Math.min(rect.left, window.innerWidth - 245);
+      obsFloatingDropdown.style.left = `${Math.max(6, leftPos)}px`;
+      obsFloatingDropdown.style.top = `${rect.bottom + 2}px`;
+      obsFloatingDropdown.classList.add('open');
+    }
+
+    document.querySelectorAll('#obsMenubarTriggers .menu-item').forEach(btn => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openObsTopMenu(btn.dataset.menu, btn);
+      });
+    });
+
+    document.addEventListener('click', (ev) => {
+      if (!ev.target.closest('#obsMenubarTriggers') && !ev.target.closest('#obsFloatingDropdown')) {
+        closeObsTopMenu();
+      }
     });
 
     // =========================================================
@@ -1607,6 +1700,10 @@
       div.className = 'feed-event';
       div.textContent = msg;
       feed.prepend(div);
+
+      const chat = document.getElementById('chatMessages');
+      chat.innerHTML += `<div class="chat-msg"><span class="chat-user" style="color:#38bdf8;">OBS:</span>${msg}</div>`;
+      chat.scrollTop = chat.scrollHeight;
     }
 
     function simulateFollowEvent() {
@@ -1618,7 +1715,14 @@
 
     function toggleSideDock(id) {
       SoundFX.click();
-      document.getElementById(id).classList.toggle('hidden');
+      const dock = document.getElementById(id);
+      dock.classList.toggle('hidden');
+      if (window.innerWidth <= 1024 && !dock.classList.contains('hidden')) {
+        dock.style.display = 'flex';
+        dock.style.width = '100%';
+      } else if (dock.classList.contains('hidden')) {
+        dock.style.display = '';
+      }
     }
 
     function toggleGridGuides() {
@@ -1631,6 +1735,7 @@
       const frame = document.getElementById('obsSourceFrame');
       frame.style.width = '94%';
       frame.style.height = '94%';
+      pushObsEvent('📐 Fuente ajustada a pantalla');
     }
 
     function centerSourceOnScreen() {
@@ -1638,11 +1743,13 @@
       const frame = document.getElementById('obsSourceFrame');
       frame.style.width = '68%';
       frame.style.height = '68%';
+      pushObsEvent('🎯 Fuente centrada en pantalla');
     }
 
     function toggleLockSourceFrame() {
       SoundFX.click();
-      document.getElementById('obsSourceFrame').classList.toggle('locked');
+      const locked = document.getElementById('obsSourceFrame').classList.toggle('locked');
+      pushObsEvent(locked ? '🔒 Fuente bloqueada' : '🔓 Fuente desbloqueada');
     }
 
     function selectObsProfile(name) {
