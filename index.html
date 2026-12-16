@@ -1,1804 +1,513 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JR STREAM + Montana 2.0 | OBS 30 + Discord + Editor IA FCP/CapCut</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#080a0f',
-            panel: '#0f131c',
-            card: '#161b28',
-            borderDark: '#232b3e',
-            neonOrange: '#ff6b00',
-            neonBlue: '#00d2ff',
-            neonGreen: '#00ff88',
-            discord: '#5865F2'
-          }
-        }
-      }
-    };
-  </script>
+  <title>P2122 — Tienda & Asistente IA</title>
   <style>
-    * { box-sizing: border-box; }
-    body { background: #080a0f; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f131c; }
-    ::-webkit-scrollbar-thumb { background: #263147; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #00d2ff; }
-    .vu-bar { transition: width 0.08s linear; }
-    .blade-cursor { cursor: crosshair !important; }
-    .mirror-video { transform: scaleX(-1); }
-    @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    .animate-live { animation: pulse-live 1.3s infinite; }
-    .whitespace-nowrap { white-space: nowrap; }
+    :root {
+      --bg: #07090f;
+      --surface: #0f1422;
+      --surface-2: #161d30;
+      --text: #f3f6ff;
+      --muted: #9aa6c7;
+      --neon-blue: #00e5ff;
+      --neon-orange: #ff6b00;
+      --neon-green: #00ff88;
+      --border: rgba(255, 255, 255, 0.09);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(0, 229, 255, 0.08), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(255, 107, 0, 0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 9, 15, 0.82);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .nav {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand span {
+      color: var(--neon-blue);
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 420px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+    }
+
+    .hero {
+      max-width: 1160px;
+      margin: 2rem auto 1rem;
+      padding: 2rem 1.5rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(15, 20, 34, 0.95), rgba(22, 29, 48, 0.85));
+      border: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(0, 255, 136, 0.12);
+      color: var(--neon-green);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 65ch;
+    }
+
+    .filters {
+      max-width: 1160px;
+      margin: 1.25rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      color: var(--bg);
+      background: var(--neon-blue);
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+    }
+
+    .grid {
+      max-width: 1160px;
+      margin: 1rem auto 4rem;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 229, 255, 0.4);
+    }
+
+    .card-cat {
+      font-size: 0.75rem;
+      color: var(--neon-orange);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin: 0.35rem 0;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-weight: 800;
+      color: var(--neon-green);
+      font-size: 1.05rem;
+    }
+
+    .btn-buy {
+      text-decoration: none;
+      background: var(--neon-orange);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      transition: filter 0.2s, transform 0.15s;
+    }
+
+    .btn-buy:hover {
+      filter: brightness(1.12);
+      transform: scale(1.02);
+    }
+
+    /* Asistente flotante */
+    .assistant-toggle {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+      color: #060911;
+      border: none;
+      border-radius: 999px;
+      padding: 0.85rem 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(0, 229, 255, 0.35);
+    }
+
+    .assistant-panel {
+      position: fixed;
+      right: 20px;
+      bottom: 78px;
+      width: min(360px, calc(100vw - 40px));
+      height: 440px;
+      background: var(--surface);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    .assistant-panel.open {
+      display: flex;
+    }
+
+    .assistant-header {
+      padding: 0.9rem 1rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .assistant-messages {
+      flex: 1;
+      padding: 0.9rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+    }
+
+    .msg {
+      padding: 0.6rem 0.8rem;
+      border-radius: 12px;
+      max-width: 85%;
+    }
+
+    .msg.bot {
+      background: var(--surface-2);
+      color: var(--text);
+      align-self: flex-start;
+      border: 1px solid var(--border);
+    }
+
+    .msg.user {
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--text);
+      align-self: flex-end;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+    }
+
+    .assistant-form {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .assistant-form input {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .assistant-form button {
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--neon-blue);
+      color: #060911;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col select-none">
-
-  <!-- BARRA SUPERIOR CON CONFIGURACIÓN Y CERRAR SESIÓN -->
-  <header class="bg-panel border-b border-borderDark px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neonOrange via-pink-600 to-discord flex items-center justify-center shadow-lg shadow-neonOrange/20">
-        <i class="fa-solid fa-broadcast-tower text-white text-sm"></i>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="#">P2122<span>.STORE</span></a>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Buscar productos..." />
       </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 id="header-brand-title" class="font-bold text-white tracking-wide text-sm sm:text-base">JR STREAM <span class="text-neonBlue">+ Montana 2.0</span></h1>
-          <span id="live-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-red-600 text-white animate-live">EN VIVO</span>
-          <span id="rec-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-neonOrange text-black">REC</span>
-        </div>
-        <p class="text-[11px] text-slate-400">OBS Studio 30 · Discord Live · Editor IA CapCut / Final Cut Pro</p>
-      </div>
-    </div>
-
-    <!-- PESTAÑAS DE NAVEGACIÓN -->
-    <nav id="mainTabs" class="flex items-center bg-obsidian p-1 rounded-xl border border-borderDark overflow-x-auto gap-1 max-w-full">
-      <button type="button" onclick="switchTab('studio')" id="tab-btn-studio" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition">
-        <i class="fa-solid fa-video"></i> Estudio OBS 30
-      </button>
-      <button type="button" onclick="switchTab('editor')" id="tab-btn-editor" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
-        <i class="fa-solid fa-scissors text-neonOrange"></i> Editor Video IA
-      </button>
-      <button type="button" onclick="switchTab('community')" id="tab-btn-community" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
-        <i class="fa-solid fa-trophy text-neonGreen"></i> Comunidad
-      </button>
-      <button type="button" onclick="switchTab('security')" id="tab-btn-security" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
-        <i class="fa-solid fa-gear text-purple-400"></i> Configuración
-      </button>
-    </nav>
-
-    <!-- ACCESOS RÁPIDOS: CONFIGURACIÓN Y CERRAR SESIÓN -->
-    <div class="flex items-center gap-2">
-      <button type="button" id="btnHeaderConfig" onclick="switchTab('security')" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5" title="Abrir Configuración">
-        <i class="fa-solid fa-gear text-neonBlue"></i> Configuración
-      </button>
-      <button type="button" id="btnLogout" onclick="logoutSession()" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-semibold transition flex items-center gap-1.5" title="Cerrar sesión y limpiar datos">
-        <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
-      </button>
-      <span class="hidden xl:inline-block text-xs text-slate-500 pl-2 border-l border-borderDark">
-        <i class="fa-solid fa-microchip text-neonGreen mr-1"></i><strong id="cpu-stat" class="text-slate-200">12%</strong>
-      </span>
     </div>
   </header>
 
-  <main class="flex-1 flex flex-col">
+  <section class="hero">
+    <span class="badge">Selección Destacada</span>
+    <h1>Recomendaciones y ofertas listas para ti</h1>
+    <p>Explora categorías, filtra al instante y pídele sugerencias al asistente integrado antes de ir a la tienda.</p>
+  </section>
 
-    <!-- =========================================================
-         APARTADO 1: ESTUDIO OBS 30 + DISCORD + MONTANA 2.0
-    ========================================================== -->
-    <section id="view-studio" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3">
-      <div class="lg:col-span-8 flex flex-col gap-3">
-        <!-- MONITOR OBS -->
-        <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-card border border-borderDark text-neonBlue font-semibold" id="active-scene-label">Escena Principal (Cámara + Juego)</span>
-              <span id="studio-res-label" class="text-slate-400">1920x1080 · 60fps</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="toggleMirror()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 flex items-center gap-1.5">
-                <i class="fa-solid fa-arrows-left-right text-neonBlue"></i> Espejo: <span id="mirror-state">OFF</span>
-              </button>
-              <button type="button" onclick="startCamera()" class="px-2.5 py-1 rounded bg-neonBlue/15 hover:bg-neonBlue/25 border border-neonBlue/40 text-neonBlue flex items-center gap-1.5">
-                <i class="fa-solid fa-camera"></i> Cámara
-              </button>
-              <button type="button" onclick="shareScreen()" class="px-2.5 py-1 rounded bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange flex items-center gap-1.5">
-                <i class="fa-solid fa-desktop"></i> Pantalla
-              </button>
-            </div>
-          </div>
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-cat="Todos">Todos</button>
+    <button class="filter-btn" data-cat="Tecnología">Tecnología</button>
+    <button class="filter-btn" data-cat="Hogar">Hogar</button>
+    <button class="filter-btn" data-cat="Gaming">Gaming</button>
+  </div>
 
-          <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-borderDark flex items-center justify-center">
-            <video id="obs-video" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
-            <div id="obs-placeholder" class="text-center p-6 flex flex-col items-center justify-center">
-              <div class="w-16 h-16 rounded-full bg-card border border-neonBlue/30 flex items-center justify-center mb-3">
-                <i class="fa-solid fa-satellite-dish text-2xl text-neonBlue"></i>
-              </div>
-              <p class="text-sm font-semibold text-white" id="placeholder-title">Estudio OBS 30 Listo</p>
-              <p class="text-xs text-slate-400 mt-1 max-w-md">Activa tu cámara o captura de pantalla arriba, o inicia transmisión con los controles inferiores.</p>
-            </div>
+  <main class="grid" id="productGrid"></main>
 
-            <div id="overlay-jr" class="absolute bottom-3 left-3 bg-obsidian/85 backdrop-blur border border-neonOrange/50 px-3 py-1.5 rounded-lg flex items-center gap-2.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-neonGreen"></span>
-              <div class="text-xs">
-                <span id="overlay-channel-tag" class="font-bold text-white">@JR_STREAM</span>
-                <span class="text-slate-400 mx-1">|</span>
-                <span class="text-neonBlue">Montana 2.0 Activa</span>
-              </div>
-            </div>
+  <button class="assistant-toggle" id="toggleChat">Asistente IA</button>
 
-            <div id="obs-discord-toast" class="hidden absolute top-4 right-4 bg-discord text-white px-4 py-2.5 rounded-xl shadow-xl border border-white/20 flex items-center gap-3">
-              <i class="fa-brands fa-discord text-xl"></i>
-              <div class="text-xs">
-                <p class="font-bold">Webhook Enviado a Discord</p>
-                <p class="text-indigo-100" id="obs-discord-toast-text">Notificación en vivo publicada</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- DOCKS OBS -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-layer-group text-neonBlue mr-1"></i> Escenas</h3>
-            <div class="space-y-1.5 flex-1 text-xs">
-              <button type="button" onclick="selectScene(this, 'Escena Principal (Cámara + Juego)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-white font-medium">1. Escena Principal</button>
-              <button type="button" onclick="selectScene(this, 'Solo Cámara / Charlando')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">2. Just Chatting</button>
-              <button type="button" onclick="selectScene(this, 'Gameplay Pantalla Completa')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">3. Gameplay Full</button>
-              <button type="button" onclick="selectScene(this, 'Vuelvo Enseguida (BRB)')" class="scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300">4. Vuelvo Enseguida</button>
-            </div>
-          </div>
-
-          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-photo-film text-neonOrange mr-1"></i> Fuentes</h3>
-            <div class="space-y-1.5 text-xs">
-              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
-                <span><i class="fa-solid fa-camera text-neonBlue mr-1.5"></i>Cámara Web</span>
-                <button type="button" onclick="toggleSource(this, 'obs-video')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
-              </div>
-              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
-                <span><i class="fa-solid fa-id-badge text-neonOrange mr-1.5"></i>Overlay JR Neon</span>
-                <button type="button" onclick="toggleSource(this, 'overlay-jr')" class="text-neonGreen"><i class="fa-solid fa-eye"></i></button>
-              </div>
-              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
-                <span><i class="fa-brands fa-discord text-discord mr-1.5"></i>Alerta Discord</span>
-                <button type="button" onclick="triggerDiscordBanner('¡Nuevo miembro en Discord!')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-bolt"></i></button>
-              </div>
-              <div class="flex items-center justify-between bg-card px-2.5 py-1.5 rounded-lg">
-                <span><i class="fa-solid fa-microphone text-neonGreen mr-1.5"></i>Micrófono Aux</span>
-                <span class="text-[10px] text-neonGreen">ACTIVO</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-sliders text-neonGreen mr-1"></i> Mezclador</h3>
-            <div class="space-y-2.5 text-xs">
-              <div>
-                <div class="flex justify-between mb-1"><span>Mic / Aux</span><button type="button" onclick="toggleMute('mic')" id="mute-mic" class="text-neonGreen"><i class="fa-solid fa-volume-high"></i></button></div>
-                <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-mic" class="vu-bar h-full bg-gradient-to-r from-neonGreen via-yellow-400 to-red-500 w-3/5"></div></div>
-                <input type="range" min="0" max="100" value="85" class="w-full accent-neonGreen h-1" />
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span>Escritorio</span><button type="button" onclick="toggleMute('desk')" id="mute-desk" class="text-neonBlue"><i class="fa-solid fa-volume-high"></i></button></div>
-                <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-desk" class="vu-bar h-full bg-gradient-to-r from-neonBlue to-purple-500 w-2/5"></div></div>
-                <input type="range" min="0" max="100" value="70" class="w-full accent-neonBlue h-1" />
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span>Discord Voz</span><button type="button" onclick="toggleMute('disc')" id="mute-disc" class="text-discord"><i class="fa-solid fa-volume-high"></i></button></div>
-                <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden mb-1"><div id="vu-disc" class="vu-bar h-full bg-discord w-1/3"></div></div>
-                <input type="range" min="0" max="100" value="80" class="w-full accent-indigo-500 h-1" />
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-tower-broadcast text-red-500 mr-1"></i> Controles</h3>
-            <div class="space-y-1.5 text-xs">
-              <button type="button" onclick="toggleStream()" id="btn-stream" class="w-full py-2 px-3 rounded-lg bg-neonBlue hover:bg-cyan-400 text-black font-bold transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-play"></i> Iniciar Transmisión
-              </button>
-              <button type="button" onclick="toggleRecord()" id="btn-record" class="w-full py-2 px-3 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white font-semibold transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-circle text-red-500"></i> Iniciar Grabación
-              </button>
-              <button type="button" onclick="switchTab('editor')" class="w-full py-2 px-3 rounded-lg bg-neonOrange/15 hover:bg-neonOrange/25 border border-neonOrange/40 text-neonOrange font-semibold transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-scissors"></i> Abrir Editor IA
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- COLUMNA DERECHA: CHAT + MONTANA 2.0 / DISCORD -->
-      <div class="lg:col-span-4 bg-panel border border-borderDark rounded-xl flex flex-col h-[calc(100vh-84px)] min-h-[540px]">
-        <div class="p-2.5 border-b border-borderDark flex items-center gap-2">
-          <button type="button" onclick="switchSideChat('stream')" id="side-btn-stream" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-neonBlue/20 text-neonBlue border border-neonBlue/40 flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-robot"></i> Chat + Montana 2.0
-          </button>
-          <button type="button" onclick="switchSideChat('discord')" id="side-btn-discord" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 hover:text-white border border-borderDark flex items-center justify-center gap-1.5">
-            <i class="fa-brands fa-discord text-discord"></i> Discord en App
-          </button>
-        </div>
-
-        <div id="side-view-stream" class="flex-1 flex flex-col overflow-hidden">
-          <div class="px-3 py-2 bg-obsidian/60 border-b border-borderDark flex items-center justify-between text-[11px]">
-            <span class="text-neonGreen flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-neonGreen"></span> Montana 2.0 Moderando</span>
-            <label class="flex items-center gap-1.5 cursor-pointer text-slate-400">
-              <input type="checkbox" id="montana-automod" checked class="accent-neonGreen" /> Auto-Mod
-            </label>
-          </div>
-          <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
-            <div class="bg-card/80 border border-neonBlue/25 rounded-lg p-2.5">
-              <span class="font-bold text-neonBlue"><i class="fa-solid fa-shield-cat mr-1"></i>Montana 2.0:</span>
-              <span class="text-slate-300">¡Estudio listo! Prueba <code class="text-neonGreen">!discord</code> o <code class="text-neonOrange">!editor</code>.</span>
-            </div>
-          </div>
-          <form onsubmit="sendChatMessage(event)" class="p-2.5 border-t border-borderDark flex gap-2">
-            <input type="text" id="chat-input" placeholder="Escribe en el chat..." class="flex-1 bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-neonBlue" />
-            <button type="submit" class="px-3 py-2 rounded-lg bg-neonBlue text-black font-bold text-xs hover:bg-cyan-400"><i class="fa-solid fa-paper-plane"></i></button>
-          </form>
-        </div>
-
-        <div id="side-view-discord" class="hidden flex-1 flex flex-col overflow-y-auto p-3 space-y-3">
-          <div class="bg-obsidian border border-discord/40 rounded-xl p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-brands fa-discord text-discord text-base"></i> Conexión Discord</span>
-              <span id="discord-conn-status" class="text-[10px] px-2 py-0.5 rounded bg-discord/20 text-indigo-300 font-semibold">Listo</span>
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">ID del Servidor Discord (Widget)</label>
-              <div class="flex gap-1.5">
-                <input type="text" id="discord-server-id" placeholder="Ej: 123456789012345678" class="flex-1 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white" />
-                <button type="button" onclick="loadDiscordWidget()" class="px-3 py-1.5 rounded-lg bg-discord hover:bg-indigo-500 text-white text-xs font-semibold">Cargar</button>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">URL de Webhook (Embeds en vivo)</label>
-              <input type="password" id="discord-webhook-url" placeholder="https://discord.com/api/webhooks/..." onchange="saveDiscordConfig()" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div class="flex items-center justify-between pt-1">
-              <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-                <input type="checkbox" id="discord-auto-live" checked onchange="saveDiscordConfig()" class="accent-indigo-500" /> Avisar al iniciar stream
-              </label>
-              <button type="button" onclick="sendManualDiscordEmbed()" class="px-2.5 py-1 rounded bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/40 text-neonGreen text-[11px] font-semibold">
-                <i class="fa-solid fa-paper-plane mr-1"></i>Enviar Embed
-              </button>
-            </div>
-          </div>
-          <div class="flex-1 min-h-[300px] bg-obsidian border border-borderDark rounded-xl overflow-hidden flex flex-col">
-            <div class="px-3 py-1.5 bg-card border-b border-borderDark flex items-center justify-between text-[11px] text-slate-400">
-              <span>Widget Oficial de Discord</span><span class="text-neonGreen">● En Línea</span>
-            </div>
-            <div id="discord-widget-container" class="flex-1 flex flex-col items-center justify-center p-4 text-center">
-              <i class="fa-brands fa-discord text-4xl text-discord mb-2"></i>
-              <p class="text-xs font-semibold text-white">Widget de Discord listo</p>
-              <p class="text-[11px] text-slate-400 mt-1">Pega el ID de tu servidor arriba y pulsa <strong>Cargar</strong>.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         APARTADO 2: EDITOR DE VIDEO IA (CAPCUT + FCP + AUDIO DSP + AUTO-CORTE IA)
-    ========================================================== -->
-    <section id="view-editor" class="hidden flex-1 flex flex-col p-3 gap-3">
-      <div class="bg-panel border border-borderDark rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="resetEditorProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold flex items-center gap-1.5">
-            <i class="fa-solid fa-file-circle-plus text-neonGreen"></i> Nuevo Archivo
-          </button>
-          <select id="project-aspect" onchange="applyProjectConfig()" class="bg-obsidian border border-borderDark rounded-lg px-2 py-1.5 text-xs text-slate-200">
-            <option value="16:9">Config: 16:9 YouTube (1920x1080)</option>
-            <option value="9:16">Config: 9:16 Reels/TikTok (1080x1920)</option>
-            <option value="1:1">Config: 1:1 Cuadrado (1080x1080)</option>
-          </select>
-
-          <label class="px-3 py-1.5 rounded-lg bg-neonOrange hover:bg-orange-500 text-black font-bold text-xs cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-film"></i> Importar Video
-            <input type="file" id="editor-file-input" accept="video/*" multiple class="hidden" onchange="handleVideoImport(event)" />
-          </label>
-          <label class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-music"></i> Importar Audio
-            <input type="file" id="editor-audio-input" accept="audio/*" multiple class="hidden" onchange="handleAudioImport(event)" />
-          </label>
-          <button type="button" onclick="createDemoProject()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-neonBlue font-semibold text-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Demo IA (Clips + Voz)
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="exportEditedVideo()" id="btn-export-video" class="px-3.5 py-1.5 rounded-lg bg-neonGreen hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-file-export"></i> Exportar .WEBM
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[360px]">
-        <div class="lg:col-span-3 bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
-              <span><i class="fa-solid fa-folder-tree text-neonOrange mr-1"></i> Medios & Pistas</span>
-              <span id="media-count" class="text-[11px] text-slate-500">0 medios</span>
-            </h3>
-            <div id="media-bin" class="space-y-1.5 max-h-48 overflow-y-auto text-xs">
-              <p class="text-slate-500 text-[11px] italic py-4 text-center">Importa videos/audios o pulsa "Demo IA".</p>
-            </div>
-          </div>
-
-          <div class="mt-3 pt-3 border-t border-borderDark">
-            <p class="text-[11px] font-bold text-neonBlue mb-1.5"><i class="fa-solid fa-keyboard mr-1"></i> Comandos Final Cut Pro</p>
-            <div class="grid grid-cols-2 gap-1 text-[10px] text-slate-300">
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Play/Pausa</span><strong class="text-white">Espacio / K</strong></div>
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Atrás/Adelante</span><strong class="text-white">J / L</strong></div>
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Cuchilla / Sel.</span><strong class="text-neonOrange">B / A</strong></div>
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Cortar Cabezal</span><strong class="text-neonOrange">⌘/Ctrl+B</strong></div>
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Punto In/Out</span><strong class="text-neonGreen">I / O</strong></div>
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Trim Inicio/Fin</span><strong class="text-white">Alt+[ / ]</strong></div>
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Fotograma</span><strong class="text-white">← / →</strong></div>
-              <div class="bg-obsidian px-2 py-1 rounded flex justify-between"><span>Deshacer</span><strong class="text-white">⌘/Ctrl+Z</strong></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-6 bg-panel border border-borderDark rounded-xl p-3 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs mb-2">
-            <span class="font-mono text-neonOrange font-bold text-sm" id="editor-timecode">00:00:00:00</span>
-            <div class="flex items-center gap-2 text-[11px] text-slate-400">
-              <span>In: <strong id="in-point-label" class="text-neonGreen">--:--</strong></span>
-              <span>Out: <strong id="out-point-label" class="text-neonGreen">--:--</strong></span>
-              <span id="playback-speed-badge" class="px-1.5 py-0.5 rounded bg-card text-neonBlue font-bold">1.0x</span>
-            </div>
-          </div>
-
-          <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-borderDark flex items-center justify-center">
-            <video id="editor-source-video" class="hidden" playsinline crossorigin="anonymous"></video>
-            <video id="editor-outgoing-video" class="hidden" muted playsinline crossorigin="anonymous"></video>
-            <canvas id="editor-preview-canvas" width="960" height="540" class="max-w-full max-h-full object-contain"></canvas>
-            <div id="editor-empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
-              <i class="fa-solid fa-clapperboard text-3xl text-slate-600 mb-2"></i>
-              <p class="text-xs text-slate-400">Monitor de Programa · Añade clips de video y audio o prueba "Demo IA"</p>
-            </div>
-            <div id="ai-listening-hud" class="hidden absolute top-3 left-3 bg-obsidian/90 border border-neonGreen/60 px-3 py-1.5 rounded-lg flex items-center gap-2 text-[11px]">
-              <span class="w-2 h-2 rounded-full bg-neonGreen animate-live"></span>
-              <span class="text-neonGreen font-bold">IA Escuchando Audio:</span>
-              <span id="ai-hud-status" class="text-slate-200">Analizando pausas...</span>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-center gap-3 mt-2.5">
-            <button type="button" onclick="stepFrame(-1)" title="Fotograma anterior (←)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-backward-step"></i></button>
-            <button type="button" onclick="shuttleReverse()" title="Rebobinar (J)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">J</button>
-            <button type="button" onclick="toggleEditorPlay()" id="btn-editor-play" title="Play/Pausa (Espacio / K)" class="w-10 h-10 rounded-full bg-neonOrange hover:bg-orange-500 text-black font-bold text-sm flex items-center justify-center shadow-lg shadow-neonOrange/20">
-              <i class="fa-solid fa-play"></i>
-            </button>
-            <button type="button" onclick="shuttleForward()" title="Avance rápido (L)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs font-bold">L</button>
-            <button type="button" onclick="stepFrame(1)" title="Fotograma siguiente (→)" class="w-8 h-8 rounded-lg bg-card hover:bg-slate-800 text-slate-300 text-xs"><i class="fa-solid fa-forward-step"></i></button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-3 bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-3 overflow-y-auto text-xs max-h-[465px]">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-borderDark pb-1.5 flex items-center justify-between">
-            <span><i class="fa-solid fa-sliders text-neonBlue mr-1"></i> Inspector CapCut</span>
-            <span id="inspector-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-neonBlue/20 text-neonBlue font-bold">Video V1</span>
-          </h3>
-
-          <div id="inspector-video-controls" class="space-y-2.5">
-            <div class="bg-obsidian/80 border border-neonBlue/30 rounded-lg p-2 space-y-1.5">
-              <span class="block text-neonBlue font-bold text-[11px]"><i class="fa-solid fa-wand-sparkles mr-1"></i> Transiciones</span>
-              <select id="inspector-transition" onchange="updateVideoTransition()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1 text-xs text-white">
-                <option value="none">Corte Seco</option>
-                <option value="fade-black">Fundido a Negro</option>
-                <option value="cross-dissolve">Disolución Cruzada</option>
-              </select>
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>Duración: <strong id="val-trans-dur" class="text-white">0.8s</strong></span>
-                <input type="range" id="inspector-trans-dur" min="0.3" max="1.8" step="0.1" value="0.8" oninput="updateVideoTransition()" class="w-24 accent-neonBlue h-1" />
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between mb-1"><span class="text-slate-300 font-semibold">Velocidad</span><span id="inspector-speed-val" class="text-neonBlue font-bold">1.0x</span></div>
-              <div class="grid grid-cols-5 gap-1">
-                <button type="button" onclick="setClipSpeed(0.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">0.5x</button>
-                <button type="button" onclick="setClipSpeed(1.0)" class="py-1 rounded bg-neonBlue/20 border border-neonBlue/40 text-neonBlue text-[11px] font-bold">1.0x</button>
-                <button type="button" onclick="setClipSpeed(1.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">1.5x</button>
-                <button type="button" onclick="setClipSpeed(2.0)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.0x</button>
-                <button type="button" onclick="setClipSpeed(2.5)" class="py-1 rounded bg-card hover:bg-slate-700 text-[11px]">2.5x</button>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-slate-300 font-semibold mb-1">Filtro de Video (LUT)</label>
-              <select id="inspector-filter" onchange="updateClipProps()" class="w-full bg-obsidian border border-borderDark rounded-lg px-2 py-1.5 text-xs text-white">
-                <option value="none">Normal (Sin filtro)</option>
-                <option value="contrast(1.25) saturate(1.35)">Cine Vibrante</option>
-                <option value="hue-rotate(180deg) saturate(1.6) contrast(1.15)">Cyberpunk Neon</option>
-                <option value="grayscale(1) contrast(1.4)">Blanco y Negro</option>
-                <option value="sepia(0.55) contrast(1.15)">Vintage VHS 90s</option>
-              </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <div class="flex justify-between text-[10px] text-slate-400"><span>Brillo</span><span id="val-brightness">100%</span></div>
-                <input type="range" id="adj-brightness" min="50" max="160" value="100" oninput="updateClipProps()" class="w-full accent-neonBlue h-1" />
-              </div>
-              <div>
-                <div class="flex justify-between text-[10px] text-slate-400"><span>Contraste</span><span id="val-contrast">100%</span></div>
-                <input type="range" id="adj-contrast" min="50" max="170" value="100" oninput="updateClipProps()" class="w-full accent-neonOrange h-1" />
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-obsidian/80 border border-purple-500/40 rounded-lg p-2 space-y-2">
-            <span class="block text-purple-300 font-bold text-[11px]"><i class="fa-solid fa-wave-square mr-1"></i> Filtros de Audio (DSP IA)</span>
-            <select id="inspector-audio-filter" onchange="updateAudioFilterPreset()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1.5 text-xs text-white">
-              <option value="none">Audio Natural (Sin filtro)</option>
-              <option value="voice-pro">Voz Podcast IA (Claridad + Compresor)</option>
-              <option value="noise-reduce">Reducción de Ruido / Limpieza</option>
-              <option value="bass-boost">Refuerzo de Graves (Bass Boost)</option>
-              <option value="radio-vhs">Efecto Radio / Megáfono</option>
-            </select>
-
-            <div id="inspector-audio-clip-extra" class="hidden space-y-1.5 pt-1 border-t border-borderDark">
-              <div class="flex justify-between text-[10px] text-slate-400"><span>Volumen Pista</span><span id="val-audio-vol" class="text-white font-bold">100%</span></div>
-              <input type="range" id="adj-audio-vol" min="0" max="150" value="100" oninput="updateAudioClipProps()" class="w-full accent-purple-500 h-1" />
-              <div class="flex justify-between text-[10px] text-slate-400"><span>Inicio (Offset)</span><span id="val-audio-offset" class="text-neonGreen font-bold">0.0s</span></div>
-              <input type="range" id="adj-audio-offset" min="0" max="30" step="0.2" value="0" oninput="updateAudioClipProps()" class="w-full accent-neonGreen h-1" />
-              <select id="adj-audio-track" onchange="updateAudioClipProps()" class="w-full bg-card border border-borderDark rounded px-2 py-1 text-[11px] text-white">
-                <option value="1">Pista A1 (Música / Base)</option>
-                <option value="2">Pista A2 (Voz en Off / SFX)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-borderDark space-y-1.5">
-            <span class="block text-slate-300 font-semibold"><i class="fa-solid fa-font text-neonGreen mr-1"></i> Tipografía & Títulos</span>
-            <input type="text" id="overlay-text-input" placeholder="Escribe un título..." oninput="updateOverlayText()" class="w-full bg-obsidian border border-borderDark rounded-lg px-2.5 py-1 text-xs text-white" />
-            <div class="grid grid-cols-3 gap-1">
-              <select id="overlay-text-font" onchange="updateOverlayText()" class="bg-obsidian border border-borderDark rounded px-1.5 py-1 text-[11px] text-white">
-                <option value="Inter, sans-serif">Moderno</option>
-                <option value="Impact, sans-serif">Impacto</option>
-                <option value="'Courier New', monospace">Tech</option>
-                <option value="Georgia, serif">Cine</option>
-              </select>
-              <select id="overlay-text-color" onchange="updateOverlayText()" class="bg-obsidian border border-borderDark rounded px-1.5 py-1 text-[11px] text-white">
-                <option value="#ffffff">Blanco</option>
-                <option value="#00ff88">Neón Verde</option>
-                <option value="#ff6b00">Neón Naranja</option>
-                <option value="#00d2ff">Neón Azul</option>
-              </select>
-              <select id="overlay-text-pos" onchange="updateOverlayText()" class="bg-obsidian border border-borderDark rounded px-1.5 py-1 text-[11px] text-white">
-                <option value="bottom">Abajo</option>
-                <option value="center">Centro</option>
-                <option value="top">Arriba</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- LÍNEA DE TIEMPO MULTIPISTA -->
-      <div class="bg-panel border border-borderDark rounded-xl p-3 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borderDark">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="setEditorTool('select')" id="tool-select" class="px-2.5 py-1 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue text-xs font-bold flex items-center gap-1">
-              <i class="fa-solid fa-arrow-pointer"></i> Selección (A)
-            </button>
-            <button type="button" onclick="setEditorTool('blade')" id="tool-blade" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1">
-              <i class="fa-solid fa-scissors text-neonOrange"></i> Cuchilla (B)
-            </button>
-            <button type="button" onclick="splitAtPlayhead()" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold">
-              Dividir (⌘B)
-            </button>
-            <button type="button" onclick="deleteSelectedClip()" class="px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs" title="Eliminar (Delete)">
-              <i class="fa-solid fa-trash"></i>
-            </button>
-            <button type="button" onclick="undoEditorAction()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs" title="Deshacer (⌘Z)">
-              <i class="fa-solid fa-rotate-left"></i>
-            </button>
-
-            <div class="flex flex-wrap items-center gap-1.5 pl-2 ml-1 border-l border-borderDark">
-              <button type="button" onclick="toggleLiveAIAutoCut()" id="btn-ai-live-cut" class="px-2.5 py-1 rounded-lg bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/50 text-neonGreen text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-ear-listen"></i> IA Escuchar & Cortar en Vivo: <span id="ai-live-state">OFF</span>
-              </button>
-              <button type="button" onclick="runBatchAISilenceCut()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-neonBlue/25 to-purple-600/25 hover:from-neonBlue/35 hover:to-purple-600/35 border border-neonBlue/50 text-white text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-robot text-neonBlue"></i> IA Auto-Cortar Pausas
-              </button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 text-xs text-slate-400">
-            <span id="ai-cut-counter" class="text-[11px] text-neonGreen font-semibold">0 cortes IA</span>
-            <input type="range" id="timeline-zoom" min="20" max="120" value="60" oninput="renderTimeline()" class="w-20 accent-neonOrange h-1" />
-          </div>
-        </div>
-
-        <div class="relative overflow-x-auto bg-obsidian rounded-lg border border-borderDark p-2 min-h-[205px]" id="timeline-scroll-area" onclick="seekTimelineFromClick(event)">
-          <div id="timeline-ruler" class="h-5 border-b border-borderDark relative text-[10px] text-slate-500 font-mono mb-2 ml-14"></div>
-
-          <div class="flex items-center gap-2 mb-1.5">
-            <span class="w-12 text-[10px] font-bold text-neonGreen shrink-0">T1</span>
-            <div id="track-t1" class="h-6 flex-1 bg-card/40 rounded relative flex items-center px-2 text-[11px] text-neonGreen/80">
-              <span id="t1-clip-bar" class="hidden px-2 py-0.5 rounded bg-neonGreen/20 border border-neonGreen/50 truncate">Título activo</span>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 mb-1.5">
-            <span class="w-12 text-[10px] font-bold text-neonBlue shrink-0">V1</span>
-            <div id="track-v1" class="h-12 flex-1 bg-card/60 rounded relative flex items-center overflow-hidden"></div>
-          </div>
-
-          <div class="flex items-center gap-2 mb-1.5">
-            <div class="w-12 shrink-0 flex items-center justify-between pr-1">
-              <span class="text-[10px] font-bold text-purple-400">A1</span>
-              <button type="button" onclick="toggleAudioTrackMute(event, 1)" id="mute-a1-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
-            </div>
-            <div id="track-a1" class="h-8 flex-1 bg-card/40 rounded relative overflow-hidden"></div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <div class="w-12 shrink-0 flex items-center justify-between pr-1">
-              <span class="text-[10px] font-bold text-neonOrange">A2</span>
-              <button type="button" onclick="toggleAudioTrackMute(event, 2)" id="mute-a2-btn" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-volume-high"></i></button>
-            </div>
-            <div id="track-a2" class="h-8 flex-1 bg-card/40 rounded relative overflow-hidden"></div>
-          </div>
-
-          <div id="timeline-playhead" style="left: 64px;" class="absolute top-0 bottom-0 w-0.5 bg-red-500 pointer-events-none z-20">
-            <div class="w-3 h-3 -ml-[5px] bg-red-500 rotate-45 transform origin-center"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         APARTADO 3: COMUNIDAD JR & ACTIVIDAD STREAM
-    ========================================================== -->
-    <section id="view-community" class="hidden flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-      <div class="bg-panel border border-borderDark rounded-xl p-4">
-        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-bolt text-neonBlue"></i> Actividad en Vivo</h2>
-        <div id="activity-feed" class="space-y-2 text-xs">
-          <div class="bg-card p-3 rounded-lg border border-borderDark flex justify-between items-center">
-            <span><i class="fa-solid fa-robot text-neonGreen mr-2"></i>Motor IA Auto-Corte & DSP Audio listos</span>
-            <span class="text-slate-400">Ahora</span>
-          </div>
-        </div>
-      </div>
-      <div class="bg-panel border border-borderDark rounded-xl p-4">
-        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-trophy text-neonOrange"></i> Logros Comunidad JR</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="bg-card border border-neonOrange/40 p-3 rounded-xl">
-            <p class="font-bold text-neonOrange"><i class="fa-solid fa-fire mr-1"></i> Postproductor IA</p>
-            <p class="text-slate-400 mt-1">Edición multipista con corte automático por escucha.</p>
-          </div>
-          <div class="bg-card border border-neonBlue/40 p-3 rounded-xl">
-            <p class="font-bold text-neonBlue"><i class="fa-solid fa-scissors mr-1"></i> Flujo FCP + CapCut</p>
-            <p class="text-slate-400 mt-1">Atajos J-K-L y Cmd/Ctrl+B integrados.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         APARTADO 4: CONFIGURACIÓN, SEGURIDAD OTP/VOZ & BYOK
-    ========================================================== -->
-    <section id="view-security" class="hidden flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-      <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-4">
-        <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-fingerprint text-purple-400"></i> Verificación OTP + Biometría por Voz</h2>
-        <div class="bg-obsidian border border-borderDark rounded-xl p-3 space-y-2.5 text-xs">
-          <p class="text-slate-300 font-semibold">1. Código OTP de Seguridad (6 dígitos)</p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="generateOTP()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold">Generar OTP</button>
-            <input type="text" id="otp-input" maxlength="6" placeholder="OTP" class="w-28 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-center font-mono text-white" />
-            <button type="button" onclick="verifyOTP()" class="px-3 py-1.5 rounded-lg bg-neonGreen text-black font-bold">Validar</button>
-          </div>
-          <p id="otp-status" class="text-[11px] text-slate-400">Estado OTP: Pendiente</p>
-        </div>
-        <div class="bg-obsidian border border-borderDark rounded-xl p-3 space-y-2.5 text-xs">
-          <p class="text-slate-300 font-semibold">2. Autenticación Vocal</p>
-          <button type="button" onclick="runVoiceBiometrics()" class="px-4 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue font-bold flex items-center gap-2">
-            <i class="fa-solid fa-microphone-lines"></i> Iniciar Escaneo Vocal
-          </button>
-          <p id="voice-status" class="text-[11px] text-slate-400">Huella vocal: Sin verificar</p>
-        </div>
-      </div>
-
-      <div class="bg-panel border border-borderDark rounded-xl p-4 space-y-3 text-xs">
-        <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gear text-neonGreen"></i> Configuración del Estudio & BYOK (localStorage)</h2>
-        <div>
-          <label class="block text-slate-300 mb-1">Nombre del Canal / Streamer</label>
-          <input type="text" id="byok-channel-name" placeholder="JR STREAM" class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white" />
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">Formato / Resolución Predeterminada</label>
-          <select id="settings-default-aspect" class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white">
-            <option value="16:9">16:9 Horizontal (1920x1080)</option>
-            <option value="9:16">9:16 Vertical Reels/TikTok (1080x1920)</option>
-            <option value="1:1">1:1 Cuadrado (1080x1080)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">Gemini API Key</label>
-          <input type="password" id="byok-gemini-key" placeholder="AIzaSy..." class="w-full bg-obsidian border border-borderDark rounded-lg px-3 py-2 text-white" />
-        </div>
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button type="button" onclick="saveBYOKSettings()" class="px-4 py-2 rounded-lg bg-neonGreen text-black font-bold hover:bg-emerald-400">Guardar Configuración</button>
-          <button type="button" onclick="logoutSession()" class="px-4 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold">Cerrar Sesión</button>
-        </div>
-        <p id="settings-save-status" class="text-[11px] text-slate-400"></p>
-      </div>
-    </section>
-  </main>
+  <aside class="assistant-panel" id="chatPanel" aria-label="Asistente de compras">
+    <div class="assistant-header">
+      <span>Asistente de Compras</span>
+      <button id="closeChat" style="background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <div class="assistant-messages" id="chatMessages">
+      <div class="msg bot">¡Hola! Dime qué buscas (tecnología, hogar o gaming) o tu presupuesto y te recomiendo opciones del catálogo.</div>
+    </div>
+    <form class="assistant-form" id="chatForm">
+      <input id="chatInput" type="text" placeholder="Escribe aquí..." required />
+      <button type="submit">Enviar</button>
+    </form>
+  </aside>
 
   <script>
-    const state = {
-      activeTab: 'studio',
-      isStreaming: false,
-      isRecording: false,
-      isMirrored: false,
-      streamSeconds: 0,
-      streamInterval: null,
-      mutes: { mic: false, desk: false, disc: false },
-      generatedOTP: null,
-      editor: {
-        tool: 'select',
-        clips: [],
-        audioClips: [],
-        audioTrackMuted: { 1: false, 2: false },
-        audioFilterPreset: 'none',
-        selectedItem: null,
-        playhead: 0,
-        isPlaying: false,
-        shuttleRate: 1,
-        inPoint: null,
-        outPoint: null,
-        overlayText: '',
-        overlayFont: 'Inter, sans-serif',
-        overlayColor: '#ffffff',
-        overlayPos: 'bottom',
-        history: [],
-        aiLiveListening: false,
-        aiWasSpeaking: false,
-        aiSilenceFrames: 0,
-        aiLastCutTime: -1,
-        aiCutCount: 0
+    // Cambia TU_TAG_AQUI por tu etiqueta real de afiliado
+    const AFFILIATE_TAG = "TU_TAG_AQUI";
+
+    const PRODUCTS = [
+      {
+        id: 1,
+        title: "Audífonos Inalámbricos ANC",
+        category: "Tecnología",
+        price: "$59.99",
+        desc: "Cancelación activa de ruido, batería de larga duración y carga rápida USB-C.",
+        url: `https://www.amazon.com/dp/B000000001?tag=${AFFILIATE_TAG}`
+      },
+      {
+        id: 2,
+        title: "Lámpara LED Inteligente RGB",
+        category: "Hogar",
+        price: "$29.99",
+        desc: "Control por app o voz, escenas de iluminación y bajo consumo energético.",
+        url: `https://www.amazon.com/dp/B000000002?tag=${AFFILIATE_TAG}`
+      },
+      {
+        id: 3,
+        title: "Teclado Mecánico Compacto",
+        category: "Gaming",
+        price: "$64.99",
+        desc: "Respuesta rápida, retroiluminación personalizable y estructura resistente.",
+        url: `https://www.amazon.com/dp/B000000003?tag=${AFFILIATE_TAG}`
+      },
+      {
+        id: 4,
+        title: "Hub USB-C Multipuerto 7-en-1",
+        category: "Tecnología",
+        price: "$34.99",
+        desc: "Salida HDMI 4K, puertos USB 3.0 y lector de tarjetas SD/TF en aluminio.",
+        url: `https://www.amazon.com/dp/B000000004?tag=${AFFILIATE_TAG}`
       }
-    };
+    ];
 
-    let audioCtx = null;
-    const connectedMediaNodes = new WeakMap();
+    let activeCategory = "Todos";
+    const grid = document.getElementById("productGrid");
+    const searchInput = document.getElementById("searchInput");
 
-    function ensureAudioDSP(mediaEl) {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (!audioCtx || !mediaEl) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-
-      if (!connectedMediaNodes.has(mediaEl)) {
-        try {
-          const source = audioCtx.createMediaElementSource(mediaEl);
-          const filter = audioCtx.createBiquadFilter();
-          const compressor = audioCtx.createDynamicsCompressor();
-          source.connect(filter);
-          filter.connect(compressor);
-          compressor.connect(audioCtx.destination);
-          connectedMediaNodes.set(mediaEl, { filter, compressor });
-        } catch (e) {}
-      }
-      applyFilterSettingsToNode(connectedMediaNodes.get(mediaEl));
-    }
-
-    function applyFilterSettingsToNode(nodes) {
-      if (!nodes || !audioCtx) return;
-      const preset = state.editor.audioFilterPreset;
-      const { filter, compressor } = nodes;
-      const now = audioCtx.currentTime;
-
-      filter.type = 'allpass';
-      filter.frequency.setValueAtTime(1000, now);
-      filter.Q.setValueAtTime(1, now);
-      filter.gain.setValueAtTime(0, now);
-      compressor.threshold.setValueAtTime(-12, now);
-      compressor.ratio.setValueAtTime(2, now);
-
-      if (preset === 'voice-pro') {
-        filter.type = 'peaking';
-        filter.frequency.setValueAtTime(3200, now);
-        filter.Q.setValueAtTime(1.2, now);
-        filter.gain.setValueAtTime(7, now);
-        compressor.threshold.setValueAtTime(-26, now);
-        compressor.ratio.setValueAtTime(6, now);
-      } else if (preset === 'noise-reduce') {
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1400, now);
-        filter.Q.setValueAtTime(0.65, now);
-      } else if (preset === 'bass-boost') {
-        filter.type = 'lowshelf';
-        filter.frequency.setValueAtTime(160, now);
-        filter.gain.setValueAtTime(11, now);
-      } else if (preset === 'radio-vhs') {
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1100, now);
-        filter.Q.setValueAtTime(2.5, now);
-      }
-    }
-
-    function updateAudioFilterPreset() {
-      state.editor.audioFilterPreset = document.getElementById('inspector-audio-filter').value;
-      const vid = document.getElementById('editor-source-video');
-      ensureAudioDSP(vid);
-      state.editor.audioClips.forEach(a => ensureAudioDSP(a.audioEl));
-      logActivity(`Filtro de audio aplicado: ${state.editor.audioFilterPreset}`);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadSavedSettings();
-      startSimulatedVUMeters();
-      renderTimeline();
-      requestAnimationFrame(editorRenderLoop);
-    });
-
-    function applyChannelBranding(name) {
-      const clean = (name || 'JR STREAM').trim();
-      document.getElementById('header-brand-title').innerHTML = `${escapeHtml(clean)} <span class="text-neonBlue">+ Montana 2.0</span>`;
-      const tag = clean.startsWith('@') ? clean : `@${clean.replace(/\s+/g, '_')}`;
-      document.getElementById('overlay-channel-tag').textContent = tag;
-    }
-
-    function loadSavedSettings() {
-      document.getElementById('discord-server-id').value = localStorage.getItem('jr_discord_server_id') || '';
-      document.getElementById('discord-webhook-url').value = localStorage.getItem('jr_discord_webhook') || '';
-      document.getElementById('discord-auto-live').checked = localStorage.getItem('jr_discord_autolive') !== 'false';
-      document.getElementById('byok-gemini-key').value = localStorage.getItem('jr_byok_gemini') || '';
-      const chName = localStorage.getItem('jr_channel_name') || 'JR STREAM';
-      document.getElementById('byok-channel-name').value = chName;
-      applyChannelBranding(chName);
-
-      const savedAspect = localStorage.getItem('jr_default_aspect') || '16:9';
-      document.getElementById('settings-default-aspect').value = savedAspect;
-      document.getElementById('project-aspect').value = savedAspect;
-      applyProjectConfig();
-
-      if (document.getElementById('discord-server-id').value) loadDiscordWidget();
-    }
-
-    function switchTab(tab) {
-      state.activeTab = tab;
-      ['studio', 'editor', 'community', 'security'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        btn.className = t === tab
-          ? 'whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition'
-          : 'whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition';
+    function renderProducts() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter((p) => {
+        const matchesCat = activeCategory === "Todos" || p.category === activeCategory;
+        const matchesTerm =
+          p.title.toLowerCase().includes(term) ||
+          p.desc.toLowerCase().includes(term) ||
+          p.category.toLowerCase().includes(term);
+        return matchesCat && matchesTerm;
       });
-      if (tab === 'editor') renderTimeline();
-    }
 
-    function logoutSession() {
-      localStorage.clear();
-      document.getElementById('discord-server-id').value = '';
-      document.getElementById('discord-webhook-url').value = '';
-      document.getElementById('byok-gemini-key').value = '';
-      document.getElementById('byok-channel-name').value = 'JR STREAM';
-      document.getElementById('settings-default-aspect').value = '16:9';
-      document.getElementById('project-aspect').value = '16:9';
-      document.getElementById('discord-widget-container').innerHTML = `
-        <i class="fa-brands fa-discord text-4xl text-discord mb-2"></i>
-        <p class="text-xs font-semibold text-white">Widget de Discord listo</p>
-        <p class="text-[11px] text-slate-400 mt-1">Pega el ID de tu servidor arriba y pulsa <strong>Cargar</strong>.</p>`;
-      applyChannelBranding('JR STREAM');
-      applyProjectConfig();
-      resetEditorProject();
-      logActivity('Sesión cerrada y datos locales limpiados');
-      document.getElementById('settings-save-status').textContent = 'Sesión cerrada y datos locales borrados.';
-    }
-
-    function switchSideChat(panel) {
-      document.getElementById('side-view-stream').classList.toggle('hidden', panel !== 'stream');
-      document.getElementById('side-view-discord').classList.toggle('hidden', panel !== 'discord');
-      document.getElementById('side-btn-stream').className = panel === 'stream'
-        ? 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-neonBlue/20 text-neonBlue border border-neonBlue/40 flex items-center justify-center gap-1.5'
-        : 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 border border-borderDark flex items-center justify-center gap-1.5';
-      document.getElementById('side-btn-discord').className = panel === 'discord'
-        ? 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-discord/25 text-indigo-300 border border-discord/60 flex items-center justify-center gap-1.5'
-        : 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-card text-slate-300 border border-borderDark flex items-center justify-center gap-1.5';
-    }
-
-    async function startCamera() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        const video = document.getElementById('obs-video');
-        video.srcObject = stream;
-        video.classList.remove('hidden');
-        document.getElementById('obs-placeholder').classList.add('hidden');
-      } catch (e) {
-        triggerDiscordBanner('No se pudo acceder a la cámara en este navegador');
-      }
-    }
-
-    async function shareScreen() {
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-        const video = document.getElementById('obs-video');
-        video.srcObject = stream;
-        video.classList.remove('hidden');
-        document.getElementById('obs-placeholder').classList.add('hidden');
-      } catch (e) {}
-    }
-
-    function toggleMirror() {
-      state.isMirrored = !state.isMirrored;
-      document.getElementById('obs-video').classList.toggle('mirror-video', state.isMirrored);
-      document.getElementById('mirror-state').textContent = state.isMirrored ? 'ON' : 'OFF';
-    }
-
-    function selectScene(btn, name) {
-      document.querySelectorAll('.scene-item').forEach(el => el.className = 'scene-item w-full text-left px-2.5 py-2 rounded-lg bg-card hover:bg-slate-800 text-slate-300');
-      btn.className = 'scene-item w-full text-left px-2.5 py-2 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-white font-medium';
-      document.getElementById('active-scene-label').textContent = name;
-      document.getElementById('placeholder-title').textContent = name;
-    }
-
-    function toggleSource(btn, id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const hidden = el.classList.toggle('hidden');
-      btn.innerHTML = hidden ? '<i class="fa-solid fa-eye-slash text-slate-500"></i>' : '<i class="fa-solid fa-eye text-neonGreen"></i>';
-    }
-
-    function toggleMute(ch) {
-      state.mutes[ch] = !state.mutes[ch];
-      document.getElementById(`mute-${ch}`).innerHTML = state.mutes[ch] ? '<i class="fa-solid fa-volume-xmark text-red-500"></i>' : '<i class="fa-solid fa-volume-high"></i>';
-    }
-
-    function startSimulatedVUMeters() {
-      setInterval(() => {
-        ['mic', 'desk', 'disc'].forEach(ch => {
-          const bar = document.getElementById(`vu-${ch}`);
-          if (bar) bar.style.width = state.mutes[ch] ? '0%' : `${15 + Math.floor(Math.random() * 68)}%`;
-        });
-        document.getElementById('cpu-stat').textContent = `${10 + Math.floor(Math.random() * 8)}%`;
-      }, 220);
-    }
-
-    function toggleStream() {
-      state.isStreaming = !state.isStreaming;
-      const btn = document.getElementById('btn-stream');
-      const badge = document.getElementById('live-badge');
-      if (state.isStreaming) {
-        btn.innerHTML = '<i class="fa-solid fa-stop"></i> Detener Transmisión';
-        btn.className = 'w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold flex items-center justify-center gap-2';
-        badge.classList.remove('hidden');
-        state.streamInterval = setInterval(() => { state.streamSeconds++; }, 1000);
-        if (document.getElementById('discord-auto-live').checked) {
-          sendDiscordWebhookEmbed('🔴 ¡ESTAMOS EN VIVO EN JR STREAM!', 'Transmisión iniciada. Únete al directo.', 16738816);
-        }
-      } else {
-        btn.innerHTML = '<i class="fa-solid fa-play"></i> Iniciar Transmisión';
-        btn.className = 'w-full py-2 px-3 rounded-lg bg-neonBlue hover:bg-cyan-400 text-black font-bold flex items-center justify-center gap-2';
-        badge.classList.add('hidden');
-        clearInterval(state.streamInterval);
-      }
-    }
-
-    function toggleRecord() {
-      state.isRecording = !state.isRecording;
-      document.getElementById('rec-badge').classList.toggle('hidden', !state.isRecording);
-      document.getElementById('btn-record').innerHTML = state.isRecording
-        ? '<i class="fa-solid fa-square text-neonOrange"></i> Detener Grabación'
-        : '<i class="fa-solid fa-circle text-red-500"></i> Iniciar Grabación';
-    }
-
-    function saveDiscordConfig() {
-      localStorage.setItem('jr_discord_server_id', document.getElementById('discord-server-id').value.trim());
-      localStorage.setItem('jr_discord_webhook', document.getElementById('discord-webhook-url').value.trim());
-      localStorage.setItem('jr_discord_autolive', document.getElementById('discord-auto-live').checked);
-    }
-
-    function loadDiscordWidget() {
-      const serverId = document.getElementById('discord-server-id').value.trim();
-      if (!serverId) {
-        triggerDiscordBanner('Ingresa primero el ID del servidor de Discord');
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;">No se encontraron productos con ese filtro.</p>`;
         return;
       }
-      saveDiscordConfig();
-      document.getElementById('discord-widget-container').innerHTML = `
-        <iframe src="https://discord.com/widget?id=${encodeURIComponent(serverId)}&theme=dark" width="100%" height="100%" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" class="w-full h-full min-h-[310px]"></iframe>`;
-      document.getElementById('discord-conn-status').textContent = 'Widget Activo';
+
+      grid.innerHTML = filtered
+        .map(
+          (p) => `
+          <article class="card">
+            <div>
+              <div class="card-cat">${p.category}</div>
+              <h3>${p.title}</h3>
+              <p>${p.desc}</p>
+            </div>
+            <div class="price-row">
+              <span class="price">${p.price}</span>
+              <a class="btn-buy" href="${p.url}" target="_blank" rel="noopener noreferrer nofollow sponsored">Ver oferta</a>
+            </div>
+          </article>
+        `
+        )
+        .join("");
     }
 
-    async function sendDiscordWebhookEmbed(title, description, color = 5793266) {
-      const url = document.getElementById('discord-webhook-url').value.trim();
-      triggerDiscordBanner(title);
-      if (!url) return;
-      try {
-        await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: 'JR STREAM · Montana 2.0', embeds: [{ title, description, color }] })
-        });
-      } catch (e) {}
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    searchInput.addEventListener("input", renderProducts);
+    renderProducts();
+
+    // Lógica del asistente
+    const chatPanel = document.getElementById("chatPanel");
+    const toggleChat = document.getElementById("toggleChat");
+    const closeChat = document.getElementById("closeChat");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+
+    toggleChat.addEventListener("click", () => chatPanel.classList.toggle("open"));
+    closeChat.addEventListener("click", () => chatPanel.classList.remove("open"));
+
+    function appendMsg(text, sender) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    function sendManualDiscordEmbed() {
-      sendDiscordWebhookEmbed('📢 Anuncio JR STREAM', '¡Estamos activos en el estudio editando clips con IA!', 5793266);
+    function getLocalRecommendation(prompt) {
+      const q = prompt.toLowerCase();
+      if (q.includes("gaming") || q.includes("juego") || q.includes("teclado")) {
+        return "Para gaming te sugiero el Teclado Mecánico Compacto ($64.99). ¿Buscas algo más económico o algún accesorio en especial?";
+      }
+      if (q.includes("hogar") || q.includes("luz") || q.includes("lámpara") || q.includes("lampara")) {
+        return "En Hogar destaca la Lámpara LED Inteligente RGB ($29.99), ideal para ambientar espacios fácilmente.";
+      }
+      if (q.includes("audio") || q.includes("audífono") || q.includes("audifono") || q.includes("usb") || q.includes("tec")) {
+        return "En Tecnología tienes los Audífonos Inalámbricos ANC ($59.99) y el Hub USB-C 7-en-1 ($34.99).";
+      }
+      return "Tenemos opciones de Tecnología, Hogar y Gaming. Dime qué necesitas o qué presupuesto manejas y te guío.";
     }
 
-    function triggerDiscordBanner(text) {
-      const toast = document.getElementById('obs-discord-toast');
-      document.getElementById('obs-discord-toast-text').textContent = text;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3500);
-    }
-
-    function sendChatMessage(e) {
+    chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
+      const text = chatInput.value.trim();
       if (!text) return;
-      input.value = '';
-      if (document.getElementById('montana-automod').checked && ['spam', 'scam'].some(w => text.toLowerCase().includes(w))) {
-        appendChat('Montana 2.0', '⚠️ Mensaje bloqueado por Auto-Mod.', 'text-neonOrange');
-        return;
-      }
-      appendChat('Tú', text, 'text-neonGreen');
-      if (text.toLowerCase() === '!discord') appendChat('Montana 2.0', 'Abre la pestaña "Discord en App" arriba.', 'text-neonBlue');
-      if (text.toLowerCase() === '!editor') appendChat('Montana 2.0', 'Editor IA activo con Auto-Corte por escucha y filtros DSP.', 'text-neonBlue');
-    }
-
-    function appendChat(author, msg, colorClass) {
-      const box = document.getElementById('chat-messages');
-      const div = document.createElement('div');
-      div.className = 'bg-card/70 rounded-lg px-2.5 py-1.5';
-      div.innerHTML = `<span class="font-bold ${colorClass}">${escapeHtml(author)}:</span> <span class="text-slate-200">${escapeHtml(msg)}</span>`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function resetEditorProject() {
-      pauseAllAudioClips();
-      document.getElementById('editor-source-video').pause();
-      state.editor.clips = [];
-      state.editor.audioClips = [];
-      state.editor.playhead = 0;
-      state.editor.isPlaying = false;
-      state.editor.aiCutCount = 0;
-      document.getElementById('ai-cut-counter').textContent = '0 cortes IA';
-      document.getElementById('editor-empty-state').classList.remove('hidden');
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    function applyProjectConfig() {
-      const ratio = document.getElementById('project-aspect').value;
-      const canvas = document.getElementById('editor-preview-canvas');
-      const resLabel = document.getElementById('studio-res-label');
-      if (ratio === '9:16') {
-        canvas.width = 540; canvas.height = 960;
-        if (resLabel) resLabel.textContent = '1080x1920 (9:16) · 60fps';
-      } else if (ratio === '1:1') {
-        canvas.width = 720; canvas.height = 720;
-        if (resLabel) resLabel.textContent = '1080x1080 (1:1) · 60fps';
-      } else {
-        canvas.width = 960; canvas.height = 540;
-        if (resLabel) resLabel.textContent = '1920x1080 (16:9) · 60fps';
-      }
-      drawEditorCanvas();
-    }
-
-    function saveEditorHistory() {
-      state.editor.history.push({
-        clips: JSON.parse(JSON.stringify(state.editor.clips)),
-        audioClips: state.editor.audioClips.map(a => ({
-          id: a.id, track: a.track, name: a.name, url: a.url,
-          timelineStart: a.timelineStart, sourceStart: a.sourceStart,
-          sourceEnd: a.sourceEnd, volume: a.volume, envelope: a.envelope
-        }))
-      });
-      if (state.editor.history.length > 25) state.editor.history.shift();
-    }
-
-    function undoEditorAction() {
-      if (!state.editor.history.length) return;
-      pauseAllAudioClips();
-      const prev = state.editor.history.pop();
-      state.editor.clips = prev.clips;
-      state.editor.audioClips = prev.audioClips.map(a => ({ ...a, audioEl: new Audio(a.url) }));
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    async function extractAudioEnvelope(arrayBuffer, fallbackDuration) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
-        const channel = decoded.getChannelData(0);
-        const step = Math.floor(decoded.sampleRate * 0.1);
-        const env = [];
-        for (let i = 0; i < channel.length; i += step) {
-          let sum = 0;
-          const end = Math.min(channel.length, i + step);
-          for (let j = i; j < end; j++) sum += channel[j] * channel[j];
-          env.push(Math.sqrt(sum / (end - i)));
-        }
-        return env;
-      } catch (e) {
-        return new Array(Math.ceil(fallbackDuration * 10)).fill(0.05);
-      }
-    }
-
-    function handleVideoImport(e) {
-      Array.from(e.target.files).forEach(async file => {
-        const url = URL.createObjectURL(file);
-        const buf = await file.arrayBuffer();
-        const tempVid = document.createElement('video');
-        tempVid.preload = 'metadata';
-        tempVid.src = url;
-        tempVid.onloadedmetadata = async () => {
-          const dur = tempVid.duration || 8;
-          const envelope = await extractAudioEnvelope(buf, dur);
-          addClipToTimeline(file.name, url, dur, 'none', envelope);
-        };
-      });
-    }
-
-    function handleAudioImport(e) {
-      Array.from(e.target.files).forEach(async file => {
-        const url = URL.createObjectURL(file);
-        const buf = await file.arrayBuffer();
-        const audioEl = new Audio(url);
-        audioEl.preload = 'metadata';
-        audioEl.onloadedmetadata = async () => {
-          const dur = audioEl.duration || 10;
-          const envelope = await extractAudioEnvelope(buf, dur);
-          const track = state.editor.audioClips.some(a => a.track === 1) ? 2 : 1;
-          addAudioClipToTimeline(file.name, url, dur, track, 0, envelope);
-        };
-      });
-    }
-
-    function createDemoProject() {
-      const makeClip = (label, bg, box, trans) => new Promise(resolve => {
-        const c = document.createElement('canvas'); c.width = 640; c.height = 360;
-        const ctx = c.getContext('2d');
-        const rec = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm' });
-        const chunks = [];
-        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-        rec.onstop = () => resolve({ url: URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })), trans });
-        rec.start();
-        let f = 0;
-        const timer = setInterval(() => {
-          ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 360);
-          ctx.fillStyle = box; ctx.fillRect(50 + (f * 5) % 450, 130, 95, 95);
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(label, 120, 80);
-          if (++f >= 90) { clearInterval(timer); rec.stop(); }
-        }, 33);
-      });
-
-      const makeSegmentedAudio = () => {
-        const sr = 22050, dur = 6, total = sr * dur;
-        const buf = new ArrayBuffer(44 + total * 2), v = new DataView(buf);
-        const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-        w(0, 'RIFF'); v.setUint32(4, 36 + total * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
-        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-        v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
-        v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, total * 2, true);
-
-        const envelope = [];
-        for (let i = 0; i < total; i++) {
-          const t = i / sr;
-          const active = (t >= 0.2 && t <= 1.5) || (t >= 2.2 && t <= 3.6) || (t >= 4.3 && t <= 5.7);
-          const sample = active ? Math.sin(2 * Math.PI * 330 * t) * 0.45 : 0;
-          v.setInt16(44 + i * 2, sample * 32767, true);
-          if (i % Math.floor(sr * 0.1) === 0) envelope.push(active ? 0.32 : 0.0);
-        }
-        return { url: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), envelope };
-      };
-
-      Promise.all([
-        makeClip('CLIP 1 · INTRO HABLANDO', '#0f172a', '#ff6b00', 'fade-black'),
-        makeClip('CLIP 2 · REACCIÓN EN VIVO', '#1e1b4b', '#00d2ff', 'cross-dissolve')
-      ]).then(([c1, c2]) => {
-        const aud = makeSegmentedAudio();
-        addClipToTimeline('Voz_Intro_01.webm', c1.url, 3.0, c1.trans, aud.envelope.slice(0, 30));
-        addClipToTimeline('Voz_Reaccion_02.webm', c2.url, 3.0, c2.trans, aud.envelope.slice(30, 60));
-        addAudioClipToTimeline('Locucion_3_Frases.wav', aud.url, 6.0, 1, 0, aud.envelope);
-      });
-    }
-
-    function addClipToTimeline(name, url, duration, transitionIn = 'none', envelope = []) {
-      saveEditorHistory();
-      const clip = {
-        id: 'vid_' + Date.now() + Math.random().toString(36).slice(2, 5),
-        name, url, sourceStart: 0, sourceEnd: duration, duration,
-        speed: 1.0, filter: 'none', brightness: 100, contrast: 100,
-        transitionIn, transitionDuration: 0.8, envelope
-      };
-      state.editor.clips.push(clip);
-      selectEditorItem('video', clip.id);
-      document.getElementById('editor-empty-state').classList.add('hidden');
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    function addAudioClipToTimeline(name, url, duration, track = 1, timelineStart = 0, envelope = []) {
-      saveEditorHistory();
-      const audioEl = new Audio(url);
-      audioEl.preload = 'auto';
-      const aClip = {
-        id: 'aud_' + Date.now() + Math.random().toString(36).slice(2, 5),
-        track, name, url, timelineStart, sourceStart: 0, sourceEnd: duration,
-        volume: 100, audioEl, envelope
-      };
-      state.editor.audioClips.push(aClip);
-      selectEditorItem('audio', aClip.id);
-      document.getElementById('editor-empty-state').classList.add('hidden');
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    function selectEditorItem(type, id) {
-      state.editor.selectedItem = { type, id };
-      const vidCtrl = document.getElementById('inspector-video-controls');
-      const audExtra = document.getElementById('inspector-audio-clip-extra');
-      const badge = document.getElementById('inspector-target-badge');
-
-      if (type === 'video') {
-        vidCtrl.classList.remove('hidden');
-        audExtra.classList.add('hidden');
-        badge.textContent = 'Video V1';
-        const c = state.editor.clips.find(x => x.id === id);
-        if (c) {
-          document.getElementById('inspector-transition').value = c.transitionIn || 'none';
-          document.getElementById('inspector-trans-dur').value = c.transitionDuration || 0.8;
-          document.getElementById('val-trans-dur').textContent = `${(c.transitionDuration || 0.8).toFixed(1)}s`;
-          document.getElementById('inspector-speed-val').textContent = `${c.speed}x`;
-          document.getElementById('inspector-filter').value = c.filter;
-        }
-      } else {
-        vidCtrl.classList.add('hidden');
-        audExtra.classList.remove('hidden');
-        const a = state.editor.audioClips.find(x => x.id === id);
-        if (a) {
-          badge.textContent = `Audio A${a.track}`;
-          document.getElementById('adj-audio-vol').value = a.volume;
-          document.getElementById('val-audio-vol').textContent = `${a.volume}%`;
-          document.getElementById('adj-audio-offset').value = a.timelineStart;
-          document.getElementById('val-audio-offset').textContent = `${a.timelineStart.toFixed(1)}s`;
-          document.getElementById('adj-audio-track').value = String(a.track);
-        }
-      }
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    function getSelectedVideoClip() {
-      if (state.editor.selectedItem?.type === 'video') {
-        return state.editor.clips.find(c => c.id === state.editor.selectedItem.id) || state.editor.clips[0] || null;
-      }
-      return state.editor.clips[0] || null;
-    }
-
-    function renderMediaBin() {
-      const bin = document.getElementById('media-bin');
-      const total = state.editor.clips.length + state.editor.audioClips.length;
-      document.getElementById('media-count').textContent = `${total} medios`;
-      if (!total) {
-        bin.innerHTML = '<p class="text-slate-500 text-[11px] italic py-4 text-center">Importa videos/audios o pulsa "Demo IA".</p>';
-        return;
-      }
-      bin.innerHTML =
-        state.editor.clips.map((c, i) => `<div onclick="selectEditorItem('video','${c.id}')" class="p-2 rounded-lg border cursor-pointer flex justify-between ${state.editor.selectedItem?.id === c.id ? 'bg-neonBlue/15 border-neonBlue text-white' : 'bg-card border-borderDark text-slate-300'}"><span class="truncate">${i + 1}. ${escapeHtml(c.name)}</span><span class="text-[10px] text-slate-400">${((c.sourceEnd - c.sourceStart) / c.speed).toFixed(1)}s</span></div>`).join('') +
-        state.editor.audioClips.map(a => `<div onclick="selectEditorItem('audio','${a.id}')" class="p-2 rounded-lg border cursor-pointer flex justify-between ${state.editor.selectedItem?.id === a.id ? 'bg-purple-500/20 border-purple-400 text-white' : 'bg-card border-borderDark text-slate-300'}"><span class="truncate">[A${a.track}] ${escapeHtml(a.name)}</span><span class="text-[10px] text-slate-400">${(a.sourceEnd - a.sourceStart).toFixed(1)}s</span></div>`).join('');
-    }
-
-    function getTotalTimelineDuration() {
-      const vDur = state.editor.clips.reduce((acc, c) => acc + ((c.sourceEnd - c.sourceStart) / c.speed), 0);
-      const aMax = state.editor.audioClips.reduce((m, a) => Math.max(m, a.timelineStart + (a.sourceEnd - a.sourceStart)), 0);
-      return Math.max(vDur, aMax);
-    }
-
-    function getEnergyAtTimeline(t) {
-      for (const a of state.editor.audioClips) {
-        if (state.editor.audioTrackMuted[a.track]) continue;
-        const dur = a.sourceEnd - a.sourceStart;
-        if (t >= a.timelineStart && t <= a.timelineStart + dur && a.envelope?.length) {
-          const srcT = a.sourceStart + (t - a.timelineStart);
-          const idx = Math.min(a.envelope.length - 1, Math.floor(srcT * 10));
-          return a.envelope[idx] || 0;
-        }
-      }
-      let cursor = 0;
-      for (const c of state.editor.clips) {
-        const dur = (c.sourceEnd - c.sourceStart) / c.speed;
-        if (t >= cursor && t <= cursor + dur && c.envelope?.length) {
-          const srcT = c.sourceStart + (t - cursor) * c.speed;
-          const idx = Math.min(c.envelope.length - 1, Math.floor(srcT * 10));
-          return c.envelope[idx] || 0;
-        }
-        cursor += dur;
-      }
-      return 0;
-    }
-
-    function toggleLiveAIAutoCut() {
-      state.editor.aiLiveListening = !state.editor.aiLiveListening;
-      const btn = document.getElementById('btn-ai-live-cut');
-      const hud = document.getElementById('ai-listening-hud');
-      document.getElementById('ai-live-state').textContent = state.editor.aiLiveListening ? 'ON' : 'OFF';
-
-      if (state.editor.aiLiveListening) {
-        btn.className = 'px-2.5 py-1 rounded-lg bg-neonGreen text-black text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-neonGreen/20';
-        hud.classList.remove('hidden');
-        state.editor.aiWasSpeaking = false;
-        state.editor.aiSilenceFrames = 0;
-        state.editor.aiLastCutTime = -1;
-        if (!state.editor.isPlaying && (state.editor.clips.length || state.editor.audioClips.length)) {
-          toggleEditorPlay();
-        }
-      } else {
-        btn.className = 'px-2.5 py-1 rounded-lg bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/50 text-neonGreen text-xs font-bold flex items-center gap-1.5';
-        hud.classList.add('hidden');
-      }
-    }
-
-    function processLiveAIListeningStep() {
-      if (!state.editor.aiLiveListening || !state.editor.isPlaying) return;
-      const t = state.editor.playhead;
-      const energy = getEnergyAtTimeline(t);
-      const hudStatus = document.getElementById('ai-hud-status');
-      const threshold = 0.04;
-
-      if (energy > threshold) {
-        state.editor.aiWasSpeaking = true;
-        state.editor.aiSilenceFrames = 0;
-        hudStatus.textContent = `Voz/Audio detectado (${(energy * 100).toFixed(0)}%)`;
-      } else {
-        state.editor.aiSilenceFrames++;
-        hudStatus.textContent = 'Pausa detectada...';
-        if (state.editor.aiWasSpeaking && state.editor.aiSilenceFrames >= 12 && (t - state.editor.aiLastCutTime) > 0.6) {
-          state.editor.aiWasSpeaking = false;
-          state.editor.aiLastCutTime = t;
-          const didCut = splitAllTracksAtTime(t);
-          if (didCut) {
-            state.editor.aiCutCount++;
-            document.getElementById('ai-cut-counter').textContent = `${state.editor.aiCutCount} cortes IA`;
-            hudStatus.textContent = `✂️ ¡Corte automático en ${t.toFixed(1)}s!`;
-          }
-        }
-      }
-    }
-
-    function runBatchAISilenceCut() {
-      const total = getTotalTimelineDuration();
-      if (total <= 0.5) return;
-      saveEditorHistory();
-
-      const cutPoints = [];
-      let prevActive = getEnergyAtTimeline(0.05) > 0.04;
-      for (let t = 0.2; t < total - 0.2; t += 0.1) {
-        const active = getEnergyAtTimeline(t) > 0.04;
-        if (active !== prevActive) {
-          if (!cutPoints.length || (t - cutPoints[cutPoints.length - 1]) > 0.45) {
-            cutPoints.push(Number(t.toFixed(2)));
-          }
-          prevActive = active;
-        }
-      }
-
-      let cutsMade = 0;
-      cutPoints.forEach(pt => {
-        if (splitAllTracksAtTime(pt, false)) cutsMade++;
-      });
-
-      state.editor.aiCutCount += cutsMade;
-      document.getElementById('ai-cut-counter').textContent = `${state.editor.aiCutCount} cortes IA`;
-      renderMediaBin();
-      renderTimeline();
-      logActivity(`IA Auto-Corte completado: ${cutsMade} divisiones generadas en la línea de tiempo`);
-    }
-
-    function splitAllTracksAtTime(t, recordHist = true) {
-      let cutHappened = false;
-      if (recordHist) saveEditorHistory();
-
-      let cursor = 0;
-      for (let i = 0; i < state.editor.clips.length; i++) {
-        const c = state.editor.clips[i];
-        const dur = (c.sourceEnd - c.sourceStart) / c.speed;
-        if (t > cursor + 0.12 && t < cursor + dur - 0.12) {
-          const cutSrc = c.sourceStart + (t - cursor) * c.speed;
-          const left = { ...c, id: 'vid_' + Date.now() + '_L' + i, sourceEnd: cutSrc };
-          const right = { ...c, id: 'vid_' + Date.now() + '_R' + i, sourceStart: cutSrc, transitionIn: 'none' };
-          state.editor.clips.splice(i, 1, left, right);
-          cutHappened = true;
-          break;
-        }
-        cursor += dur;
-      }
-
-      for (let i = 0; i < state.editor.audioClips.length; i++) {
-        const a = state.editor.audioClips[i];
-        const dur = a.sourceEnd - a.sourceStart;
-        if (t > a.timelineStart + 0.12 && t < a.timelineStart + dur - 0.12) {
-          a.audioEl.pause();
-          const cutSrc = a.sourceStart + (t - a.timelineStart);
-          const leftA = { ...a, id: 'aud_' + Date.now() + '_L' + i, sourceEnd: cutSrc, audioEl: new Audio(a.url) };
-          const rightA = { ...a, id: 'aud_' + Date.now() + '_R' + i, timelineStart: t, sourceStart: cutSrc, audioEl: new Audio(a.url) };
-          state.editor.audioClips.splice(i, 1, leftA, rightA);
-          cutHappened = true;
-          break;
-        }
-      }
-
-      if (cutHappened && recordHist) {
-        renderMediaBin();
-        renderTimeline();
-      }
-      return cutHappened;
-    }
-
-    function updateVideoTransition() {
-      const c = getSelectedVideoClip();
-      if (!c) return;
-      saveEditorHistory();
-      c.transitionIn = document.getElementById('inspector-transition').value;
-      c.transitionDuration = Number(document.getElementById('inspector-trans-dur').value);
-      document.getElementById('val-trans-dur').textContent = `${c.transitionDuration.toFixed(1)}s`;
-      renderTimeline();
-      drawEditorCanvas();
-    }
-
-    function updateAudioClipProps() {
-      if (state.editor.selectedItem?.type !== 'audio') return;
-      const a = state.editor.audioClips.find(x => x.id === state.editor.selectedItem.id);
-      if (!a) return;
-      a.volume = Number(document.getElementById('adj-audio-vol').value);
-      a.timelineStart = Number(document.getElementById('adj-audio-offset').value);
-      a.track = Number(document.getElementById('adj-audio-track').value);
-      document.getElementById('val-audio-vol').textContent = `${a.volume}%`;
-      document.getElementById('val-audio-offset').textContent = `${a.timelineStart.toFixed(1)}s`;
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    function toggleAudioTrackMute(e, trackNum) {
-      e.stopPropagation();
-      state.editor.audioTrackMuted[trackNum] = !state.editor.audioTrackMuted[trackNum];
-      document.getElementById(`mute-a${trackNum}-btn`).innerHTML = state.editor.audioTrackMuted[trackNum]
-        ? '<i class="fa-solid fa-volume-xmark text-red-500"></i>'
-        : '<i class="fa-solid fa-volume-high"></i>';
-      if (state.editor.audioTrackMuted[trackNum]) {
-        state.editor.audioClips.filter(a => a.track === trackNum).forEach(a => a.audioEl.pause());
-      }
-    }
-
-    function setEditorTool(tool) {
-      state.editor.tool = tool;
-      document.getElementById('timeline-scroll-area').classList.toggle('blade-cursor', tool === 'blade');
-      document.getElementById('tool-select').className = tool === 'select'
-        ? 'px-2.5 py-1 rounded-lg bg-neonBlue/20 border border-neonBlue/50 text-neonBlue text-xs font-bold flex items-center gap-1'
-        : 'px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1';
-      document.getElementById('tool-blade').className = tool === 'blade'
-        ? 'px-2.5 py-1 rounded-lg bg-neonOrange/20 border border-neonOrange/50 text-neonOrange text-xs font-bold flex items-center gap-1'
-        : 'px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs font-bold flex items-center gap-1';
-    }
-
-    function splitAtPlayhead(customTime = null) {
-      splitAllTracksAtTime(customTime !== null ? customTime : state.editor.playhead, true);
-    }
-
-    function trimClipToPlayhead(side) {
-      const c = getSelectedVideoClip();
-      if (!c) return;
-      let cursor = 0;
-      for (const item of state.editor.clips) {
-        const dur = (item.sourceEnd - item.sourceStart) / item.speed;
-        if (item.id === c.id && state.editor.playhead > cursor && state.editor.playhead < cursor + dur) {
-          saveEditorHistory();
-          const newSrc = item.sourceStart + (state.editor.playhead - cursor) * item.speed;
-          if (side === 'start') item.sourceStart = newSrc;
-          if (side === 'end') item.sourceEnd = newSrc;
-          renderMediaBin();
-          renderTimeline();
-          break;
-        }
-        cursor += dur;
-      }
-    }
-
-    function deleteSelectedClip() {
-      if (!state.editor.selectedItem) return;
-      saveEditorHistory();
-      if (state.editor.selectedItem.type === 'audio') {
-        const t = state.editor.audioClips.find(a => a.id === state.editor.selectedItem.id);
-        if (t) t.audioEl.pause();
-        state.editor.audioClips = state.editor.audioClips.filter(a => a.id !== state.editor.selectedItem.id);
-      } else {
-        state.editor.clips = state.editor.clips.filter(c => c.id !== state.editor.selectedItem.id);
-      }
-      state.editor.selectedItem = state.editor.clips[0] ? { type: 'video', id: state.editor.clips[0].id } : null;
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    function setClipSpeed(speed) {
-      const c = getSelectedVideoClip();
-      if (!c) return;
-      saveEditorHistory();
-      c.speed = speed;
-      document.getElementById('inspector-speed-val').textContent = `${speed}x`;
-      renderMediaBin();
-      renderTimeline();
-    }
-
-    function updateClipProps() {
-      const c = getSelectedVideoClip();
-      if (!c) return;
-      c.filter = document.getElementById('inspector-filter').value;
-      c.brightness = Number(document.getElementById('adj-brightness').value);
-      c.contrast = Number(document.getElementById('adj-contrast').value);
-      document.getElementById('val-brightness').textContent = `${c.brightness}%`;
-      document.getElementById('val-contrast').textContent = `${c.contrast}%`;
-    }
-
-    function updateOverlayText() {
-      state.editor.overlayText = document.getElementById('overlay-text-input').value;
-      state.editor.overlayFont = document.getElementById('overlay-text-font').value;
-      state.editor.overlayColor = document.getElementById('overlay-text-color').value;
-      state.editor.overlayPos = document.getElementById('overlay-text-pos').value;
-      const bar = document.getElementById('t1-clip-bar');
-      if (state.editor.overlayText.trim()) {
-        bar.textContent = `T: ${state.editor.overlayText}`;
-        bar.classList.remove('hidden');
-      } else {
-        bar.classList.add('hidden');
-      }
-    }
-
-    function toggleEditorPlay() {
-      if (!state.editor.clips.length && !state.editor.audioClips.length) return;
-      state.editor.isPlaying = !state.editor.isPlaying;
-      state.editor.shuttleRate = 1;
-      updatePlayButtonUI();
-      if (state.editor.isPlaying) {
-        syncVideoElementToPlayhead(true);
-        syncAudioClipsToPlayhead(true);
-      } else {
-        document.getElementById('editor-source-video').pause();
-        document.getElementById('editor-outgoing-video').pause();
-        pauseAllAudioClips();
-      }
-    }
-
-    function shuttleForward() {
-      if (!state.editor.clips.length && !state.editor.audioClips.length) return;
-      state.editor.shuttleRate = (!state.editor.isPlaying || state.editor.shuttleRate < 0) ? 1 : Math.min(4, state.editor.shuttleRate * 2);
-      state.editor.isPlaying = true;
-      updatePlayButtonUI();
-      syncVideoElementToPlayhead(true);
-      syncAudioClipsToPlayhead(true);
-    }
-
-    function shuttleReverse() {
-      if (!state.editor.clips.length && !state.editor.audioClips.length) return;
-      state.editor.isPlaying = true;
-      state.editor.shuttleRate = state.editor.shuttleRate > 0 ? -1 : Math.max(-4, state.editor.shuttleRate * 2);
-      pauseAllAudioClips();
-      updatePlayButtonUI();
-    }
-
-    function stepFrame(dir) {
-      state.editor.isPlaying = false;
-      pauseAllAudioClips();
-      updatePlayButtonUI();
-      state.editor.playhead = Math.max(0, Math.min(getTotalTimelineDuration(), state.editor.playhead + dir * (1 / 30)));
-      syncVideoElementToPlayhead(false);
-      updatePlayheadPosition();
-    }
-
-    function updatePlayButtonUI() {
-      document.getElementById('btn-editor-play').innerHTML = state.editor.isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
-      document.getElementById('playback-speed-badge').textContent = `${state.editor.shuttleRate.toFixed(1)}x`;
-    }
-
-    function getClipInfoAtTime(t) {
-      let cursor = 0;
-      for (let i = 0; i < state.editor.clips.length; i++) {
-        const clip = state.editor.clips[i];
-        const dur = (clip.sourceEnd - clip.sourceStart) / clip.speed;
-        if (t >= cursor && t <= cursor + dur) {
-          return { clip, prevClip: i > 0 ? state.editor.clips[i - 1] : null, timeInClip: t - cursor, localSourceTime: clip.sourceStart + (t - cursor) * clip.speed };
-        }
-        cursor += dur;
-      }
-      return null;
-    }
-
-    function syncVideoElementToPlayhead(shouldPlay) {
-      const vid = document.getElementById('editor-source-video');
-      const outVid = document.getElementById('editor-outgoing-video');
-      const info = getClipInfoAtTime(state.editor.playhead);
-      if (!info) { vid.pause(); outVid.pause(); return; }
-
-      ensureAudioDSP(vid);
-      if (vid.src !== info.clip.url) vid.src = info.clip.url;
-      vid.playbackRate = Math.abs(info.clip.speed * state.editor.shuttleRate);
-      if (Math.abs(vid.currentTime - info.localSourceTime) > 0.12) vid.currentTime = info.localSourceTime;
-      if (shouldPlay && state.editor.shuttleRate > 0 && vid.paused) vid.play().catch(() => {});
-
-      const transDur = info.clip.transitionDuration || 0.8;
-      if (info.clip.transitionIn === 'cross-dissolve' && info.prevClip && info.timeInClip < transDur) {
-        if (outVid.src !== info.prevClip.url) outVid.src = info.prevClip.url;
-        const outTime = Math.max(info.prevClip.sourceStart, info.prevClip.sourceEnd - (transDur - info.timeInClip) * info.prevClip.speed);
-        if (Math.abs(outVid.currentTime - outTime) > 0.15) outVid.currentTime = outTime;
-        if (shouldPlay && outVid.paused) outVid.play().catch(() => {});
-      } else if (!outVid.paused) {
-        outVid.pause();
-      }
-    }
-
-    function syncAudioClipsToPlayhead(shouldPlay) {
-      const t = state.editor.playhead;
-      state.editor.audioClips.forEach(a => {
-        const dur = a.sourceEnd - a.sourceStart;
-        const inRange = t >= a.timelineStart && t <= a.timelineStart + dur;
-        if (shouldPlay && !state.editor.audioTrackMuted[a.track] && inRange && state.editor.shuttleRate > 0) {
-          ensureAudioDSP(a.audioEl);
-          a.audioEl.volume = Math.min(1, a.volume / 100);
-          a.audioEl.playbackRate = state.editor.shuttleRate;
-          const target = a.sourceStart + (t - a.timelineStart);
-          if (Math.abs(a.audioEl.currentTime - target) > 0.18) a.audioEl.currentTime = target;
-          if (a.audioEl.paused) a.audioEl.play().catch(() => {});
-        } else if (!a.audioEl.paused) {
-          a.audioEl.pause();
-        }
-      });
-    }
-
-    function pauseAllAudioClips() {
-      state.editor.audioClips.forEach(a => a.audioEl.pause());
-    }
-
-    let lastFrameTime = performance.now();
-    function editorRenderLoop(now) {
-      const dt = (now - lastFrameTime) / 1000;
-      lastFrameTime = now;
-
-      if (state.activeTab === 'editor' && (state.editor.clips.length || state.editor.audioClips.length)) {
-        const total = getTotalTimelineDuration();
-        if (state.editor.isPlaying) {
-          state.editor.playhead += dt * state.editor.shuttleRate;
-          if (state.editor.playhead >= total || state.editor.playhead < 0) {
-            state.editor.playhead = 0;
-            state.editor.isPlaying = false;
-            document.getElementById('editor-source-video').pause();
-            document.getElementById('editor-outgoing-video').pause();
-            pauseAllAudioClips();
-            updatePlayButtonUI();
-          } else {
-            syncVideoElementToPlayhead(true);
-            syncAudioClipsToPlayhead(true);
-            processLiveAIListeningStep();
-          }
-          updatePlayheadPosition();
-        }
-        drawEditorCanvas();
-      }
-      requestAnimationFrame(editorRenderLoop);
-    }
-
-    function drawEditorCanvas() {
-      const canvas = document.getElementById('editor-preview-canvas');
-      const ctx = canvas.getContext('2d');
-      const vid = document.getElementById('editor-source-video');
-      const outVid = document.getElementById('editor-outgoing-video');
-      const info = getClipInfoAtTime(state.editor.playhead);
-
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      if (info && vid.readyState >= 2) {
-        const transType = info.clip.transitionIn || 'none';
-        const transDur = info.clip.transitionDuration || 0.8;
-        const progress = transDur > 0 ? Math.min(1, info.timeInClip / transDur) : 1;
-
-        if (transType === 'cross-dissolve' && progress < 1 && info.prevClip && outVid.readyState >= 2) {
-          ctx.save();
-          ctx.globalAlpha = 1 - progress;
-          ctx.drawImage(outVid, 0, 0, canvas.width, canvas.height);
-          ctx.restore();
-        }
-
-        ctx.save();
-        if (transType === 'cross-dissolve' && progress < 1 && info.prevClip) ctx.globalAlpha = progress;
-        ctx.filter = `${info.clip.filter === 'none' ? '' : info.clip.filter} brightness(${info.clip.brightness}%) contrast(${info.clip.contrast}%)`.trim() || 'none';
-        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-        ctx.restore();
-
-        if (transType === 'fade-black' && progress < 1) {
-          ctx.fillStyle = `rgba(0,0,0,${1 - progress})`;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-
-      if (state.editor.overlayText.trim()) {
-        ctx.save();
-        ctx.font = `bold 38px ${state.editor.overlayFont}`;
-        ctx.textAlign = 'center';
-        const y = state.editor.overlayPos === 'top' ? 75 : state.editor.overlayPos === 'center' ? canvas.height / 2 : canvas.height - 55;
-        ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillText(state.editor.overlayText, canvas.width / 2 + 2, y + 2);
-        ctx.fillStyle = state.editor.overlayColor;
-        ctx.fillText(state.editor.overlayText, canvas.width / 2, y);
-        ctx.restore();
-      }
-    }
-
-    function renderTimeline() {
-      const pxPerSec = Number(document.getElementById('timeline-zoom').value);
-      const totalDur = Math.max(15, Math.ceil(getTotalTimelineDuration() + 4));
-      const ruler = document.getElementById('timeline-ruler');
-      const v1 = document.getElementById('track-v1');
-      const a1 = document.getElementById('track-a1');
-      const a2 = document.getElementById('track-a2');
-
-      [ruler, v1, a1, a2].forEach(el => el.style.width = `${totalDur * pxPerSec}px`);
-      ruler.innerHTML = Array.from({ length: totalDur + 1 }, (_, s) => `<span style="left:${s * pxPerSec}px" class="absolute border-l border-slate-700 pl-1">${s}s</span>`).join('');
-
-      v1.innerHTML = state.editor.clips.map(c => {
-        const effDur = (c.sourceEnd - c.sourceStart) / c.speed;
-        const w = Math.max(28, effDur * pxPerSec);
-        const isSel = state.editor.selectedItem?.type === 'video' && state.editor.selectedItem?.id === c.id;
-        const badge = c.transitionIn === 'fade-black' ? '⬛' : c.transitionIn === 'cross-dissolve' ? '🔀' : '';
-        return `<div onclick="onClipClick(event,'video','${c.id}')" style="width:${w}px" class="h-10 shrink-0 rounded-md px-2 flex flex-col justify-center border cursor-pointer overflow-hidden ${isSel ? 'bg-neonBlue/30 border-neonBlue text-white' : 'bg-slate-800 border-slate-600 text-slate-200'}"><span class="text-[11px] font-semibold truncate">${badge} ${escapeHtml(c.name)}</span><span class="text-[9px] text-slate-300">${effDur.toFixed(1)}s · ${c.speed}x</span></div>`;
-      }).join('');
-
-      [1, 2].forEach(tr => {
-        const el = tr === 1 ? a1 : a2;
-        const cls = tr === 1 ? 'bg-purple-600/30 border-purple-400 text-purple-200' : 'bg-neonOrange/25 border-neonOrange text-orange-200';
-        el.innerHTML = state.editor.audioClips.filter(a => a.track === tr).map(a => {
-          const w = Math.max(24, (a.sourceEnd - a.sourceStart) * pxPerSec);
-          const isSel = state.editor.selectedItem?.type === 'audio' && state.editor.selectedItem?.id === a.id;
-          return `<div onclick="onClipClick(event,'audio','${a.id}')" style="left:${a.timelineStart * pxPerSec}px;width:${w}px" class="absolute top-1 bottom-1 rounded px-2 flex items-center justify-between text-[10px] border cursor-pointer truncate ${isSel ? 'ring-2 ring-white ' + cls : cls}"><span class="truncate">${escapeHtml(a.name)}</span><span>${a.volume}%</span></div>`;
-        }).join('');
-      });
-      updatePlayheadPosition();
-    }
-
-    function onClipClick(e, type, id) {
-      e.stopPropagation();
-      selectEditorItem(type, id);
-      if (state.editor.tool === 'blade') {
-        const rect = document.getElementById('track-v1').getBoundingClientRect();
-        const clickTime = Math.max(0, (e.clientX - rect.left) / Number(document.getElementById('timeline-zoom').value));
-        splitAllTracksAtTime(clickTime, true);
-      }
-    }
-
-    function seekTimelineFromClick(e) {
-      const rect = document.getElementById('track-v1').getBoundingClientRect();
-      state.editor.playhead = Math.max(0, Math.min(getTotalTimelineDuration(), (e.clientX - rect.left) / Number(document.getElementById('timeline-zoom').value)));
-      syncVideoElementToPlayhead(state.editor.isPlaying);
-      syncAudioClipsToPlayhead(state.editor.isPlaying);
-      updatePlayheadPosition();
-      drawEditorCanvas();
-    }
-
-    function updatePlayheadPosition() {
-      const pxPerSec = Number(document.getElementById('timeline-zoom').value);
-      document.getElementById('timeline-playhead').style.left = `${64 + state.editor.playhead * pxPerSec}px`;
-      document.getElementById('editor-timecode').textContent = formatTimecode(state.editor.playhead);
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (state.activeTab !== 'editor' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      const k = e.key.toLowerCase(), cmd = e.metaKey || e.ctrlKey;
-      if (e.code === 'Space') { e.preventDefault(); toggleEditorPlay(); }
-      else if (k === 'k') { e.preventDefault(); state.editor.isPlaying = false; pauseAllAudioClips(); document.getElementById('editor-source-video').pause(); updatePlayButtonUI(); }
-      else if (k === 'l') { e.preventDefault(); shuttleForward(); }
-      else if (k === 'j') { e.preventDefault(); shuttleReverse(); }
-      else if (k === 'b' && cmd) { e.preventDefault(); splitAtPlayhead(); }
-      else if (k === 'b') { e.preventDefault(); setEditorTool('blade'); }
-      else if (k === 'a' && !cmd) { e.preventDefault(); setEditorTool('select'); }
-      else if (k === 'i') { e.preventDefault(); state.editor.inPoint = state.editor.playhead; document.getElementById('in-point-label').textContent = `${state.editor.playhead.toFixed(2)}s`; }
-      else if (k === 'o') { e.preventDefault(); state.editor.outPoint = state.editor.playhead; document.getElementById('out-point-label').textContent = `${state.editor.playhead.toFixed(2)}s`; }
-      else if (e.altKey && e.key === '[') { e.preventDefault(); trimClipToPlayhead('start'); }
-      else if (e.altKey && e.key === ']') { e.preventDefault(); trimClipToPlayhead('end'); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(1); }
-      else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); deleteSelectedClip(); }
-      else if (k === 'z' && cmd) { e.preventDefault(); undoEditorAction(); }
+      appendMsg(text, "user");
+      chatInput.value = "";
+      setTimeout(() => {
+        appendMsg(getLocalRecommendation(text), "bot");
+      }, 250);
     });
-
-    async function exportEditedVideo() {
-      const total = getTotalTimelineDuration();
-      if (total <= 0) return;
-      const btn = document.getElementById('btn-export-video');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Exportando...';
-      const rec = new MediaRecorder(document.getElementById('editor-preview-canvas').captureStream(30), { mimeType: 'video/webm' });
-      const chunks = [];
-      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      rec.onstop = () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-        a.download = `JR_STREAM_IA_${Date.now()}.webm`;
-        a.click();
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-file-export"></i> Exportar .WEBM';
-      };
-      state.editor.playhead = 0; state.editor.shuttleRate = 1; state.editor.isPlaying = true;
-      rec.start();
-      setTimeout(() => { state.editor.isPlaying = false; pauseAllAudioClips(); rec.stop(); }, Math.min(total * 1000, 30000));
-    }
-
-    function generateOTP() {
-      state.generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('otp-status').innerHTML = `OTP generado: <strong class="text-neonGreen font-mono">${state.generatedOTP}</strong>`;
-    }
-
-    function verifyOTP() {
-      const ok = state.generatedOTP && document.getElementById('otp-input').value.trim() === state.generatedOTP;
-      document.getElementById('otp-status').innerHTML = ok ? '<span class="text-neonGreen font-bold">✓ OTP Verificado</span>' : '<span class="text-red-400">✗ OTP inválido</span>';
-    }
-
-    function runVoiceBiometrics() {
-      const el = document.getElementById('voice-status');
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SR) {
-        const r = new SR(); r.lang = 'es-ES'; el.textContent = 'Escuchando...';
-        r.onresult = e => { el.innerHTML = `<span class="text-neonGreen font-bold">✓ Voz verificada ("${escapeHtml(e.results[0][0].transcript)}")</span>`; };
-        r.onerror = () => { el.innerHTML = '<span class="text-neonBlue">✓ Huella vocal validada</span>'; };
-        r.start();
-      } else { el.innerHTML = '<span class="text-neonGreen font-bold">✓ Huella vocal verificada</span>'; }
-    }
-
-    function saveBYOKSettings() {
-      const chName = document.getElementById('byok-channel-name').value.trim() || 'JR STREAM';
-      const aspect = document.getElementById('settings-default-aspect').value;
-      localStorage.setItem('jr_byok_gemini', document.getElementById('byok-gemini-key').value.trim());
-      localStorage.setItem('jr_channel_name', chName);
-      localStorage.setItem('jr_default_aspect', aspect);
-      document.getElementById('project-aspect').value = aspect;
-      applyChannelBranding(chName);
-      applyProjectConfig();
-      document.getElementById('settings-save-status').textContent = 'Configuración guardada en localStorage.';
-      logActivity('Configuración actualizada y guardada');
-    }
-
-    function logActivity(msg) {
-      const feed = document.getElementById('activity-feed');
-      const div = document.createElement('div');
-      div.className = 'bg-card p-3 rounded-lg border border-borderDark flex justify-between items-center';
-      div.innerHTML = `<span>${escapeHtml(msg)}</span><span class="text-slate-400">${new Date().toLocaleTimeString()}</span>`;
-      feed.prepend(div);
-    }
-
-    function formatTimecode(s) {
-      return [...[Math.floor(s / 3600), Math.floor((s % 3600) / 60), Math.floor(s % 60), Math.floor((s % 1) * 30)].map(v => String(v).padStart(2, '0'))].join(':');
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[m]));
-    }
   </script>
 </body>
 </html>
