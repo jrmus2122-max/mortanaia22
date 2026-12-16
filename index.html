@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JR STREAM — Broadcast Suite OBS</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -34,8 +35,6 @@
     .floating-anim { animation: float 4s ease-in-out infinite; }
     .mirror-cam { transform: scaleX(-1); }
     @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
-    @keyframes scanline { 0% { top: 0%; } 50% { top: 95%; } 100% { top: 0%; } }
-    .scanner-bar { position: absolute; left: 0; right: 0; height: 3px; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation: scanline 1.6s linear infinite; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #050814; }
     ::-webkit-scrollbar-thumb { background: #1f2942; border-radius: 4px; }
@@ -113,7 +112,7 @@
         <button id="backFromRecoverUserBtn" type="button" class="w-full text-xs font-semibold text-slate-400 hover:text-neonCyan transition pt-1">← Volver a Iniciar Sesión</button>
       </form>
 
-      <!-- FORMULARIO DE REGISTRO (1 CORREO = 1 USUARIO + CÓDIGO + BIOMÉTRICA VOZ) -->
+      <!-- FORMULARIO DE REGISTRO (1 CORREO = 1 USUARIO + ENVÍO DE CÓDIGO AL CORREO) -->
       <form id="portalRegisterForm" novalidate class="hidden space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correo Electrónico (Solo 1 por usuario)</label>
@@ -130,19 +129,11 @@
 
         <div id="emailCodeVerificationBox" class="hidden p-4 rounded-2xl bg-main/90 border border-neonCyan/40 space-y-2">
           <p id="emailCodeDispatchedInfo" class="text-xs text-neonCyan font-semibold"></p>
-          <input id="regEmailCodeInput" type="text" maxlength="6" placeholder="Código de 6 dígitos" class="w-full bg-panel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white font-mono tracking-widest text-center focus:outline-none focus:border-neonCyan" />
-        </div>
-
-        <div id="registerBiometricBox" class="hidden p-4 rounded-2xl bg-main/80 border border-neonCyan/40 text-center space-y-2">
-          <div class="relative mx-auto w-28 h-28 rounded-full overflow-hidden border-2 border-neonCyan bg-slate-900 flex items-center justify-center">
-            <video id="regCamVideo" autoplay playsinline muted class="w-full h-full object-cover mirror-cam"></video>
-            <div class="scanner-bar"></div>
-          </div>
-          <p id="regBiometricPrompt" class="text-xs font-extrabold uppercase tracking-wider text-neonCyan"></p>
+          <input id="regEmailCodeInput" type="text" maxlength="6" placeholder="Código recibido en tu correo" class="w-full bg-panel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white font-mono tracking-widest text-center focus:outline-none focus:border-neonCyan" />
         </div>
 
         <button id="registerSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonPurple to-neonCyan text-slate-950 font-black text-sm tracking-wider uppercase shadow-glow-purple transition">
-          Enviar Código y Registrar
+          Enviar Código al Correo
         </button>
       </form>
 
@@ -367,8 +358,21 @@
       <section id="tab-socials" class="tab-panel hidden bg-panel border border-white/10 rounded-2xl p-6 space-y-6">
         <div>
           <h3 class="font-bold text-lg text-white">Redes Sociales Vinculadas</h3>
-          <p class="text-xs text-slate-400">Aquí se muestran tus transmisiones y plataformas activas</p>
+          <p class="text-xs text-slate-400">Pulsa cualquier red para activar o desactivar tu conexión o directo</p>
         </div>
+
+        <div id="socialButtonsBar" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <button type="button" data-social="Twitch" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonPurple transition cursor-pointer">🟣 Twitch</button>
+          <button type="button" data-social="Kick" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonGreen transition cursor-pointer">🟢 Kick</button>
+          <button type="button" data-social="YouTube" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-rose-500 transition cursor-pointer">🔴 YouTube</button>
+          <button type="button" data-social="TikTok" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonCyan transition cursor-pointer">🎵 TikTok</button>
+          <button type="button" data-social="Instagram" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-neonPink transition cursor-pointer">📸 Instagram</button>
+          <button type="button" data-social="X" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-white/40 transition cursor-pointer">✖️ X</button>
+          <button type="button" data-social="Facebook" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-sky-400 transition cursor-pointer">📘 Facebook</button>
+          <button type="button" data-social="Discord" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-indigo-400 transition cursor-pointer">🎮 Discord</button>
+          <button type="button" data-social="Telegram" class="social-toggle-btn py-3 px-4 rounded-xl bg-main border border-white/10 text-xs font-extrabold text-slate-200 hover:border-cyan-300 transition cursor-pointer">✈️ Telegram</button>
+        </div>
+
         <div id="socialListGrid" class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <!-- Contenido dinámico -->
         </div>
@@ -425,7 +429,29 @@
   <script>
     const STORAGE_KEY = 'jr_stream_security_ai_v1';
 
-    // 1. MOTOR DE SONIDO (VOZ Y AUDIO)
+    // CONFIGURACIÓN DE ENVÍO DE CÓDIGO POR CORREO (EMAILJS)
+    const EMAIL_CONFIG = {
+      publicKey: 'TU_PUBLIC_KEY',
+      serviceId: 'TU_SERVICE_ID',
+      templateId: 'TU_TEMPLATE_ID'
+    };
+
+    if (window.emailjs && EMAIL_CONFIG.publicKey !== 'TU_PUBLIC_KEY') {
+      window.emailjs.init({ publicKey: EMAIL_CONFIG.publicKey });
+    }
+
+    async function sendVerificationCodeToInbox(email, username, code) {
+      if (!window.emailjs || EMAIL_CONFIG.publicKey === 'TU_PUBLIC_KEY' || EMAIL_CONFIG.serviceId === 'TU_SERVICE_ID' || EMAIL_CONFIG.templateId === 'TU_TEMPLATE_ID') {
+        throw new Error('Configura EMAIL_CONFIG (publicKey, serviceId, templateId) para enviar correos reales.');
+      }
+      await window.emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.templateId, {
+        to_email: email,
+        username,
+        code
+      });
+    }
+
+    // 1. MOTOR DE SONIDO (AUDIO)
     const SoundFX = {
       ctx: null,
       enabled: true,
@@ -451,16 +477,6 @@
         osc.start(this.ctx.currentTime + delay);
         osc.stop(this.ctx.currentTime + delay + duration);
       },
-      speak(phrase) {
-        if (!this.enabled || !('speechSynthesis' in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(phrase);
-          utter.lang = 'es-ES';
-          utter.rate = 1.05;
-          window.speechSynthesis.speak(utter);
-        } catch {}
-      },
       click() { this.playTone(620, 'sine', 0.09, 0.14); },
       scan() { this.playTone(880, 'triangle', 0.15, 0.12); },
       success() {
@@ -480,13 +496,11 @@
       rememberedUser: null,
       pendingEmailCode: null,
       blockedUsers: new Set(),
-      regCamStream: null,
       studioStream: null,
       live: false,
       recording: false,
       virtualCam: false,
       studioMode: false,
-      isRegisteringBio: false,
       users: {},
       settings: {
         platforms: ['Twitch'],
@@ -556,7 +570,7 @@
       return true;
     }
 
-    // 4. AUTENTICACIÓN (LOGIN / OLVIDAR CONTRASEÑA / RECUPERAR USUARIO / REGISTRO CON 1 CORREO + CÓDIGO + BIOMÉTRICA)
+    // 4. AUTENTICACIÓN (LOGIN / OLVIDAR CONTRASEÑA / RECUPERAR USUARIO / REGISTRO POR CORREO)
     let isRegisterMode = false;
     const toggleAuthModeBtn = document.getElementById('toggleAuthModeBtn');
     const loginForm = document.getElementById('portalLoginForm');
@@ -575,7 +589,7 @@
       state.pendingEmailCode = null;
       document.getElementById('emailCodeVerificationBox').classList.add('hidden');
       document.getElementById('regEmailCodeInput').value = '';
-      document.getElementById('registerSubmitBtn').textContent = 'Enviar Código y Registrar';
+      document.getElementById('registerSubmitBtn').textContent = 'Enviar Código al Correo';
     }
 
     document.getElementById('togglePassVisibility').addEventListener('click', (e) => {
@@ -586,15 +600,7 @@
       e.target.textContent = isHidden ? 'OCULTAR' : 'VER';
     });
 
-    function stopRegCamera() {
-      if (state.regCamStream) {
-        state.regCamStream.getTracks().forEach(t => t.stop());
-        state.regCamStream = null;
-      }
-    }
-
     document.getElementById('forgotPassBtn').addEventListener('click', () => {
-      if (state.isRegisteringBio) return;
       SoundFX.click();
       hideAuthSubforms();
       forgotForm.classList.remove('hidden');
@@ -611,7 +617,6 @@
     });
 
     document.getElementById('recoverUserBtn').addEventListener('click', () => {
-      if (state.isRegisteringBio) return;
       SoundFX.click();
       hideAuthSubforms();
       recoverUserForm.classList.remove('hidden');
@@ -678,7 +683,6 @@
     });
 
     toggleAuthModeBtn.addEventListener('click', () => {
-      if (state.isRegisteringBio) return;
       SoundFX.click();
       hideAuthSubforms();
       resetPendingEmailCode();
@@ -687,8 +691,6 @@
         registerForm.classList.remove('hidden');
         toggleAuthModeBtn.textContent = '← Volver a Iniciar Sesión';
       } else {
-        stopRegCamera();
-        document.getElementById('registerBiometricBox').classList.add('hidden');
         loginForm.classList.remove('hidden');
         toggleAuthModeBtn.textContent = '¿No tienes cuenta? Crear cuenta nueva';
       }
@@ -703,51 +705,12 @@
       });
     }
 
-    async function runBiometricRegistrationFlow() {
-      return new Promise((resolve) => {
-        const box = document.getElementById('registerBiometricBox');
-        const promptEl = document.getElementById('regBiometricPrompt');
-        const submitBtn = document.getElementById('registerSubmitBtn');
-        box.classList.remove('hidden');
-        submitBtn.disabled = true;
-
-        navigator.mediaDevices?.getUserMedia({ video: true, audio: false }).then(stream => {
-          state.regCamStream = stream;
-          document.getElementById('regCamVideo').srcObject = stream;
-        }).catch(() => {});
-
-        promptEl.textContent = 'Vuelta a la derecha';
-        SoundFX.scan();
-        SoundFX.speak('Vuelta a la derecha');
-
-        setTimeout(() => {
-          promptEl.textContent = 'Vuelta a la izquierda';
-          SoundFX.scan();
-          SoundFX.speak('Vuelta a la izquierda');
-
-          setTimeout(() => {
-            promptEl.textContent = '¡Pum! Te registraste';
-            SoundFX.success();
-            SoundFX.speak('¡Pum! Te registraste');
-
-            setTimeout(() => {
-              stopRegCamera();
-              box.classList.add('hidden');
-              submitBtn.disabled = false;
-              resolve();
-            }, 900);
-          }, 1600);
-        }, 1600);
-      });
-    }
-
     registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (state.isRegisteringBio) return;
-
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const user = document.getElementById('regUsername').value.trim();
       const pass = document.getElementById('regPassword').value.trim();
+      const submitBtn = document.getElementById('registerSubmitBtn');
 
       if (!email || !email.includes('@')) {
         SoundFX.error();
@@ -767,30 +730,36 @@
 
       if (!state.pendingEmailCode) {
         const code = String(Math.floor(100000 + Math.random() * 900000));
-        state.pendingEmailCode = { email, code };
-        SoundFX.scan();
-        document.getElementById('emailCodeDispatchedInfo').textContent = `Código enviado a ${email}: ${code}`;
-        document.getElementById('emailCodeVerificationBox').classList.remove('hidden');
-        document.getElementById('registerSubmitBtn').textContent = 'Confirmar Código y Biometría';
+        submitBtn.disabled = true;
+        try {
+          await sendVerificationCodeToInbox(email, user, code);
+          state.pendingEmailCode = { email, code };
+          SoundFX.scan();
+          document.getElementById('emailCodeDispatchedInfo').textContent = `Enviamos un código de 6 dígitos a ${email}. Revísalo en tu bandeja o spam.`;
+          document.getElementById('emailCodeVerificationBox').classList.remove('hidden');
+          submitBtn.textContent = 'Confirmar Código y Crear Usuario';
+        } catch (err) {
+          SoundFX.error();
+          alert(err.message || 'No se pudo enviar el correo de verificación.');
+        } finally {
+          submitBtn.disabled = false;
+        }
         return;
       }
 
       const enteredCode = document.getElementById('regEmailCodeInput').value.trim();
       if (state.pendingEmailCode.email !== email || enteredCode !== state.pendingEmailCode.code) {
         SoundFX.error();
-        alert('El código de verificación no coincide.');
+        alert('El código ingresado no coincide con el enviado a tu correo.');
         return;
       }
-
-      state.isRegisteringBio = true;
-      await runBiometricRegistrationFlow();
-      state.isRegisteringBio = false;
 
       state.users[user.toUpperCase()] = { email, password: pass };
       state.rememberedUser = user;
       persistSecurityState();
       applyRememberedUserBadge();
 
+      SoundFX.success();
       registerForm.reset();
       resetPendingEmailCode();
       hideAuthSubforms();
@@ -1058,15 +1027,41 @@
       }, 1000);
     });
 
-    // SINCRONIZACIÓN DE REDES EN CONFIGURACIÓN
+    // SINCRONIZACIÓN DE REDES EN CONFIGURACIÓN Y BOTONES DE REDES SOCIALES
     document.querySelectorAll('.stream-platform-chk').forEach(chk => {
       chk.addEventListener('change', () => {
         state.settings.platforms = Array.from(document.querySelectorAll('.stream-platform-chk:checked')).map(c => c.dataset.platform);
         persistSecurityState();
+        updateSocialsDisplay();
+      });
+    });
+
+    document.querySelectorAll('.social-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        const net = btn.dataset.social;
+        const idx = state.settings.platforms.indexOf(net);
+        if (idx >= 0) {
+          state.settings.platforms.splice(idx, 1);
+        } else {
+          state.settings.platforms.push(net);
+        }
+        document.querySelectorAll('.stream-platform-chk').forEach(chk => {
+          chk.checked = state.settings.platforms.includes(chk.dataset.platform);
+        });
+        persistSecurityState();
+        updateSocialsDisplay();
       });
     });
 
     function updateSocialsDisplay() {
+      document.querySelectorAll('.social-toggle-btn').forEach(btn => {
+        const active = state.settings.platforms.includes(btn.dataset.social);
+        btn.classList.toggle('border-neonCyan', active);
+        btn.classList.toggle('bg-neonCyan/15', active);
+        btn.classList.toggle('text-white', active);
+      });
+
       const grid = document.getElementById('socialListGrid');
       grid.innerHTML = state.settings.platforms.map(p => `
         <div class="p-4 rounded-xl bg-main border border-white/10 flex items-center justify-between">
