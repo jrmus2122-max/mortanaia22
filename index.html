@@ -37,11 +37,13 @@
     .mirror-video { transform: scaleX(-1); }
     @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     .animate-live { animation: pulse-live 1.3s infinite; }
+    /* Estilos adicionales para respuesta responsive */
+    .whitespace-nowrap { white-space: nowrap; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col select-none">
 
-  <!-- BARRA SUPERIOR -->
+  <!-- BARRA SUPERIOR CON CONFIGURACIÓN Y CERRAR SESIÓN -->
   <header class="bg-panel border-b border-borderDark px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neonOrange via-pink-600 to-discord flex items-center justify-center shadow-lg shadow-neonOrange/20">
@@ -57,25 +59,33 @@
       </div>
     </div>
 
-    <nav class="flex items-center bg-obsidian p-1 rounded-xl border border-borderDark overflow-x-auto">
-      <button onclick="switchTab('studio')" id="tab-btn-studio" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition">
+    <!-- PESTAÑAS DE NAVEGACIÓN -->
+    <nav id="mainTabs" class="flex items-center bg-obsidian p-1 rounded-xl border border-borderDark overflow-x-auto gap-1">
+      <button onclick="switchTab('studio')" id="tab-btn-studio" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition">
         <i class="fa-solid fa-video"></i> Estudio OBS 30
       </button>
-      <button onclick="switchTab('editor')" id="tab-btn-editor" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
-        <i class="fa-solid fa-scissors text-neonOrange"></i> Editor Video IA (CapCut / FCP)
+      <button onclick="switchTab('editor')" id="tab-btn-editor" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-scissors text-neonOrange"></i> Editor Video IA
       </button>
-      <button onclick="switchTab('community')" id="tab-btn-community" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
-        <i class="fa-solid fa-trophy text-neonGreen"></i> Comunidad & Actividad
+      <button onclick="switchTab('community')" id="tab-btn-community" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-trophy text-neonGreen"></i> Comunidad
       </button>
-      <button onclick="switchTab('security')" id="tab-btn-security" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
+      <button onclick="switchTab('security')" id="tab-btn-security" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition">
         <i class="fa-solid fa-shield-halved text-purple-400"></i> Seguridad & BYOK
       </button>
     </nav>
 
-    <div class="hidden xl:flex items-center gap-4 text-xs text-slate-400">
-      <span><i class="fa-solid fa-microchip text-neonGreen mr-1"></i>CPU: <strong id="cpu-stat" class="text-slate-200">12%</strong></span>
-      <span><i class="fa-solid fa-gauge-high text-neonBlue mr-1"></i>60 FPS</span>
-      <span id="stream-timer" class="font-mono text-neonOrange font-semibold">00:00:00</span>
+    <!-- ACCESOS RÁPIDOS: CONFIGURACIÓN Y CERRAR SESIÓN -->
+    <div class="flex items-center gap-2">
+      <button id="btnHeaderConfig" onclick="switchTab('security')" class="px-3 py-1.5 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5" title="Configuración de proyecto y claves">
+        <i class="fa-solid fa-gear text-neonBlue"></i> Configuración
+      </button>
+      <button id="btnLogout" onclick="logoutSession()" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-semibold transition flex items-center gap-1.5" title="Cerrar sesión y limpiar datos">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+      </button>
+      <span class="hidden xl:inline-block text-xs text-slate-500 pl-2 border-l border-borderDark">
+        <i class="fa-solid fa-microchip text-neonGreen mr-1"></i><strong id="cpu-stat" class="text-slate-200">12%</strong>
+      </span>
     </div>
   </header>
 
@@ -504,10 +514,10 @@
             <button onclick="splitAtPlayhead()" class="px-2.5 py-1 rounded-lg bg-card hover:bg-slate-800 border border-borderDark text-white text-xs font-semibold">
               Dividir (⌘B)
             </button>
-            <button onclick="deleteSelectedClip()" class="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs" title="Eliminar (Delete)">
+            <button onclick="deleteSelectedClip()" class="px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs" title="Eliminar (Delete)">
               <i class="fa-solid fa-trash"></i>
             </button>
-            <button onclick="undoEditorAction()" class="px-2 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs" title="Deshacer (⌘Z)">
+            <button onclick="undoEditorAction()" class="px-2.5 py-1 rounded bg-card hover:bg-slate-800 border border-borderDark text-slate-300 text-xs" title="Deshacer (⌘Z)">
               <i class="fa-solid fa-rotate-left"></i>
             </button>
 
@@ -664,7 +674,6 @@
         overlayColor: '#ffffff',
         overlayPos: 'bottom',
         history: [],
-        // IA Auto-Corte en línea de tiempo
         aiLiveListening: false,
         aiWasSpeaking: false,
         aiSilenceFrames: 0,
@@ -673,7 +682,6 @@
       }
     };
 
-    // Motor Web Audio API para filtros de audio DSP
     let audioCtx = null;
     const connectedMediaNodes = new WeakMap();
 
@@ -705,7 +713,6 @@
       const { filter, compressor } = nodes;
       const now = audioCtx.currentTime;
 
-      // Valores base neutros
       filter.type = 'allpass';
       filter.frequency.setValueAtTime(1000, now);
       filter.Q.setValueAtTime(1, now);
@@ -760,7 +767,7 @@
     }
 
     /* =========================================================================
-       NAVEGACIÓN Y ESTUDIO OBS 30 + DISCORD
+       NAVEGACIÓN, CERRAR SESIÓN Y ESTUDIO OB 30 + DISCORD
     ========================================================================= */
     function switchTab(tab) {
       state.activeTab = tab;
@@ -768,10 +775,21 @@
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         btn.className = t === tab
-          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition'
-          : 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition';
+          ? 'whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 bg-neonBlue/15 text-neonBlue border border-neonBlue/40 transition'
+          : 'whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white transition';
       });
       if (tab === 'editor') renderTimeline();
+    }
+
+    function logoutSession() {
+      localStorage.clear();
+      document.getElementById('discord-server-id').value = '';
+      document.getElementById('discord-webhook-url').value = '';
+      document.getElementById('byok-gemini-key').value = '';
+      document.getElementById('byok-channel-name').value = 'JR STREAM (Invitado)';
+      resetEditorProject();
+      logActivity('Sesión cerrada. Datos eliminados de localStorage');
+      alert('Sesión cerrada correctamente. Los ajustes locales han sido borrados.');
     }
 
     function switchSideChat(panel) {
@@ -980,13 +998,12 @@
       renderTimeline();
     }
 
-    // Extrae envolvente de energía (RMS por cada 0.1s) desde cualquier archivo de audio o video
     async function extractAudioEnvelope(arrayBuffer, fallbackDuration) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
         const channel = decoded.getChannelData(0);
-        const step = Math.floor(decoded.sampleRate * 0.1); // ventanas de 100ms
+        const step = Math.floor(decoded.sampleRate * 0.1);
         const env = [];
         for (let i = 0; i < channel.length; i += step) {
           let sum = 0;
@@ -996,7 +1013,6 @@
         }
         return env;
       } catch (e) {
-        // Si el video no trae pista de audio decodificable, genera envelope vacío
         return new Array(Math.ceil(fallbackDuration * 10)).fill(0.05);
       }
     }
@@ -1031,7 +1047,6 @@
       });
     }
 
-    // Genera un proyecto demo con 3 frases habladas/tonos separados por silencios reales para probar la IA al instante
     function createDemoProject() {
       const makeClip = (label, bg, box, trans) => new Promise(resolve => {
         const c = document.createElement('canvas'); c.width = 640; c.height = 360;
@@ -1050,7 +1065,6 @@
         }, 33);
       });
 
-      // Audio WAV de 6s con 3 ráfagas de voz/tono y 2 pausas de silencio claras (ideal para IA Auto-Corte)
       const makeSegmentedAudio = () => {
         const sr = 22050, dur = 6, total = sr * dur;
         const buf = new ArrayBuffer(44 + total * 2), v = new DataView(buf);
@@ -1063,7 +1077,6 @@
         const envelope = [];
         for (let i = 0; i < total; i++) {
           const t = i / sr;
-          // Ráfagas activas: [0.2 - 1.5s], [2.2 - 3.6s], [4.3 - 5.7s]. Silencios entre medias.
           const active = (t >= 0.2 && t <= 1.5) || (t >= 2.2 && t <= 3.6) || (t >= 4.3 && t <= 5.7);
           const sample = active ? Math.sin(2 * Math.PI * 330 * t) * 0.45 : 0;
           v.setInt16(44 + i * 2, sample * 32767, true);
@@ -1179,7 +1192,6 @@
        MOTOR DE INTELIGENCIA ARTIFICIAL: AUTO-CORTE EN VIVO Y POR SILENCIOS
     ========================================================================= */
     function getEnergyAtTimeline(t) {
-      // Busca energía en pistas de audio activas primero
       for (const a of state.editor.audioClips) {
         if (state.editor.audioTrackMuted[a.track]) continue;
         const dur = a.sourceEnd - a.sourceStart;
@@ -1189,7 +1201,6 @@
           return a.envelope[idx] || 0;
         }
       }
-      // Si no hay audio independiente, lee la envolvente del clip de video
       let cursor = 0;
       for (const c of state.editor.clips) {
         const dur = (c.sourceEnd - c.sourceStart) / c.speed;
@@ -1216,7 +1227,7 @@
         state.editor.aiSilenceFrames = 0;
         state.editor.aiLastCutTime = -1;
         if (!state.editor.isPlaying && (state.editor.clips.length || state.editor.audioClips.length)) {
-          toggleEditorPlay(); // Inicia reproducción automáticamente para escuchar y cortar
+          toggleEditorPlay();
         }
       } else {
         btn.className = 'px-2.5 py-1 rounded-lg bg-neonGreen/15 hover:bg-neonGreen/25 border border-neonGreen/50 text-neonGreen text-xs font-bold flex items-center gap-1.5';
@@ -1238,7 +1249,6 @@
       } else {
         state.editor.aiSilenceFrames++;
         hudStatus.textContent = 'Pausa detectada...';
-        // Si venía hablando y lleva ~0.25s en silencio, ejecuta corte automático en V1 y A1/A2
         if (state.editor.aiWasSpeaking && state.editor.aiSilenceFrames >= 12 && (t - state.editor.aiLastCutTime) > 0.6) {
           state.editor.aiWasSpeaking = false;
           state.editor.aiLastCutTime = t;
@@ -1252,7 +1262,6 @@
       }
     }
 
-    // Análisis IA completo (1-clic) que escanea toda la línea de tiempo y corta en cada cambio voz <-> silencio
     function runBatchAISilenceCut() {
       const total = getTotalTimelineDuration();
       if (total <= 0.5) return alert('Importa un video/audio o carga "Demo IA" primero.');
@@ -1286,7 +1295,6 @@
       let cutHappened = false;
       if (recordHist) saveEditorHistory();
 
-      // Cortar en V1
       let cursor = 0;
       for (let i = 0; i < state.editor.clips.length; i++) {
         const c = state.editor.clips[i];
@@ -1302,7 +1310,6 @@
         cursor += dur;
       }
 
-      // Cortar en pistas de audio A1 / A2
       for (let i = 0; i < state.editor.audioClips.length; i++) {
         const a = state.editor.audioClips[i];
         const dur = a.sourceEnd - a.sourceStart;
@@ -1680,7 +1687,6 @@
       document.getElementById('editor-timecode').textContent = formatTimecode(state.editor.playhead);
     }
 
-    // ATAJOS DE TECLADO FINAL CUT PRO
     document.addEventListener('keydown', (e) => {
       if (state.activeTab !== 'editor' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       const k = e.key.toLowerCase(), cmd = e.metaKey || e.ctrlKey;
@@ -1723,9 +1729,6 @@
       setTimeout(() => { state.editor.isPlaying = false; pauseAllAudioClips(); rec.stop(); }, Math.min(total * 1000, 30000));
     }
 
-    /* =========================================================================
-       SEGURIDAD & UTILIDADES
-    ========================================================================= */
     function generateOTP() {
       state.generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
       document.getElementById('otp-status').innerHTML = `OTP generado: <strong class="text-neonGreen font-mono">${state.generatedOTP}</strong>`;
@@ -1770,7 +1773,7 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return str.replace(/[&<>"']/g, m => ({ '&': '&', '<': '&lt;', '>': '&gt;', '"': '"', "'": ''' }[m]));
     }
   </script>
 </body>
