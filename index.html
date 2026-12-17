@@ -87,9 +87,14 @@
   <!-- TOAST GLOBAL DE NOTIFICACIONES -->
   <div id="global-toast" class="hidden fixed bottom-5 right-5 z-[70] bg-panel border border-neonBlue/60 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs max-w-sm">
     <i id="global-toast-icon" class="fa-solid fa-circle-info text-neonBlue text-base"></i>
-    <div>
+    <div class="flex-1 min-w-0">
       <p id="global-toast-title" class="font-bold text-white">Notificación</p>
       <p id="global-toast-msg" class="text-slate-300 text-[11px]"></p>
+      <div id="global-toast-progress-wrap" class="hidden mt-2">
+        <div class="w-full h-1.5 bg-obsidian rounded overflow-hidden">
+          <div id="global-toast-progress-bar" class="h-full bg-neonGreen transition-all duration-150" style="width: 0%;"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -98,7 +103,6 @@
   ========================================================== -->
   <div id="fcp-export-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="w-full max-w-4xl bg-[#1a1d24] border border-white/15 rounded-2xl shadow-2xl overflow-hidden text-xs my-auto">
-      <!-- Barra superior del modal -->
       <div class="bg-[#232730] px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-6 h-6 rounded-md bg-gradient-to-br from-neonOrange via-pink-600 to-purple-600 flex items-center justify-center text-[11px] text-white">
@@ -111,7 +115,6 @@
         </button>
       </div>
 
-      <!-- Pestañas superiores: Información | Ajustes | Funciones -->
       <div class="bg-[#1e222b] px-4 pt-2.5 border-b border-white/10 flex items-center justify-center gap-2">
         <button type="button" onclick="switchExportTab('info')" id="exp-tab-info" class="px-4 py-1.5 rounded-t-lg text-xs font-semibold text-slate-300 hover:text-white transition">
           Información
@@ -124,7 +127,6 @@
         </button>
       </div>
 
-      <!-- PESTAÑA 1: INFORMACIÓN -->
       <div id="exp-view-info" class="hidden p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-[#181b22]">
         <div class="md:col-span-5">
           <div class="aspect-video bg-black rounded-lg border border-white/10 overflow-hidden flex items-center justify-center relative">
@@ -135,11 +137,11 @@
         <div class="md:col-span-7 space-y-3">
           <div>
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Título del Archivo</label>
-            <input type="text" id="exp-meta-title" oninput="updateExportFooterPreview()" class="w-full bg-[#11141a] border border-white/15 rounded-lg px-3 py-2 text-white font-bold text-sm focus:outline-none focus:border-discord" />
+            <input type="text" id="exp-meta-title" oninput="handleExportTitleInput(this.value)" class="w-full bg-[#11141a] border border-white/15 rounded-lg px-3 py-2 text-white font-bold text-sm focus:outline-none focus:border-discord" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
             <span class="text-slate-400 text-right pr-2 hidden sm:block">Descripción:</span>
-            <input type="text" id="exp-meta-desc" class="sm:col-span-2 bg-[#11141a] border border-white/15 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-discord" />
+            <input type="text" id="exp-meta-desc" oninput="this.dataset.touched='1'" class="sm:col-span-2 bg-[#11141a] border border-white/15 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-discord" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
             <span class="text-slate-400 text-right pr-2 hidden sm:block">Creador:</span>
@@ -155,7 +157,6 @@
         </div>
       </div>
 
-      <!-- PESTAÑA 2: AJUSTES (FORMATO MXF / MP4 / MOV / AIFF / MP3 + MASTERIZACIÓN) -->
       <div id="exp-view-settings" class="p-5 bg-[#181b22]">
         <div class="max-w-xl mx-auto space-y-3">
           <div class="flex items-center gap-2.5 pb-2 border-b border-white/10">
@@ -165,7 +166,6 @@
             <span id="exp-settings-subtitle" class="font-bold text-white text-sm">VSN</span>
           </div>
 
-          <!-- Masterización: Vídeo y audio / Solo vídeo / Solo audio -->
           <div class="grid grid-cols-12 gap-3 items-center">
             <label class="col-span-4 text-right text-slate-300 font-medium">Masterización:</label>
             <select id="exp-mastering" onchange="handleMasteringModeChange()" class="col-span-8 bg-[#2c313c] hover:bg-[#343a47] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none focus:border-discord">
@@ -175,7 +175,6 @@
             </select>
           </div>
 
-          <!-- Formato: MXF, MP4, MOV, AIFF, MP3 -->
           <div class="grid grid-cols-12 gap-3 items-center">
             <label class="col-span-4 text-right text-slate-300 font-medium">Formato:</label>
             <select id="exp-format" onchange="handleFormatChange()" class="col-span-8 bg-[#2c313c] hover:bg-[#343a47] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none focus:border-discord">
@@ -187,7 +186,6 @@
             </select>
           </div>
 
-          <!-- Códec -->
           <div id="exp-row-codec" class="grid grid-cols-12 gap-3 items-center">
             <label class="col-span-4 text-right text-slate-300 font-medium">Códec:</label>
             <select id="exp-codec" onchange="updateExportFooterPreview()" class="col-span-8 bg-[#2c313c] hover:bg-[#343a47] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none focus:border-discord">
@@ -198,7 +196,6 @@
             </select>
           </div>
 
-          <!-- Resolución -->
           <div id="exp-row-res" class="grid grid-cols-12 gap-3 items-center">
             <label class="col-span-4 text-right text-slate-300 font-medium">Resolución:</label>
             <select id="exp-resolution" onchange="updateExportFooterPreview()" class="col-span-8 bg-[#252a34] border border-white/10 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none">
@@ -209,7 +206,6 @@
             </select>
           </div>
 
-          <!-- Espacio de color -->
           <div id="exp-row-color" class="grid grid-cols-12 gap-3 items-center">
             <label class="col-span-4 text-right text-slate-300 font-medium">Espacio de color:</label>
             <select id="exp-colorspace" class="col-span-8 bg-[#252a34] border border-white/10 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none">
@@ -218,7 +214,6 @@
             </select>
           </div>
 
-          <!-- Formato de audio -->
           <div id="exp-row-audiofmt" class="grid grid-cols-12 gap-3 items-center">
             <label class="col-span-4 text-right text-slate-300 font-medium">Formato de audio:</label>
             <select id="exp-audio-format" onchange="updateExportFooterPreview()" class="col-span-8 bg-[#252a34] border border-white/10 rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none">
@@ -229,7 +224,6 @@
             </select>
           </div>
 
-          <!-- Marcadores de capítulo -->
           <div class="grid grid-cols-12 gap-3 items-center pt-1">
             <div class="col-span-4"></div>
             <label class="col-span-8 flex items-center gap-2 text-slate-300 cursor-pointer">
@@ -238,7 +232,6 @@
             </label>
           </div>
 
-          <!-- Acción -->
           <div class="grid grid-cols-12 gap-3 items-center">
             <label class="col-span-4 text-right text-slate-300 font-medium">Acción:</label>
             <select id="exp-action" class="col-span-8 bg-[#2c313c] border border-white/15 rounded-lg px-3 py-1.5 text-white font-semibold focus:outline-none">
@@ -250,7 +243,6 @@
         </div>
       </div>
 
-      <!-- PESTAÑA 3: FUNCIONES (MULTPISTA MXF / PISTAS DE VÍDEO Y AUDIO) -->
       <div id="exp-view-functions" class="hidden p-5 bg-[#181b22] space-y-4">
         <div class="flex flex-wrap items-center gap-3">
           <span class="text-slate-300 font-medium">Funciones como:</span>
@@ -294,7 +286,6 @@
         </div>
       </div>
 
-      <!-- Barra de resumen inferior (estilo FCP) -->
       <div class="bg-[#1e222b] px-4 py-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-300">
         <div class="flex flex-wrap items-center gap-4">
           <span id="exp-summary-specs" class="flex items-center gap-1.5">
@@ -315,7 +306,6 @@
         </div>
       </div>
 
-      <!-- Pie de ventana: Botones Cancelar y Siguiente... -->
       <div class="bg-[#232730] px-4 py-3 border-t border-white/10 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-7 h-7 rounded bg-gradient-to-br from-neonOrange via-pink-600 to-purple-600 flex items-center justify-center text-xs text-white">
@@ -634,7 +624,7 @@
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">ID del Servidor Discord (Widget)</label>
                 <div class="flex gap-1.5">
-                  <input type="text" id="discord-server-id" placeholder="Ej: 123456789012345678" class="flex-1 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                  <input type="text" id="discord-server-id" placeholder="Ej: 123456789012345678" onchange="saveDiscordConfig()" class="flex-1 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white" />
                   <button type="button" onclick="loadDiscordWidget()" class="px-3 py-1.5 rounded-lg bg-discord hover:bg-indigo-500 text-white text-xs font-semibold">Cargar</button>
                 </div>
               </div>
@@ -677,7 +667,7 @@
             <select id="project-aspect" onchange="applyProjectConfig()" class="bg-obsidian border border-borderDark rounded-lg px-2 py-1.5 text-xs text-slate-200">
               <option value="16:9">Config: 16:9 YouTube (1920x1080)</option>
               <option value="9:16">Config: 9:16 Reels/TikTok (1080x1920)</option>
-              <option value="1:1">Config: 1:1 Cuadrado (1080x1920)</option>
+              <option value="1:1">Config: 1:1 Cuadrado (1080x1080)</option>
             </select>
 
             <label class="px-3 py-1.5 rounded-lg bg-neonOrange hover:bg-orange-500 text-black font-bold text-xs cursor-pointer flex items-center gap-1.5 shadow-md shadow-neonOrange/20">
@@ -1028,7 +1018,10 @@
   <script>
     const SESSION_KEY = 'jr_stream_session_v1';
     const ACCOUNTS_KEY = 'jr_stream_accounts_v1';
+    const MAX_BLOCK_SECONDS = 600; // 10 minutos por bloque para cuidar la RAM
     let recoveryMode = 'password';
+    let activeExportProgressTimer = null;
+    let activeAutoRender = null;
 
     function getSavedAccounts() {
       try {
@@ -1193,6 +1186,16 @@
     }
 
     function logoutSession() {
+      if (activeExportProgressTimer) {
+        clearInterval(activeExportProgressTimer);
+        activeExportProgressTimer = null;
+      }
+      if (activeAutoRender) {
+        if (activeAutoRender.recorder && activeAutoRender.recorder.state !== 'inactive') {
+          try { activeAutoRender.recorder.stop(); } catch (e) {}
+        }
+        activeAutoRender = null;
+      }
       if (editorState.isPlaying) {
         toggleEditorPlay();
       }
@@ -1218,15 +1221,32 @@
       document.getElementById('session-user-badge').textContent = clean;
     }
 
-    function showToast(title, msg, iconClass = 'fa-circle-info', colorClass = 'text-neonBlue') {
+    function showToast(title, msg, iconClass = 'fa-circle-info', colorClass = 'text-neonBlue', progressPercent = null) {
       const toast = document.getElementById('global-toast');
       const icon = document.getElementById('global-toast-icon');
+      const progWrap = document.getElementById('global-toast-progress-wrap');
+      const progBar = document.getElementById('global-toast-progress-bar');
+
       document.getElementById('global-toast-title').textContent = title;
       document.getElementById('global-toast-msg').textContent = msg;
       icon.className = `fa-solid ${iconClass} ${colorClass} text-base`;
+
+      if (typeof progressPercent === 'number') {
+        progWrap.classList.remove('hidden');
+        progBar.style.width = `${Math.max(0, Math.min(100, progressPercent))}%`;
+      } else {
+        progWrap.classList.add('hidden');
+        progBar.style.width = '0%';
+      }
+
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
+      if (typeof progressPercent !== 'number' || progressPercent >= 100) {
+        window._toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          progWrap.classList.add('hidden');
+        }, 3400);
+      }
     }
 
     function switchTab(tabName) {
@@ -1416,6 +1436,7 @@
         showToast('Falta ID de Servidor', 'Ingresa un ID numérico válido de Discord.', 'fa-circle-exclamation', 'text-neonOrange');
         return;
       }
+      saveDiscordConfig();
       document.getElementById('discord-conn-status').textContent = 'Conectado';
       document.getElementById('discord-widget-container').innerHTML = `
         <iframe src="https://discord.com/widget?id=${encodeURIComponent(serverId)}&theme=dark" width="100%" height="320" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
@@ -1428,6 +1449,23 @@
         webhook: document.getElementById('discord-webhook-url').value,
         autoLive: document.getElementById('discord-auto-live').checked
       }));
+    }
+
+    function loadDiscordConfig() {
+      try {
+        const raw = localStorage.getItem('jr_discord_cfg');
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.serverId) {
+          document.getElementById('discord-server-id').value = cfg.serverId;
+        }
+        if (cfg.webhook) {
+          document.getElementById('discord-webhook-url').value = cfg.webhook;
+        }
+        if (typeof cfg.autoLive === 'boolean') {
+          document.getElementById('discord-auto-live').checked = cfg.autoLive;
+        }
+      } catch (e) {}
     }
 
     async function sendManualDiscordEmbed() {
@@ -2276,6 +2314,20 @@
       const maxEnd = editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0);
       editorState.playhead += dt * editorState.playbackRate;
 
+      if (activeAutoRender) {
+        const effectiveEnd = maxEnd > 0 ? Math.min(activeAutoRender.blockEnd, maxEnd) : activeAutoRender.blockEnd;
+        if (editorState.playhead >= effectiveEnd) {
+          editorState.playhead = effectiveEnd;
+          updatePlayheadPosition();
+          syncVideoFrameAtPlayhead();
+          if (editorState.isPlaying) toggleEditorPlay();
+          if (activeAutoRender.recorder && activeAutoRender.recorder.state !== 'inactive') {
+            try { activeAutoRender.recorder.stop(); } catch (e) {}
+          }
+          return;
+        }
+      }
+
       if (editorState.playhead < 0) {
         editorState.playhead = 0;
         toggleEditorPlay();
@@ -2356,6 +2408,16 @@
       ctx.restore();
     }
 
+    function handleExportTitleInput(value) {
+      const titleInput = document.getElementById('exp-meta-title');
+      const descInput = document.getElementById('exp-meta-desc');
+      if (titleInput) titleInput.dataset.touched = '1';
+      if (descInput && descInput.dataset.touched !== '1') {
+        descInput.value = `Este vídeo trata de: ${(value || 'VSN').trim()}`;
+      }
+      updateExportFooterPreview();
+    }
+
     function getCurrentExportExtension() {
       const fmt = document.getElementById('exp-format')?.value || 'mxf';
       return fmt;
@@ -2372,11 +2434,11 @@
         : 'JR_STREAM_MASTER LISTO';
       const titleInput = document.getElementById('exp-meta-title');
       const descInput = document.getElementById('exp-meta-desc');
-      if (titleInput && !titleInput.dataset.touched) {
+      if (titleInput && titleInput.dataset.touched !== '1') {
         titleInput.value = defaultTitle;
       }
-      if (descInput && !descInput.dataset.touched) {
-        descInput.value = `Este vídeo trata de: ${titleInput.value}`;
+      if (descInput && descInput.dataset.touched !== '1') {
+        descInput.value = `Este vídeo trata de: ${titleInput ? titleInput.value : defaultTitle}`;
       }
 
       drawExportThumbnail();
@@ -2490,10 +2552,23 @@
         editorState.videoClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0),
         editorState.audioClips.reduce((m, c) => Math.max(m, c.timelineStart + c.duration), 0)
       );
-      const hasRange = typeof editorState.inPoint === 'number' && typeof editorState.outPoint === 'number' && editorState.outPoint > editorState.inPoint;
-      const startSec = hasRange ? Math.max(0, editorState.inPoint) : 0;
-      const endSec = hasRange ? Math.min(Math.max(timelineEnd, editorState.outPoint), editorState.outPoint) : timelineEnd;
-      return { hasRange, startSec, endSec, duration: Math.max(0.5, endSec - startSec) };
+      const hasRange =
+        typeof editorState.inPoint === 'number' &&
+        typeof editorState.outPoint === 'number' &&
+        editorState.outPoint > editorState.inPoint;
+
+      const rawStart = hasRange ? Math.max(0, editorState.inPoint) : 0;
+      const rawEnd = hasRange ? editorState.outPoint : timelineEnd;
+
+      const startSec = timelineEnd > 0 ? Math.min(rawStart, Math.max(0, timelineEnd - 0.1)) : 0;
+      const endSec = timelineEnd > 0 ? Math.min(rawEnd, timelineEnd) : rawEnd;
+
+      return {
+        hasRange,
+        startSec,
+        endSec,
+        duration: Math.max(0.5, endSec - startSec)
+      };
     }
 
     function updateExportFooterPreview() {
@@ -2532,6 +2607,44 @@
       tctx.drawImage(srcCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
     }
 
+    function startExportProgressTracker(fmt, durationSec, hasRange, startSec, endSec) {
+      if (activeExportProgressTimer) clearInterval(activeExportProgressTimer);
+      const startedAt = performance.now();
+      const totalMs = Math.max(500, durationSec * 1000);
+
+      showToast(
+        `Exportando .${fmt.toUpperCase()} (0%)`,
+        hasRange
+          ? `Rango ${formatShortTime(startSec)} – ${formatShortTime(endSec)} en progreso...`
+          : `Renderizando timeline completo (${durationSec.toFixed(1)}s)...`,
+        'fa-spinner',
+        'text-neonBlue',
+        0
+      );
+
+      activeExportProgressTimer = setInterval(() => {
+        const elapsed = performance.now() - startedAt;
+        const pct = Math.min(99, Math.round((elapsed / totalMs) * 100));
+        showToast(
+          `Exportando .${fmt.toUpperCase()} (${pct}%)`,
+          hasRange
+            ? `Rango ${formatShortTime(startSec)} – ${formatShortTime(endSec)} (${durationSec.toFixed(1)}s)...`
+            : `Renderizando ${durationSec.toFixed(1)}s...`,
+          'fa-spinner',
+          'text-neonBlue',
+          pct
+        );
+      }, 200);
+    }
+
+    function finishExportProgressTracker(titleText, msgText, iconClass = 'fa-file-export', colorClass = 'text-neonGreen') {
+      if (activeExportProgressTimer) {
+        clearInterval(activeExportProgressTimer);
+        activeExportProgressTimer = null;
+      }
+      showToast(titleText, msgText, iconClass, colorClass, 100);
+    }
+
     async function confirmAndRunExport() {
       const fmt = getCurrentExportExtension();
       const title = (document.getElementById('exp-meta-title')?.value || 'JR_STREAM_EXPORT')
@@ -2541,56 +2654,87 @@
 
       closeExportModal();
 
-      // Si el formato elegido es solo audio (AIFF o MP3)
       if (fmt === 'aiff' || fmt === 'mp3') {
+        startExportProgressTracker(fmt, duration, hasRange, startSec, endSec);
         await exportAudioTrackFile(fmt, title, startSec, duration, hasRange);
         return;
       }
 
-      // Exportación de vídeo (MXF, MP4, MOV)
-      const canvas = document.getElementById('editor-preview-canvas');
-      const stream = canvas.captureStream(30);
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      const chunks = [];
+      const blocks = [];
+      let cursor = startSec;
+      let partNum = 1;
+      while (cursor < endSec - 0.05) {
+        const nextEnd = Math.min(endSec, cursor + MAX_BLOCK_SECONDS);
+        blocks.push({ start: cursor, end: nextEnd, part: partNum++ });
+        cursor = nextEnd;
+      }
 
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${title}_${hasRange ? 'IO_' : ''}${Date.now()}.${fmt}`;
-        a.click();
-        showToast(
-          `Exportado .${fmt.toUpperCase()}`,
-          hasRange
-            ? `Rango ${formatShortTime(startSec)} – ${formatShortTime(endSec)} generado en formato .${fmt.toUpperCase()}.`
-            : `Archivo ${title}.${fmt} generado correctamente.`,
-          'fa-file-export',
-          'text-neonGreen'
-        );
-      };
+      const totalParts = blocks.length;
+      startExportProgressTracker(fmt, duration, hasRange, startSec, endSec);
 
-      editorState.playhead = startSec;
-      updatePlayheadPosition();
-      await syncVideoFrameAtPlayhead();
+      for (const block of blocks) {
+        await renderSingleBlock(block, totalParts, fmt, title, hasRange);
+      }
 
-      recorder.start();
-      if (!editorState.isPlaying) toggleEditorPlay();
-
-      showToast(
-        `Exportando .${fmt.toUpperCase()}...`,
+      activeAutoRender = null;
+      finishExportProgressTracker(
+        totalParts > 1 ? `Render Completo (${totalParts} partes)` : `Exportado .${fmt.toUpperCase()}`,
         hasRange
-          ? `Renderizando rango I–O (${duration.toFixed(1)}s) en ${fmt.toUpperCase()}...`
-          : `Renderizando timeline (${duration.toFixed(1)}s) en ${fmt.toUpperCase()}...`,
-        'fa-spinner',
-        'text-neonBlue'
+          ? `Rango ${formatShortTime(startSec)} – ${formatShortTime(endSec)} exportado automáticamente.`
+          : `Archivo ${title}.${fmt} renderizado automáticamente.`
       );
+    }
 
-      setTimeout(() => {
-        if (editorState.isPlaying) toggleEditorPlay();
-        if (recorder.state !== 'inactive') recorder.stop();
-      }, Math.min(20000, duration * 1000));
+    function renderSingleBlock(block, totalParts, fmt, title, hasRange) {
+      return new Promise(async (resolve) => {
+        const canvas = document.getElementById('editor-preview-canvas');
+        const stream = canvas.captureStream(30);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          const ioTag = hasRange ? '_IO' : '';
+          const partSuffix = totalParts > 1 ? `_Parte${block.part}` : '';
+          a.download = `${title}${ioTag}${partSuffix}_${Date.now()}.${fmt}`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          activeAutoRender = null;
+          resolve();
+        };
+
+        activeAutoRender = {
+          blockEnd: block.end,
+          recorder
+        };
+
+        editorState.playhead = block.start;
+        updatePlayheadPosition();
+        await syncVideoFrameAtPlayhead();
+
+        if (totalParts > 1) {
+          showToast(
+            `Render Automático (${block.part}/${totalParts})`,
+            `Exportando tramo ${formatShortTime(block.start)} – ${formatShortTime(block.end)}...`,
+            'fa-spinner',
+            'text-neonBlue',
+            Math.round(((block.part - 1) / totalParts) * 100)
+          );
+        }
+
+        recorder.start();
+        if (!editorState.isPlaying) toggleEditorPlay();
+      });
     }
 
     async function exportAudioTrackFile(fmt, title, startSec, duration, hasRange) {
@@ -2619,7 +2763,7 @@
         a.download = `${title}_${hasRange ? 'IO_' : ''}${Date.now()}.${fmt}`;
         a.click();
 
-        showToast(
+        finishExportProgressTracker(
           `Audio Exportado (.${fmt.toUpperCase()})`,
           hasRange
             ? `Pista de audio del rango ${formatShortTime(startSec)} – ${formatShortTime(startSec + duration)} exportada en .${fmt.toUpperCase()}.`
@@ -2628,6 +2772,10 @@
           'text-neonGreen'
         );
       } catch (err) {
+        if (activeExportProgressTimer) {
+          clearInterval(activeExportProgressTimer);
+          activeExportProgressTimer = null;
+        }
         showToast('Aviso de Audio', 'No se pudo generar el buffer de audio en este navegador.', 'fa-circle-exclamation', 'text-neonOrange');
       }
     }
@@ -2843,6 +2991,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initSession();
+      loadDiscordConfig();
       setupDragAndDrop();
       renderFcpShortcutsTable();
       updateExportFooterPreview();
